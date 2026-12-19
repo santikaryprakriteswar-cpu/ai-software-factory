@@ -98,11 +98,35 @@ describe("Agent trace", () => {
     expect(screen.getAllByText(/Amazon Bedrock/).length).toBeGreaterThan(0);
   });
 
-  it("compares the same mission across providers", async () => {
+  it("evaluates models across all four providers", async () => {
     render(<App />);
-    const panel = (await screen.findByRole("heading", { name: "Provider comparison" })).closest("section")!;
-    expect(within(panel).getByText("Anthropic API")).toBeInTheDocument();
-    expect(within(panel).getByText("Amazon Bedrock")).toBeInTheDocument();
+    const panel = (await screen.findByRole("heading", { name: "Model evaluation" })).closest("section")!;
+    for (const name of ["Anthropic API", "OpenAI API", "Ollama (local)"]) {
+      expect(await within(panel).findByText(name)).toBeInTheDocument();
+    }
+    expect(within(panel).getAllByText("Amazon Bedrock")).toHaveLength(2);
+    expect(within(panel).getByText("Llama 4 Maverick 17B")).toBeInTheDocument();
+    expect(within(panel).getByRole("columnheader", { name: "Tool calls OK" })).toBeInTheDocument();
+  });
+
+  it("defaults to the cheapest model and benchmarks a mission on every available provider", async () => {
+    const fetchMock = mockApi([[/\/agents\/benchmark/, { queued: [{ id: 9, provider: "openai", model: "gpt-6-luna" }], skipped: [] }]]);
+    render(<App />);
+    const model = await screen.findByRole("combobox", { name: "Model" });
+    await waitFor(() => expect((model as HTMLSelectElement).value).toBe("claude-haiku-5-5"));
+    const providerOptions = within(screen.getByRole("combobox", { name: "Provider" })).getAllByRole("option");
+    expect(providerOptions.map((o) => o.textContent)).toEqual(["Anthropic API", "Amazon Bedrock", "OpenAI API", "Ollama (local)"]);
+
+    await userEvent.click(await screen.findByRole("button", { name: /Benchmark on 4 providers/ }));
+    await waitFor(() => {
+      const post = fetchMock.mock.calls.find(([u, init]) => /\/agents\/benchmark$/.test(String(u)) && init?.method === "POST");
+      expect(JSON.parse(String(post?.[1]?.body)).targets).toEqual([
+        { provider: "anthropic", model: "claude-haiku-5-5" },
+        { provider: "bedrock", model: "claude-haiku-5-5" },
+        { provider: "openai", model: "gpt-6-luna" },
+        { provider: "ollama", model: "qwen4:latest" },
+      ]);
+    });
   });
 
   it("runs a mission on the provider and model picked in the dropdowns", async () => {

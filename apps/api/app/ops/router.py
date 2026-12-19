@@ -62,8 +62,8 @@ def ops_logs(
 async def ops_analyze(
     window_s: int = Query(default=900, ge=10, le=86400),
     use_ai: bool = True,
-    provider: str | None = Query(default=None, pattern="^(anthropic|bedrock)$"),
-    model: str | None = Query(default=None, max_length=60),
+    provider: str | None = Query(default=None, pattern="^(anthropic|bedrock|openai|ollama)$"),
+    model: str | None = Query(default=None, max_length=80),
 ):
     recs = LOGS.since(window_s)
     summary = summarize(recs, window_s)

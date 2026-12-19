@@ -1,9 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
-import { agents, type ProviderId, type ProviderListing } from "../api";
+import { agents, type ModelChoice, type ProviderId, type ProviderInfo, type ProviderListing } from "../api";
 
 export interface Pick {
   provider: ProviderId;
   model: string;
+}
+
+/** The provider's default model (the cheapest current one), else its first usable model. */
+function defaultModel(p: ProviderInfo, allowMix: boolean): string {
+  const usable = p.models.filter((m) => allowMix || m.id !== "mix");
+  return usable.find((m) => m.id === p.default_model)?.id ?? usable[0]?.id ?? "";
+}
+
+/** Group a provider's models by who made them (Bedrock hosts several families). */
+function byVendor(models: ModelChoice[]): [string, ModelChoice[]][] {
+  const groups = new Map<string, ModelChoice[]>();
+  for (const m of models) {
+    const v = m.vendor ?? "";
+    groups.set(v, [...(groups.get(v) ?? []), m]);
+  }
+  return [...groups.entries()];
 }
 
 /** Loads the providers once and keeps a valid provider + model selection. */
@@ -20,9 +36,8 @@ export function useProviderPick(opts: { allowMix?: boolean } = {}) {
         setPick((cur) => {
           if (cur) return cur;
           const first = l.providers.find((p) => p.id === l.default && p.available) ?? l.providers.find((p) => p.available);
-          const provider = (first ?? l.providers[0]).id;
-          const models = l.providers.find((p) => p.id === provider)!.models.filter((m) => allowMix || m.id !== "mix");
-          return { provider, model: models[0]?.id ?? "mix" };
+          const p = first ?? l.providers[0];
+          return { provider: p.id, model: defaultModel(p, allowMix) };
         });
       } catch {
         setListing(null);
@@ -50,12 +65,12 @@ export function ProviderPicker({
   if (!listing || !pick) return null;
   const models = (info?.models ?? []).filter((m) => allowMix || m.id !== "mix");
   const unavailable = listing.providers.filter((p) => !p.available);
+  const ollama = listing.providers.find((p) => p.id === "ollama");
 
   const chooseProvider = (id: ProviderId) => {
     const p = listing.providers.find((x) => x.id === id)!;
     const keep = p.models.some((m) => m.id === pick.model && (allowMix || m.id !== "mix"));
-    const first = p.models.find((m) => allowMix || m.id !== "mix");
-    setPick({ provider: id, model: keep ? pick.model : (first?.id ?? "mix") });
+    setPick({ provider: id, model: keep ? pick.model : defaultModel(p, allowMix) });
   };
 
   return (
@@ -74,11 +89,22 @@ export function ProviderPicker({
       <label className="filter">
         <span>Model</span>
         <select aria-label="Model" value={pick.model} onChange={(e) => setPick({ ...pick, model: e.target.value })}>
-          {models.map((m) => (
-            <option key={m.id} value={m.id}>
-              {allowMix ? m.name : m.name.replace(" for every agent", "")}
-            </option>
-          ))}
+          {models.length === 0 && <option value="">No models yet</option>}
+          {byVendor(models).map(([vendor, group]) => {
+            const opts = group.map((m) => (
+              <option key={m.id} value={m.id}>
+                {allowMix ? m.name : m.name.replace(" for every agent", "")}
+                {m.id === info?.default_model ? " (default, lowest cost)" : ""}
+              </option>
+            ));
+            return byVendor(models).length > 1 && vendor ? (
+              <optgroup key={vendor} label={vendor}>
+                {opts}
+              </optgroup>
+            ) : (
+              opts
+            );
+          })}
         </select>
       </label>
       {!compact && (
@@ -100,6 +126,17 @@ export function ProviderPicker({
             </span>
           ))}
           {info?.hint && info.available && <span className="muted">{info.hint}</span>}
+          {ollama?.suggested && (info?.id === "ollama" || !ollama.available) && (
+            <span className="muted">
+              Open models for Ollama:{" "}
+              {ollama.suggested.map((s, i) => (
+                <span key={s.id}>
+                  {i > 0 && " · "}
+                  {s.installed ? `${s.name} ✓` : <code title={s.note}>{s.pull}</code>}
+                </span>
+              ))}
+            </span>
+          )}
           <button type="button" className="link" onClick={() => void reload()}>
             Check again
           </button>

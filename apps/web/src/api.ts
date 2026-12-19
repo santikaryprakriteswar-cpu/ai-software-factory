@@ -456,12 +456,21 @@ export interface Mission {
   tags: string[];
 }
 
-export type ProviderId = "anthropic" | "bedrock";
+export type ProviderId = "anthropic" | "bedrock" | "openai" | "ollama";
 
 export interface ModelChoice {
-  id: string; // "mix" or an Anthropic model id
+  id: string; // "mix" or one model id for every agent
   name: string;
-  model?: string; // provider-specific id, e.g. us.anthropic.claude-sonnet-5-5
+  model?: string; // provider-specific id, e.g. us.anthropic.claude-haiku-5-5
+  vendor?: string; // who made the model: Anthropic, Meta, Amazon, OpenAI, ...
+}
+
+export interface OllamaSuggestion {
+  id: string;
+  name: string;
+  note: string;
+  installed: boolean;
+  pull: string;
 }
 
 export interface ProviderInfo {
@@ -472,7 +481,10 @@ export interface ProviderInfo {
   region?: string;
   credentials?: string;
   verified?: boolean;
+  base_url?: string;
+  suggested?: OllamaSuggestion[];
   models: ModelChoice[];
+  default_model: string;
 }
 
 export interface ProviderListing {
@@ -492,6 +504,12 @@ export interface CompareRow {
   avg_cost_usd: number | null;
   avg_eval_score: number | null;
   avg_iterations: number | null;
+  missions: number;
+  succeeded: number;
+  avg_llm_latency_ms: number | null;
+  cost_per_goal_met_usd: number | null;
+  tool_calls: number;
+  tool_success_rate: number | null;
   latest_run: number;
 }
 
@@ -577,4 +595,9 @@ export const agents = {
   compare: (mission?: string) =>
     request<{ mission: string | null; rows: CompareRow[] }>(`/agents/compare${qs({ mission })}`),
   stats: () => request<AgentStats>("/agents/stats"),
+  benchmark: (mission: string, targets: { provider: ProviderId; model: string }[]) =>
+    request<{
+      queued: { id: number; provider: ProviderId; model: string }[];
+      skipped: { provider: string; model: string | null; reason: string }[];
+    }>("/agents/benchmark", { method: "POST", body: JSON.stringify({ mission, targets }) }),
 };

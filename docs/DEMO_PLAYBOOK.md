@@ -47,8 +47,12 @@ dashed *reason again* loop when a cycle falls short. **Close:** the final answer
 the run (cents), and "agents propose, humans merge".
 **Then Bedrock:** switch *Provider* to *Amazon Bedrock* and run the same mission. "Same graph,
 same MCP tools, now inside our AWS account: IAM, CloudTrail, Guardrails, billing on the AWS
-invoice." The *Provider comparison* panel puts both runs side by side (time, tokens, cost,
-evaluator score).
+invoice."
+**Then the bake-off:** scroll to *Model evaluation*, pick the mission, click *Benchmark on N
+providers* (Claude on the Anthropic API and Bedrock, GPT on OpenAI, an open model on Ollama).
+"We don't pick models by brand. Every model runs the same mission against the same rubric, and
+we compare judge score, tool-call success, latency and cost per goal met. Haiku-class models do
+the routine work for cents; we pay for Opus or Astra only where the score says it's worth it."
 Details: [AGENT_FACTORY.md](AGENT_FACTORY.md).
 
 ## 1. Bug fix, test-first: compliance bug (5 min) · *Bug turnaround*

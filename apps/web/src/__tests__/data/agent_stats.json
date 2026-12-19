@@ -1,28 +1,35 @@
 {
- "runs": 2,
- "finished": 2,
- "goal_met": 2,
+ "runs": 5,
+ "finished": 5,
+ "goal_met": 5,
  "success_rate": 1.0,
  "avg_eval_score": 0.9,
  "avg_iterations": 2.0,
- "tokens_in": 18000,
- "tokens_out": 3600,
- "cost_usd": 0.084,
- "avg_cost_usd": 0.042,
+ "tokens_in": 45000,
+ "tokens_out": 9000,
+ "cost_usd": 0.0435,
+ "avg_cost_usd": 0.0087,
  "by_model": [
   {
-   "model": "claude-opus-5-5",
-   "calls": 3,
-   "tokens_in": 3000,
-   "tokens_out": 600,
-   "cost_usd": 0.024
+   "model": "claude-haiku-5-5",
+   "calls": 9,
+   "tokens_in": 9000,
+   "tokens_out": 1800,
+   "cost_usd": 0.0018
   },
   {
-   "model": "claude-sonnet-5-5",
-   "calls": 6,
-   "tokens_in": 6000,
-   "tokens_out": 1200,
-   "cost_usd": 0.024
+   "model": "gpt-6-luna",
+   "calls": 9,
+   "tokens_in": 9000,
+   "tokens_out": 1800,
+   "cost_usd": 0.0018
+  },
+  {
+   "model": "qwen4:latest",
+   "calls": 9,
+   "tokens_in": 9000,
+   "tokens_out": 1800,
+   "cost_usd": 0.0
   },
   {
    "model": "us.anthropic.claude-sonnet-5-5",
@@ -30,35 +37,42 @@
    "tokens_in": 9000,
    "tokens_out": 1800,
    "cost_usd": 0.036
+  },
+  {
+   "model": "us.meta.llama4-maverick-17b-instruct-v1:0",
+   "calls": 9,
+   "tokens_in": 9000,
+   "tokens_out": 1800,
+   "cost_usd": 0.0039
   }
  ],
  "by_agent": [
   {
    "agent": "developer",
-   "llm_calls": 8,
-   "tool_calls": 4,
-   "tokens": 9600,
-   "cost_usd": 0.032
+   "llm_calls": 20,
+   "tool_calls": 10,
+   "tokens": 24000,
+   "cost_usd": 0.0193
   },
   {
    "agent": "evaluator",
-   "llm_calls": 4,
+   "llm_calls": 10,
    "tool_calls": 0,
-   "tokens": 4800,
-   "cost_usd": 0.016
+   "tokens": 12000,
+   "cost_usd": 0.0097
   },
   {
    "agent": "supervisor",
-   "llm_calls": 6,
+   "llm_calls": 15,
    "tool_calls": 0,
-   "tokens": 7200,
-   "cost_usd": 0.036
+   "tokens": 18000,
+   "cost_usd": 0.0145
   }
  ],
  "tools": [
   {
    "tool": "read_source",
-   "calls": 4
+   "calls": 10
   }
  ]
 }

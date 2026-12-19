@@ -55,16 +55,24 @@ Use `.github/workflows/claude-bedrock.yml.example`: rename it to `.yml` and disa
   the review, CI-triage and sustaining workflows.
 
 ## 3. Run: in-app agents (Agent Trace factory and Log Analyzer read-out)
-Both screens have **Provider** and **Model** dropdowns, chosen per run, so the same mission can
-run on the Anthropic API and on Bedrock and be compared side by side (Agent Trace → *Provider
-comparison*: time, tokens, cost, evaluator score).
+Both screens have **Provider** and **Model** dropdowns, chosen per run, with four providers:
+Anthropic API, Amazon Bedrock, OpenAI API and Ollama (local open models). The same mission can
+run on each and be compared side by side (Agent Trace → *Model evaluation*: judge score, goal
+met, tool-call success, latency, cost). Each provider defaults to its cheapest current model.
 
-| Model choice | Anthropic API | Amazon Bedrock (Converse) |
+| Model choice on Bedrock | Bedrock ID (Converse) | Notes |
 |---|---|---|
-| Recommended mix | `claude-opus-5-5` supervisor, `claude-sonnet-5-5` agents | `us.anthropic.claude-opus-5-5` + `us.anthropic.claude-sonnet-5-5` |
-| Claude Opus 5.5 | `claude-opus-5-5` | `us.anthropic.claude-opus-5-5` |
-| Claude Sonnet 5.5 | `claude-sonnet-5-5` | `us.anthropic.claude-sonnet-5-5` |
-| Claude Haiku 5.5 | `claude-haiku-5-5` | not listed |
+| **Claude Haiku 5.5 (default)** | `us.anthropic.claude-haiku-5-5` | $0.10 / $0.50 per M tokens at Anthropic list price |
+| Claude Sonnet 5.5 | `us.anthropic.claude-sonnet-5-5` | |
+| Claude Opus 5.5 | `us.anthropic.claude-opus-5-5` | |
+| Recommended mix | Opus 5.5 supervisor, Sonnet 5.5 agents | |
+| Llama 4 Maverick 17B (Meta) | `us.meta.llama4-maverick-17b-instruct-v1:0` | Tool calling yes; no native structured output, so the planner and judge get the JSON schema in the prompt |
+| Amazon Nova 2 Lite | `us.amazon.nova-2-lite-v1:0` | Same as Llama |
+
+The same Claude IDs without the `us.anthropic.` prefix run on the Anthropic API. Other Bedrock
+families (gpt-oss, Mistral Large 3, Qwen3 Coder) are left out because their Bedrock model cards
+don't list tool calling through Converse in us-east-1; add them under `bedrock_models` in
+`config/business_metrics.toml` once they do.
 
 The `us.` prefix is the US cross-region inference profile (set `bedrock_profile` in
 `config/business_metrics.toml` to `eu`, `jp`, `au`, `ca` or `global` for other geographies;
@@ -76,11 +84,13 @@ AWS_REGION=us-east-1
 # Credentials, in this order of preference: an IAM role (on AWS), AWS_PROFILE (e.g. after
 # `aws configure sso`), or for a laptop demo only AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
 # (/ AWS_SESSION_TOKEN). Leave them blank to use the AWS CLI's default sign-in.
-AWS_PROFILE=
+# AWS_PROFILE=devpulse          # leave commented out unless you use a named profile
 AI_PROVIDER=anthropic          # which provider the dropdowns preselect
 ```
 The API checks for credentials and the inference profile at startup of each screen and greys
 Bedrock out with the reason if they are missing (*Check again* re-tests after you sign in).
+Blank AWS values (for example `AWS_PROFILE=`) count as not set, also when a tool exported them
+to the environment.
 Code: `apps/api/app/agents/providers.py` (credentials, availability, model IDs),
 `app/agents/llm.py` (`ChatBedrockConverse`), `app/ops/analysis.py::_bedrock`.
 The IAM policy in `infra/aws/bedrock-invoke-policy.json` covers both (Converse needs

@@ -199,6 +199,29 @@ async def _bedrock(prompt: str, model: str | None = None) -> dict:
     return {"enabled": True, "provider": "bedrock", "model": model, "text": text}
 
 
+async def _langchain(prompt: str, provider: str, model: str | None) -> dict:
+    """OpenAI API or Ollama, through the same chat models the agent factory uses."""
+    from app.agents import llm
+    from app.agents.providers import ModelPlan, default_choice, status
+
+    st = status(provider)
+    if not st["available"]:
+        return {"enabled": False, "text": st["hint"]}
+    model = model or (get_settings().openai_model if provider == "openai" else "")
+    model = model or default_choice(provider)
+    try:
+        reply = await llm.chat_model("developer", ModelPlan(provider, model)).ainvoke(prompt)
+    except Exception as exc:  # noqa: BLE001 - show the error in the read-out
+        return {"enabled": True, "error": f"{provider} call failed: {exc}"[:300], "text": ""}
+    content = reply.content
+    text = (
+        content
+        if isinstance(content, str)
+        else "".join(b.get("text", "") for b in content if isinstance(b, dict))
+    )
+    return {"enabled": True, "provider": provider, "model": model, "text": text}
+
+
 async def ai_summary(
     summary: dict,
     analysis: dict,
@@ -206,13 +229,17 @@ async def ai_summary(
     provider: str | None = None,
     model: str | None = None,
 ) -> dict:
-    """Incident-style read-out from Claude. provider/model come from the screen's dropdowns;
-    blank = AI_PROVIDER and ANTHROPIC_MODEL / BEDROCK_MODEL_ID from .env.
-    model is an Anthropic model id; on Bedrock it runs through the inference profile."""
+    """Incident-style read-out. provider/model come from the screen's dropdowns; blank = the
+    AI_PROVIDER default and its model from .env. For Bedrock a Claude model id runs through the
+    inference profile; other Bedrock ids are used as given."""
     from app.agents.providers import bedrock_id
 
     prompt = _prompt(summary, analysis, sample)
     provider = (provider or get_settings().ai_provider).lower()
     if provider == "bedrock":
-        return await _bedrock(prompt, bedrock_id(model) if model else None)
+        if model and model.startswith("claude-"):
+            model = bedrock_id(model)
+        return await _bedrock(prompt, model or None)
+    if provider in ("openai", "ollama"):
+        return await _langchain(prompt, provider, model)
     return await _anthropic(prompt, model)

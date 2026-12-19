@@ -2,9 +2,10 @@
 
 import json
 from collections import defaultdict
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -21,8 +22,8 @@ router = APIRouter(prefix="/agents", tags=["agents"])
 
 class RunIn(BaseModel):
     mission: str
-    provider: str | None = None  # anthropic | bedrock; default AI_PROVIDER
-    model: str | None = None  # "mix" or one model id for every agent
+    provider: str | None = None  # anthropic | bedrock | openai | ollama; default AI_PROVIDER
+    model: str | None = None  # "mix" or one model id for every agent; default per provider
 
 
 def _run(r: AgentRun) -> dict:
@@ -138,6 +139,35 @@ def start_run(body: RunIn) -> dict:
     return {"id": run_id, "status": "queued"}
 
 
+class Target(BaseModel):
+    provider: str
+    model: str | None = None
+
+
+class BenchmarkIn(BaseModel):
+    mission: str
+    targets: list[Target] = Field(min_length=1, max_length=12)
+
+
+@router.post("/benchmark", status_code=202)
+def benchmark(body: BenchmarkIn) -> dict:
+    """Queue the same mission once per provider/model, for the Model evaluation table.
+    Each target is a real run that calls the model (and costs what that model costs)."""
+    mission = MISSIONS.get(body.mission)
+    if mission is None:
+        raise HTTPException(404, f"unknown mission {body.mission}")
+    queued, skipped = [], []
+    for t in body.targets:
+        try:
+            plan = P.resolve(t.provider, t.model)
+            queued.append(
+                {"id": runner.start(mission, plan), "provider": plan.provider, "model": plan.choice}
+            )
+        except (P.ProviderError, L.AgentConfigError) as exc:
+            skipped.append({"provider": t.provider, "model": t.model, "reason": str(exc)})
+    return {"queued": queued, "skipped": skipped}
+
+
 @router.get("/runs")
 def list_runs(limit: int = 30, db: Session = Depends(get_db)) -> list[dict]:
     rows = db.scalars(select(AgentRun).order_by(AgentRun.id.desc()).limit(limit)).all()
@@ -225,21 +255,44 @@ def stats(db: Session = Depends(get_db)) -> dict:
 
 @router.get("/compare")
 def compare(mission: str | None = None, db: Session = Depends(get_db)) -> dict:
-    """Finished runs side by side, grouped by provider and model plan."""
+    """Model evaluation: finished runs grouped by provider and model, with quality (judge score,
+    goal met), cost, latency and MCP tool-call success. Only real runs are counted."""
     q = select(AgentRun).where(AgentRun.status.in_(("succeeded", "failed")))
     if mission:
         q = q.where(AgentRun.mission == mission)
-    runs = db.scalars(q.order_by(AgentRun.id.desc()).limit(200)).all()
+    runs = db.scalars(q.order_by(AgentRun.id.desc()).limit(500)).all()
     groups: dict[tuple[str, str], list[AgentRun]] = defaultdict(list)
     for r in runs:
         groups[(r.provider, r.model_plan)].append(r)
 
+    # Tool-call outcomes and model-call latency per run, in one query each.
+    ids = [r.id for r in runs]
+    tool_ok: dict[int, list[int]] = defaultdict(lambda: [0, 0])
+    llm_ms: dict[int, list[int]] = defaultdict(list)
+    if ids:
+        rows_t = db.execute(
+            select(AgentSpan.run_id, AgentSpan.kind, AgentSpan.status, AgentSpan.duration_ms).where(
+                AgentSpan.run_id.in_(ids), AgentSpan.kind.in_(("tool", "llm"))
+            )
+        ).all()
+        for run_id, kind, status, dur in rows_t:
+            if kind == "tool":
+                tool_ok[run_id][0] += status != "error"
+                tool_ok[run_id][1] += 1
+            elif status != "error":
+                llm_ms[run_id].append(dur or 0)
+
     def avg(xs: list[float]) -> float | None:
         return round(sum(xs) / len(xs), 4) if xs else None
 
-    rows = []
-    for (prov, plan), rs in sorted(groups.items()):
+    rows: list[dict[str, Any]] = []
+    for (prov, plan), rs in groups.items():
         durs = [(r.finished_at - r.started_at).total_seconds() for r in rs if r.finished_at]
+        ok = sum(tool_ok[r.id][0] for r in rs)
+        total = sum(tool_ok[r.id][1] for r in rs)
+        lat = [float(ms) for r in rs for ms in llm_ms[r.id]]
+        met = sum(r.goal_met for r in rs)
+        cost = sum(r.cost_usd for r in rs)
         rows.append(
             {
                 "provider": prov,
@@ -247,13 +300,21 @@ def compare(mission: str | None = None, db: Session = Depends(get_db)) -> dict:
                 "model_plan": plan,
                 "model_name": P.choice_name(plan),
                 "runs": len(rs),
-                "goal_met_rate": round(sum(r.goal_met for r in rs) / len(rs), 3),
+                "missions": len({r.mission for r in rs}),
+                "succeeded": sum(r.status == "succeeded" for r in rs),
+                "goal_met_rate": round(met / len(rs), 3),
                 "avg_duration_s": avg(durs),
+                "avg_llm_latency_ms": avg(lat),
                 "avg_tokens": avg([float(r.tokens_in + r.tokens_out) for r in rs]),
                 "avg_cost_usd": avg([r.cost_usd for r in rs]),
+                "cost_per_goal_met_usd": round(cost / met, 4) if met else None,
                 "avg_eval_score": avg([r.eval_score for r in rs if r.eval_score is not None]),
                 "avg_iterations": avg([float(r.iterations) for r in rs]),
+                "tool_calls": total,
+                "tool_success_rate": round(ok / total, 3) if total else None,
                 "latest_run": rs[0].id,
             }
         )
+    # Best quality first; cheaper first among equals.
+    rows.sort(key=lambda r: (-float(r["avg_eval_score"] or 0), float(r["avg_cost_usd"] or 0)))
     return {"mission": mission, "rows": rows}

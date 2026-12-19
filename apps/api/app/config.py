@@ -29,20 +29,25 @@ class Settings(BaseSettings):
     chaos_latency_ms: int = 0
     chaos_error_rate: float = 0.0
 
-    # AI provider for in-app agents (Log Analyzer read-out). "anthropic" | "bedrock".
+    # Default AI provider (preselected in the dropdowns): anthropic | bedrock | openai | ollama.
     ai_provider: str = "anthropic"
     anthropic_api_key: str = ""
-    anthropic_model: str = "claude-sonnet-5-5"
+    anthropic_model: str = "claude-haiku-5-5"
     # Amazon Bedrock: AWS default credential chain (role, SSO profile, env keys) + region.
     # Use a cross-region inference profile ID or an application inference profile ARN.
     aws_region: str = "us-east-1"
-    bedrock_model_id: str = "us.anthropic.claude-sonnet-5-5"
+    bedrock_model_id: str = "us.anthropic.claude-haiku-5-5"
     # Optional, for local demos. Blank = AWS default chain (aws sso login / aws configure /
     # IAM role). Production uses IAM roles or SSO, never long-lived keys in a file.
     aws_access_key_id: str = ""
     aws_secret_access_key: str = ""
     aws_session_token: str = ""
     aws_profile: str = ""
+    # OpenAI API. Optional.
+    openai_api_key: str = ""
+    openai_model: str = "gpt-6-luna"
+    # Ollama: open models on this machine. Optional.
+    ollama_base_url: str = "http://127.0.0.1:11434"
 
     # DevOps screen: live GitHub Actions data. Optional.
     github_token: str = ""

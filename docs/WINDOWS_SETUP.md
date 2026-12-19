@@ -176,11 +176,12 @@ and restart the API. Settings (model per agent, max cycles, pass threshold) are 
 `[agents]` section of `config\business_metrics.toml`. How it works:
 [AGENT_FACTORY.md](AGENT_FACTORY.md).
 
-## Step 10. Add Amazon Bedrock (optional, to show both providers)
+## Step 10. Add Amazon Bedrock (optional)
 
 You need an AWS account where Claude is enabled in Amazon Bedrock (Bedrock console → *Model
-catalog* → *Claude Sonnet 5.5* and *Claude Opus 5.5* → open in playground once; the first use
-may ask for a short use-case form). Your IAM user or role needs the permissions in
+catalog* → *Claude Haiku 5.5*, *Claude Sonnet 5.5* and *Claude Opus 5.5* → open in playground
+once; the first use may ask for a short use-case form). For the Meta and Amazon models in the
+Bedrock list, open *Llama 4 Maverick 17B* and *Nova 2 Lite* once too. Your IAM user or role needs the permissions in
 `infra\aws\bedrock-invoke-policy.json`.
 
 **Pick one way to give the API AWS credentials:**
@@ -204,18 +205,72 @@ aws sso login --profile devpulse
 then put `AWS_PROFILE=devpulse` in `.env`; or run `aws configure` (access key, secret,
 region `us-east-1`) and leave the AWS lines in `.env` blank.
 
+> Leave `# AWS_PROFILE=` and `# AWS_SESSION_TOKEN=` commented out unless you use them. The API
+> treats a blank AWS value as "not set", but other AWS tools may not.
+
 Check the CLI can reach Bedrock (optional):
 ```powershell
-aws bedrock-runtime converse --region us-east-1 --model-id us.anthropic.claude-sonnet-5-5 --messages '[{\"role\":\"user\",\"content\":[{\"text\":\"Hello\"}]}]'
+aws bedrock-runtime converse --region us-east-1 --model-id us.anthropic.claude-haiku-5-5 --messages '[{\"role\":\"user\",\"content\":[{\"text\":\"Hello\"}]}]'
 ```
 
 **Then:** restart the API (window 1), open **Agent Trace**, click **Check again** under the
-dropdowns. *Amazon Bedrock* is now selectable. Run the same mission once on each provider; the
-**Provider comparison** panel under the run shows time, tokens, cost and evaluator score side
-by side. The Log Analyzer has the same dropdowns next to **Analyze with AI**.
+dropdowns. *Amazon Bedrock* is now selectable. The Log Analyzer has the same dropdowns next to
+**Analyze with AI**.
 
 > Keys in `.env` are fine for a demo on your own laptop. In production the API runs with an
 > IAM role (or SSO for people), so no long-lived keys exist anywhere. `.env` is git-ignored.
+
+---
+
+## Step 11. Add OpenAI (optional)
+
+Create a key at <https://platform.openai.com/api-keys> and put it in `.env`:
+```
+OPENAI_API_KEY=sk-...
+```
+Restart the API (window 1) and click **Check again**. *OpenAI API* appears in the Provider
+dropdown with GPT-6 Luna (default, lowest cost), GPT-6.1 Terra, GPT-6.2 Sol and GPT-6.3 Astra.
+
+---
+
+## Step 12. Add open models with Ollama (optional, runs on your laptop, $0 per token)
+
+1. Install Ollama:
+   ```powershell
+   winget install Ollama.Ollama
+   ```
+   (or download it from <https://ollama.com/download>). It starts in the background and listens
+   on `http://127.0.0.1:11434`.
+2. Open a **new** PowerShell window and pull one or more models that support tool calling. Pick
+   by how much memory your laptop has:
+   ```powershell
+   ollama pull qwen4              # Qwen 4, good all-rounder (default when installed)
+   ollama pull llama3.1:8b        # Meta Llama 3.1 8B, about 5 GB, runs on most laptops
+   ollama pull phi4-mini          # Microsoft Phi-4 mini, about 2.5 GB, smallest
+   ollama pull gemma4:12b         # Google Gemma 4 12B, about 8 GB
+   ollama pull mistral-small3.2   # Mistral Small 3.2 24B, about 15 GB
+   ollama pull gpt-oss:20b        # OpenAI gpt-oss 20B, about 14 GB, needs 16 GB+ RAM
+   ```
+   Check what you have with `ollama list`.
+3. In DevPulse click **Check again**. *Ollama (local)* becomes selectable and the Model dropdown
+   lists the models you pulled that support tool calling (embedding-only models are left out).
+
+Small local models are slower and score lower than Claude or GPT on the harder missions. That is
+the point of the comparison: the **Model evaluation** panel shows it with numbers.
+
+---
+
+## Step 13. Benchmark every provider (Model evaluation panel)
+
+On **Agent Trace**, scroll to **Model evaluation**, pick a mission, and click **Benchmark on N
+providers**. It runs that mission once on the default model of every provider that is set up
+(for example Claude Haiku 5.5 on the Anthropic API and on Bedrock, GPT-6 Luna, and your Ollama
+model). Each row then shows, per provider and model: judge score, goal met, MCP tool-call success,
+model latency, time per run, cost per run and cost per goal met. To add a bigger model (Opus 5.5,
+GPT-6.3 Astra, Llama 4 on Bedrock), pick it in the dropdowns at the top and click **Run mission**.
+
+Every benchmark run is a real run that calls the models and costs what they cost (cents with
+the default models; Ollama is free).
 
 ---
 
@@ -264,9 +319,13 @@ pip install -r requirements.txt
 | Seeding or traffic is slow (about 2 s per request) | Something is pointing at `localhost` instead of `127.0.0.1`. Check `$env:DEVPULSE_API` (`Remove-Item Env:DEVPULSE_API` to clear it). |
 | Web screens are empty | The API (Step 5) is not running, or Step 7 has not been run yet. |
 | Numbers didn't change after editing the config | Restart the API and run `seed_demo.py` again (it reloads the 12-month history). |
-| Agent Trace says *Agents are offline* | Put `ANTHROPIC_API_KEY=...` in `.env` at the repo root and restart the API. |
+| Agent Trace says *Agents are offline* | Put `ANTHROPIC_API_KEY=...` (or `OPENAI_API_KEY`, or AWS credentials) in `.env` at the repo root and restart the API, or start Ollama with a pulled model. |
+| `ProfileNotFound: The config profile () could not be found` | A blank `AWS_PROFILE=` line. Comment it out in `.env` (`# AWS_PROFILE=`), close and reopen the PowerShell / VS Code terminal (it may have exported the blank value), and restart the API. Current DevPulse ignores blank AWS values. |
+| *Ollama (local) (not set up)* | Ollama isn't running (start the Ollama app) or has no model with tool calling: `ollama pull qwen4`, then **Check again**. |
+| An Ollama run is very slow or runs out of memory | Pull a smaller model (`ollama pull phi4-mini` or `llama3.1:8b`) and pick it in the Model dropdown. |
+| An OpenAI run fails with 401 or 429 | 401: wrong `OPENAI_API_KEY`. 429: the OpenAI account has no credit or hit its rate limit. |
 | *Amazon Bedrock (not set up)* in the Provider dropdown | The hint under the dropdowns says why. Usually: no AWS credentials (Step 10), expired SSO (`aws sso login`), or the region doesn't offer the `us.` profile. Restart the API after changing `.env`, then **Check again**. |
 | A Bedrock run fails with `AccessDeniedException` | Your IAM user/role lacks `bedrock:InvokeModel`, or Claude isn't enabled in the Bedrock console for that account. |
-| An agent run fails with `ModuleNotFoundError: langgraph` | Run `pip install -r requirements.txt` again with the venv active. |
+| An agent run fails with `ModuleNotFoundError` (`langgraph`, `langchain_openai`, `langchain_ollama`) | Run `pip install -r requirements.txt` again with the venv active. |
 | `devpulse` shows *failed* in `/mcp` | Do the `.mcp.json` edit in Step 8.4 and make sure the API is running. |
 | Claude Code hook errors mention `python` | Python is not on PATH. Re-run the Python installer and tick *Add python.exe to PATH*. |

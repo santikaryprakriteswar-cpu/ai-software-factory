@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
+from app.agents.providers import clean_aws_env
 from app.agents.router import router as agents_router
 from app.config import get_settings
 from app.db import Base, engine, ensure_columns
@@ -38,6 +39,7 @@ async def lifespan(_: FastAPI):
     # For the demo we create tables on startup. Swap for Alembic migrations in production.
     Base.metadata.create_all(bind=engine)
     ensure_columns()
+    clean_aws_env()  # blank AWS_* lines exported from .env would break boto3
     yield
 
 

@@ -120,8 +120,9 @@ export function AgentTracePage() {
 
       {catalog && !catalog.providers.some((p) => p.available) && (
         <p role="alert" className="banner warn">
-          Agents are offline: no model provider is set up. Add ANTHROPIC_API_KEY, or AWS
-          credentials for Amazon Bedrock, to .env at the repo root and restart the API.
+          Agents are offline: no model provider is set up. Add ANTHROPIC_API_KEY, OPENAI_API_KEY or
+          AWS credentials for Amazon Bedrock to .env at the repo root and restart the API, or start
+          Ollama with a model that supports tool calling.
         </p>
       )}
       {error && (
@@ -198,7 +199,7 @@ export function AgentTracePage() {
                       #{r.id} {r.title}
                     </span>
                     <span className="muted small">
-                      <span className={`prov-badge ${r.provider}`}>{r.provider === "bedrock" ? "Bedrock" : "Anthropic"}</span>{" "}
+                      <span className={`prov-badge ${r.provider}`}>{PROVIDER_SHORT[r.provider] ?? r.provider}</span>{" "}
                       {r.status === "succeeded" ? (r.goal_met ? "goal met" : "budget spent") : r.status} ·{" "}
                       {r.iterations} cycle{r.iterations === 1 ? "" : "s"} · {usd(r.cost_usd, 3)}
                     </span>
@@ -211,9 +212,18 @@ export function AgentTracePage() {
 
         <div className="run-detail">
           {detail ? <RunDetail run={detail} catalog={catalog} /> : selected != null && <Loading what="run" />}
-          {detail && <Compare mission={detail.mission} title={detail.title} version={runs.length + (detail.status === "succeeded" ? 1 : 0)} />}
         </div>
       </div>
+
+      <ModelEvaluation
+        catalog={catalog}
+        focus={detail?.mission ?? null}
+        version={runs.filter((r) => !live(r.status)).length}
+        onQueued={(id) => {
+          setSelected(id);
+          void refreshList();
+        }}
+      />
     </section>
   );
 }
@@ -295,65 +305,152 @@ function RunDetail({ run, catalog }: { run: AgentRunDetail; catalog: MissionCata
   );
 }
 
-// ---------------------------------------------------------------- provider comparison
-function Compare({ mission, title, version }: { mission: string; title: string; version: number }) {
+// ---------------------------------------------------------------- model evaluation
+const PROVIDER_SHORT: Record<string, string> = {
+  anthropic: "Anthropic",
+  bedrock: "Bedrock",
+  openai: "OpenAI",
+  ollama: "Ollama",
+};
+const pct = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v * 100)}%`);
+
+function ModelEvaluation({
+  catalog,
+  focus,
+  version,
+  onQueued,
+}: {
+  catalog: MissionCatalog | null;
+  focus: string | null;
+  version: number;
+  onQueued: (firstId: number) => void;
+}) {
+  const [scope, setScope] = useState<string>("all");
   const [rows, setRows] = useState<CompareRow[] | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    agents.compare(mission).then((r) => setRows(r.rows), () => setRows([]));
-  }, [mission, version]);
-  if (!rows || rows.length === 0) return null;
-  const maxDur = Math.max(1, ...rows.map((r) => r.avg_duration_s ?? 0));
-  const maxCost = Math.max(1e-9, ...rows.map((r) => r.avg_cost_usd ?? 0));
-  const maxTok = Math.max(1, ...rows.map((r) => r.avg_tokens ?? 0));
+    if (focus && scope === "all") setScope(focus);
+    // only follow the first selected run; afterwards the user owns the scope
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus]);
+  useEffect(() => {
+    agents.compare(scope === "all" ? undefined : scope).then((r) => setRows(r.rows), () => setRows([]));
+  }, [scope, version]);
+
+  const targets = (catalog?.providers ?? [])
+    .filter((p) => p.available && p.default_model)
+    .map((p) => ({ provider: p.id, model: p.default_model }));
+
+  const benchmark = async () => {
+    if (scope === "all" || targets.length === 0) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      const r = await agents.benchmark(scope, targets);
+      setNote(
+        `Queued ${r.queued.length} run${r.queued.length === 1 ? "" : "s"}` +
+          (r.skipped.length ? `; skipped ${r.skipped.map((x) => `${x.provider} (${x.reason})`).join(", ")}` : "") +
+          ". Rows update as runs finish.",
+      );
+      if (r.queued[0]) onQueued(r.queued[0].id);
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const list = rows ?? [];
+  const maxCost = Math.max(1e-9, ...list.map((r) => r.avg_cost_usd ?? 0));
+  const maxDur = Math.max(1, ...list.map((r) => r.avg_duration_s ?? 0));
   const bar = (v: number | null, max: number, color: string) => (
     <span className="score-bar wide" aria-hidden>
       <i style={{ width: `${Math.round(((v ?? 0) / max) * 100)}%`, background: color }} />
     </span>
   );
+  const missionTitle = catalog?.missions.find((m) => m.id === scope)?.title;
+
   return (
     <Panel
-      title="Provider comparison"
-      sub={`Finished runs of "${title}", averaged per provider and model. Run the mission on each provider to fill this in.`}
+      title="Model evaluation"
+      sub="Every finished run, grouped by provider and model: judge score, goal met, MCP tool-call success, latency and cost. Best quality first, cheaper first among equals."
     >
-      <table className="compact compare">
-        <thead>
-          <tr>
-            <th>Provider</th>
-            <th>Model</th>
-            <th className="num">Runs</th>
-            <th className="num">Goal met</th>
-            <th className="num">Eval score</th>
-            <th>Time per run</th>
-            <th>Tokens per run</th>
-            <th>Cost per run</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={`${r.provider}-${r.model_plan}`}>
-              <td>
-                <span className={`prov-badge ${r.provider}`}>{r.provider_name}</span>
-              </td>
-              <td>{r.model_name}</td>
-              <td className="num">{r.runs}</td>
-              <td className="num">{Math.round(r.goal_met_rate * 100)}%</td>
-              <td className="num">{r.avg_eval_score == null ? "–" : r.avg_eval_score.toFixed(2)}</td>
-              <td>
-                {bar(r.avg_duration_s, maxDur, "#257de0")} {r.avg_duration_s == null ? "–" : `${r.avg_duration_s.toFixed(0)} s`}
-              </td>
-              <td>
-                {bar(r.avg_tokens, maxTok, "#00b894")} {r.avg_tokens == null ? "–" : tok(r.avg_tokens)}
-              </td>
-              <td>
-                {bar(r.avg_cost_usd, maxCost, "#f47230")} {usd(r.avg_cost_usd, 3)}
-              </td>
+      <div className="eval-bar">
+        <label className="filter">
+          <span>Mission</span>
+          <select aria-label="Evaluation mission" value={scope} onChange={(e) => setScope(e.target.value)}>
+            <option value="all">All missions</option>
+            {catalog?.missions.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className="secondary"
+          disabled={busy || scope === "all" || targets.length === 0}
+          title={scope === "all" ? "Pick one mission to benchmark" : undefined}
+          onClick={() => void benchmark()}
+        >
+          {busy ? "Queuing…" : `Benchmark on ${targets.length} provider${targets.length === 1 ? "" : "s"}`}
+        </button>
+        <span className="small muted">
+          {scope === "all"
+            ? "Pick a mission to run it once on every available provider's default model."
+            : `Runs "${missionTitle}" on ${targets.map((t) => `${PROVIDER_SHORT[t.provider]} ${t.model}`).join(", ") || "no available provider"}.`}
+        </span>
+      </div>
+      {note && <p className="small">{note}</p>}
+      {list.length === 0 ? (
+        <p className="muted small">No finished runs here yet. Run a mission, or benchmark it, to fill this in.</p>
+      ) : (
+        <table className="compact compare">
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Model</th>
+              <th className="num">Runs</th>
+              <th className="num">Judge score</th>
+              <th className="num">Goal met</th>
+              <th className="num">Tool calls OK</th>
+              <th className="num">Model latency</th>
+              <th>Time per run</th>
+              <th>Cost per run</th>
+              <th className="num">Cost per goal met</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {list.map((r) => (
+              <tr key={`${r.provider}-${r.model_plan}`}>
+                <td>
+                  <span className={`prov-badge ${r.provider}`}>{r.provider_name}</span>
+                </td>
+                <td>{r.model_name}</td>
+                <td className="num">{r.runs}</td>
+                <td className="num">{r.avg_eval_score == null ? "–" : r.avg_eval_score.toFixed(2)}</td>
+                <td className="num">{pct(r.goal_met_rate)}</td>
+                <td className="num" title={`${r.tool_calls} MCP tool calls`}>
+                  {pct(r.tool_success_rate)}
+                </td>
+                <td className="num">{r.avg_llm_latency_ms == null ? "–" : secs(Math.round(r.avg_llm_latency_ms))}</td>
+                <td>
+                  {bar(r.avg_duration_s, maxDur, "#257de0")} {r.avg_duration_s == null ? "–" : `${r.avg_duration_s.toFixed(0)} s`}
+                </td>
+                <td>
+                  {bar(r.avg_cost_usd, maxCost, "#f47230")} {usd(r.avg_cost_usd, 4)}
+                </td>
+                <td className="num">{usd(r.cost_per_goal_met_usd, 4)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <p className="small muted">
-        Cost uses the list prices in config/business_metrics.toml for both providers; Bedrock bills through AWS, so
-        check your AWS invoice rates.
+        Cost uses the list prices in config/business_metrics.toml. Bedrock bills through AWS, so check your AWS invoice
+        rates; Ollama runs on your own hardware at $0 per token.
       </p>
     </Panel>
   );

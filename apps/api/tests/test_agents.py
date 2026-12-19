@@ -130,7 +130,9 @@ def test_reason_act_eval_loop_until_goal_met(client, fake_factory):
     evals = [s for s in run["spans"] if s["kind"] == "eval"]
     assert [e["status"] for e in evals] == ["retry", "pass"]
     assert run["tokens_in"] > 0 and run["cost_usd"] > 0
-    assert "claude-opus-5-5" in run["models"]
+    # Default model: Claude Haiku 5.5 for every agent (the cheapest current Claude model).
+    assert run["model_plan"] == "claude-haiku-5-5"
+    assert run["models"] == ["claude-haiku-5-5"]
     assert any(e["from"] == "supervisor" and e["to"] == "developer" for e in run["edges"])
     assert "Root cause" in run["result"]
 
@@ -165,7 +167,7 @@ def test_bedrock_run_uses_inference_profiles_and_compares(client, fake_factory):
     assert run["cost_usd"] > 0  # priced by model family
     cmp = client.get("/agents/compare", params={"mission": "fix-scheduling-bug"}).json()
     assert {(r["provider"], r["model_plan"]) for r in cmp["rows"]} == {
-        ("anthropic", "mix"),
+        ("anthropic", "claude-haiku-5-5"),
         ("bedrock", "claude-sonnet-5-5"),
     }
 
@@ -173,7 +175,7 @@ def test_bedrock_run_uses_inference_profiles_and_compares(client, fake_factory):
 def test_unknown_model_for_provider_is_rejected(client, fake_factory):
     r = client.post(
         "/agents/runs",
-        json={"mission": "qa-coverage", "provider": "bedrock", "model": "claude-haiku-5-5"},
+        json={"mission": "qa-coverage", "provider": "bedrock", "model": "claude-nope"},
     )
     assert r.status_code == 422
 
@@ -181,9 +183,138 @@ def test_unknown_model_for_provider_is_rejected(client, fake_factory):
 def test_providers_listing(client, fake_factory):
     body = client.get("/agents/providers").json()
     ids = {p["id"]: p for p in body["providers"]}
-    assert set(ids) == {"anthropic", "bedrock"}
+    assert set(ids) == {"anthropic", "bedrock", "openai", "ollama"}
     bedrock_models = {m.get("model") for m in ids["bedrock"]["models"]}
-    assert "us.anthropic.claude-opus-5-5" in bedrock_models
+    assert {
+        "us.anthropic.claude-haiku-5-5",
+        "us.anthropic.claude-opus-5-5",
+        "us.meta.llama4-maverick-17b-instruct-v1:0",
+    } <= bedrock_models
+    assert ids["anthropic"]["default_model"] == "claude-haiku-5-5"
+    assert ids["bedrock"]["default_model"] == "claude-haiku-5-5"
+    assert ids["openai"]["default_model"] == "gpt-6-luna"
+    assert "gpt-6.3-astra" in {m["id"] for m in ids["openai"]["models"]}
+    assert all(s["pull"].startswith("ollama pull ") for s in ids["ollama"]["suggested"])
+
+
+def _fake_ollama(monkeypatch, models: list[dict]) -> None:
+    import httpx
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": models})
+        name = json.loads(request.content)["model"]
+        caps = ["completion", "tools"] if not name.startswith("nomic") else ["embedding"]
+        return httpx.Response(200, json={"capabilities": caps})
+
+    transport = httpx.MockTransport(handler)
+    monkeypatch.setattr(
+        providers, "_ollama_client", lambda base: httpx.Client(base_url=base, transport=transport)
+    )
+    providers.reset_cache()
+
+
+def test_ollama_lists_only_tool_models_and_runs_free(client, fake_factory, monkeypatch):
+    _fake_ollama(
+        monkeypatch,
+        [
+            {"name": "nomic-embed-text:latest", "size": 2.7e8, "details": {"family": "nomic"}},
+            {"name": "qwen4:latest", "size": 5.2e9, "details": {"family": "qwen4"}},
+        ],
+    )
+    ollama = next(p for p in providers.listing()["providers"] if p["id"] == "ollama")
+    assert ollama["available"] is True
+    assert [m["id"] for m in ollama["models"]] == ["qwen4:latest"]
+    assert ollama["default_model"] == "qwen4:latest"  # first suggested model that is installed
+    assert {s["id"]: s["installed"] for s in ollama["suggested"]}["qwen4"] is True
+
+    r = client.post(
+        "/agents/runs", json={"mission": "qa-coverage", "provider": "ollama", "model": "qwen4"}
+    )
+    run = _wait(client, r.json()["id"])
+    assert run["status"] == "succeeded", run["error"]
+    assert run["models"] == ["qwen4:latest"]
+    assert run["tokens_in"] > 0 and run["cost_usd"] == 0  # local model: $0 per token
+    providers.reset_cache()
+
+
+def test_ollama_not_running_is_explained(monkeypatch):
+    import httpx
+
+    def down(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused")
+
+    monkeypatch.setattr(
+        providers,
+        "_ollama_client",
+        lambda base: httpx.Client(base_url=base, transport=httpx.MockTransport(down)),
+    )
+    providers.reset_cache()
+    st = providers.status("ollama")
+    providers.reset_cache()
+    assert st["available"] is False and "ollama pull" in st["hint"]
+
+
+def test_openai_run_is_priced(client, fake_factory):
+    r = client.post(
+        "/agents/runs", json={"mission": "qa-coverage", "provider": "openai", "model": "gpt-6-luna"}
+    )
+    run = _wait(client, r.json()["id"])
+    assert run["status"] == "succeeded", run["error"]
+    assert run["models"] == ["gpt-6-luna"]
+    # 1000 in / 200 out per call at $0.10 / $0.50 per million tokens
+    assert run["cost_usd"] == pytest.approx(run["llm_calls"] * 0.0002, rel=1e-6)
+
+
+def test_openai_needs_a_key(monkeypatch):
+    s = type("S", (), {"openai_api_key": ""})()
+    monkeypatch.setattr(providers, "get_settings", lambda: s)
+    st = providers.status("openai")
+    assert st["available"] is False and "OPENAI_API_KEY" in st["hint"]
+
+
+def test_bedrock_llama_uses_json_prompt_and_tool_metrics(client, fake_factory):
+    model = "us.meta.llama4-maverick-17b-instruct-v1:0"
+    assert providers.ModelPlan("bedrock", model).structured() is False
+    r = client.post(
+        "/agents/runs",
+        json={"mission": "fix-scheduling-bug", "provider": "bedrock", "model": model},
+    )
+    run = _wait(client, r.json()["id"])
+    assert run["status"] == "succeeded", run["error"]
+    assert run["models"] == [model]
+    row = next(x for x in client.get("/agents/compare").json()["rows"] if x["model_plan"] == model)
+    assert row["tool_calls"] > 0 and row["tool_success_rate"] == 1.0
+    assert row["avg_eval_score"] is not None and row["avg_llm_latency_ms"] is not None
+
+
+def test_haiku_is_offered_on_bedrock():
+    plan = providers.resolve("bedrock", "claude-haiku-5-5")
+    assert plan.model_for("developer") == "us.anthropic.claude-haiku-5-5"
+    assert providers.resolve("bedrock", None).choice == "claude-haiku-5-5"
+
+
+def test_blank_aws_profile_is_ignored(monkeypatch):
+    # Some tools export every .env line, blanks included: AWS_PROFILE= must not break boto3.
+    monkeypatch.setenv("AWS_PROFILE", "")
+    monkeypatch.setenv("AWS_SESSION_TOKEN", " ")
+    s = type(
+        "S",
+        (),
+        {
+            "aws_access_key_id": "",
+            "aws_secret_access_key": "",
+            "aws_session_token": " ",
+            "aws_profile": "  ",
+            "aws_region": "us-east-1",
+        },
+    )()
+    monkeypatch.setattr(providers, "get_settings", lambda: s)
+    assert providers.aws_kwargs() == {}
+    providers.aws_session()  # would raise ProfileNotFound for profile "" before the fix
+    import os
+
+    assert "AWS_PROFILE" not in os.environ and "AWS_SESSION_TOKEN" not in os.environ
 
 
 def test_bedrock_unavailable_without_aws_credentials(monkeypatch):
@@ -217,3 +348,23 @@ def test_env_aws_keys_reach_boto3(monkeypatch):
     assert creds.access_key == "AKIAEXAMPLE"
     s.aws_access_key_id = ""
     assert providers.bedrock_chat_kwargs() == {"credentials_profile_name": "ignored"}
+
+
+def test_benchmark_queues_one_run_per_target(client, fake_factory):
+    r = client.post(
+        "/agents/benchmark",
+        json={
+            "mission": "qa-coverage",
+            "targets": [
+                {"provider": "anthropic", "model": "claude-haiku-5-5"},
+                {"provider": "openai", "model": "gpt-6-luna"},
+                {"provider": "openai", "model": "not-a-model"},
+            ],
+        },
+    )
+    body = r.json()
+    assert r.status_code == 202 and len(body["queued"]) == 2 and len(body["skipped"]) == 1
+    for q in body["queued"]:
+        assert _wait(client, q["id"])["status"] == "succeeded"
+    rows = client.get("/agents/compare", params={"mission": "qa-coverage"}).json()["rows"]
+    assert {r["provider"] for r in rows} == {"anthropic", "openai"}

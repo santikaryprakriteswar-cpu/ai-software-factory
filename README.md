@@ -14,7 +14,7 @@ business KPIs**, and runs a **LangGraph multi-agent software factory** with full
 | **Marketplace (B2B)** | Claim-ready orders, first-pass approval, referral-to-order time, partner onboarding, by segment and region |
 | **HelixVM (B2C)** | Visits, time to treatment, completion, CSAT, repeat patients, by condition, channel, visit type and payer |
 | **Provider Network** | Physician throughput, chart prep, SOAP-note readiness, admin load, live visit schedule |
-| **Agent Trace** | LangGraph supervisor → developer / QA / DevOps agents → evaluator loop over MCP tools: every model call, MCP call, token and dollar |
+| **Agent Trace** | LangGraph supervisor → developer / QA / DevOps agents → evaluator loop over MCP tools: every model call, MCP call, token and dollar; runs on Anthropic, Bedrock, OpenAI or local Ollama models, with a Model evaluation bake-off |
 | **Delivery (DORA)** | The four keys month by month against the DORA clusters, plus live GitHub Actions pipelines |
 | **Reliability (SRE)** · **Log Analyzer** | Live SLOs, error-budget burn, incident drill, log clustering and a Claude read-out |
 | **Engineering Backlog** | Jira-synced board the engineers and agents work from |

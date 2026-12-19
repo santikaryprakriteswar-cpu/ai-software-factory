@@ -21,9 +21,13 @@ def price_table() -> dict[str, dict[str, float]]:
 
 
 def cost_of(model: str, tokens_in: int, tokens_out: int, cache_read: int = 0) -> float:
+    """USD for one call. Unpriced models (Ollama, running locally) cost $0."""
     table = price_table()
     p = table.get(model)
-    if not p:  # Bedrock ids such as us.anthropic.claude-sonnet-4-6: price by model family
+    if not p:  # dated or versioned ids such as gpt-6-luna-2026-11-01: longest priced prefix
+        key = max((k for k in table if model.startswith(k)), key=len, default=None)
+        p = table.get(key) if key else None
+    if not p and "anthropic." in model:  # us.anthropic.claude-haiku-5-5: price by Claude family
         family = next((f for f in ("opus", "sonnet", "haiku") if f in model), None)
         p = next((v for k, v in table.items() if family and family in k), None)
     if not p:

@@ -202,24 +202,68 @@ skills = [
 max_iterations = 3          # reason -> act -> eval cycles before the supervisor must report
 eval_threshold = 0.8        # average rubric score (0-1) the evaluator needs to call the goal met
 max_tool_steps = 8          # tool calls per specialist turn (ReAct inner loop)
-# "Recommended mix" model per role. Anthropic model IDs; on Amazon Bedrock the same model runs
-# through a cross-region inference profile: "<bedrock_profile>.anthropic.<model id>".
+# Model dropdown on Agent Trace and Log Analyzer. Four providers: Anthropic API, Amazon Bedrock,
+# OpenAI API and Ollama (open models on your own machine). Each provider has a default model;
+# the default is the cheapest current model so everyday runs cost cents.
+#
+# Anthropic API and Bedrock: Claude models. On Bedrock a Claude model runs through a
+# cross-region inference profile: "<bedrock_profile>.anthropic.<model id>".
+default_model = "claude-haiku-5-5"
+# "Recommended mix" per role: Opus plans, Sonnet works and judges.
 models = { supervisor = "claude-opus-5-5", developer = "claude-sonnet-5-5", qa = "claude-sonnet-5-5", devops = "claude-sonnet-5-5", evaluator = "claude-sonnet-5-5" }
-# Choices in the Model dropdown besides the mix: one model for every agent.
-# bedrock = false hides a model from the Bedrock list.
+# One model for every agent. bedrock = false hides a model from the Bedrock list.
 single_models = [
-  { id = "claude-opus-5-5",   name = "Claude Opus 5.5",   bedrock = true },
+  { id = "claude-haiku-5-5",  name = "Claude Haiku 5.5",  bedrock = true },
   { id = "claude-sonnet-5-5", name = "Claude Sonnet 5.5", bedrock = true },
-  { id = "claude-haiku-5-5",  name = "Claude Haiku 5.5",  bedrock = false },
+  { id = "claude-opus-5-5",   name = "Claude Opus 5.5",   bedrock = true },
 ]
 # Bedrock cross-region inference profile prefix: us | eu | jp | au | ca | global.
 # The region itself comes from AWS_REGION in .env (default us-east-1).
 bedrock_profile = "us"
-# USD per million tokens. [ind] Anthropic list prices (https://claude.com/pricing). Bedrock runs are
-# priced with the same table by model family; Bedrock bills through AWS Marketplace, so check
+# Other model families on Bedrock (full model or inference profile IDs). Only models that
+# support tool calling through the Converse API are listed. structured = false: the model has
+# no native structured output, so the planner and judge ask for JSON in the prompt instead.
+bedrock_models = [
+  { id = "us.meta.llama4-maverick-17b-instruct-v1:0", name = "Llama 4 Maverick 17B", vendor = "Meta",   structured = false },
+  { id = "us.amazon.nova-2-lite-v1:0",                name = "Amazon Nova 2 Lite",   vendor = "Amazon", structured = false },
+]
+# USD per million tokens. [ind] Anthropic list prices (https://claude.com/pricing) and OpenAI
+# list prices (https://developers.openai.com/api/docs/pricing). Bedrock runs of Claude are priced
+# with the Anthropic table by model family; Bedrock bills through AWS, so check
 # https://aws.amazon.com/bedrock/pricing/ and put your Bedrock rates here if they differ.
+# Ollama runs on your own hardware: $0 per token.
 prices = [
   { model = "claude-opus-5-5",   input = 4.00, output = 20.00, cache_read = 0.20 },
   { model = "claude-sonnet-5-5", input = 2.00, output = 10.00, cache_read = 0.10 },
   { model = "claude-haiku-5-5",  input = 0.10, output = 0.50,  cache_read = 0.01 },
+  { model = "gpt-6.3-astra",     input = 8.00, output = 40.00, cache_read = 0.40 },
+  { model = "gpt-6.2-sol",       input = 2.00, output = 10.00, cache_read = 0.10 },
+  { model = "gpt-6.1-terra",     input = 1.00, output = 5.00,  cache_read = 0.05 },
+  { model = "gpt-6-luna",        input = 0.10, output = 0.50,  cache_read = 0.01 },
+  # [est] Bedrock on-demand rates for the non-Claude models: confirm on the AWS pricing page.
+  { model = "us.meta.llama4-maverick-17b-instruct-v1:0", input = 0.24, output = 0.97 },
+  { model = "us.amazon.nova-2-lite-v1:0",                input = 0.30, output = 2.50 },
+]
+
+[agents.openai]
+# OpenAI API (OPENAI_API_KEY in .env). Current models, 2026-12; all support function calling.
+default_model = "gpt-6-luna"
+models = [
+  { id = "gpt-6-luna",    name = "GPT-6 Luna" },
+  { id = "gpt-6.1-terra", name = "GPT-6.1 Terra" },
+  { id = "gpt-6.2-sol",   name = "GPT-6.2 Sol" },
+  { id = "gpt-6.3-astra", name = "GPT-6.3 Astra" },
+]
+
+[agents.ollama]
+# Ollama (OLLAMA_BASE_URL in .env, default http://127.0.0.1:11434). The dropdown lists the models
+# you have pulled that support tool calling (Ollama reports a "tools" capability). Suggested
+# models below are shown with their pull command; the first one you have installed is the default.
+suggested = [
+  { id = "qwen4",            name = "Qwen 4 (Alibaba)",       note = "good all-rounder" },
+  { id = "gpt-oss:20b",      name = "gpt-oss 20B (OpenAI)",   note = "about 14 GB, needs 16 GB+ RAM" },
+  { id = "gemma4:12b",       name = "Gemma 4 12B (Google)",   note = "about 8 GB" },
+  { id = "mistral-small3.2", name = "Mistral Small 3.2 24B",  note = "about 15 GB" },
+  { id = "llama3.1:8b",      name = "Llama 3.1 8B (Meta)",    note = "about 5 GB, runs on most laptops" },
+  { id = "phi4-mini",        name = "Phi-4 mini (Microsoft)", note = "about 2.5 GB, smallest" },
 ]

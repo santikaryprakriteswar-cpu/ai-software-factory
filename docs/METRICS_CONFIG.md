@@ -87,5 +87,10 @@ ROI. Change any input and every screen follows.
 ## Agent factory numbers
 
 The Agent Trace tab shows only real runs. Tokens and cost come from the model's usage
-report on each call, priced with `[agents] prices` (Anthropic list prices; check
-claude.com/pricing). Nothing on that tab comes from the estimates above.
+report on each call, priced with `[agents] prices` (Anthropic and OpenAI list prices; check
+claude.com/pricing and developers.openai.com/api/docs/pricing). Ollama runs cost $0 per token.
+Nothing on that tab comes from the estimates above, except:
+
+- `[est]` Bedrock on-demand rates for Llama 4 Maverick ($0.24 / $0.97 per M tokens) and Nova 2
+  Lite ($0.30 / $2.50). Confirm them on aws.amazon.com/bedrock/pricing for your region. Claude on
+  Bedrock is priced at Anthropic list price; check your AWS bill.

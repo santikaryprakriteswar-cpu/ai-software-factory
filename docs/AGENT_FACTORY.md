@@ -70,21 +70,28 @@ Every run is stored (`agent_runs`, `agent_spans` tables) with one span per:
 - **Evaluation**: per-criterion scores and reasons, average, pass or retry, feedback.
 
 Cost = tokens × `[agents] prices` in `config/business_metrics.toml`. API:
-`GET /agents/missions`, `GET /agents/providers`, `POST /agents/runs {"mission": "...", "provider": "bedrock", "model": "mix"}`, `GET /agents/compare`, `GET /agents/runs`,
+`GET /agents/missions`, `GET /agents/providers`, `POST /agents/runs {"mission": "...", "provider": "bedrock", "model": "claude-haiku-5-5"}`, `POST /agents/benchmark`, `GET /agents/compare`, `GET /agents/runs`,
 `GET /agents/runs/{id}` (with spans and the communication graph), `GET /agents/stats`.
 
 ## Running it
 
-- Pick **Provider** (Anthropic API or Amazon Bedrock) and **Model** (recommended mix, or one
-  model for every agent) above the mission cards; the choice applies to that run and is
-  recorded on it.
-- Anthropic API: `ANTHROPIC_API_KEY` in `.env` at the repo root, restart the API.
-- Amazon Bedrock: AWS credentials (IAM role, `AWS_PROFILE`, or keys in `.env` for a local
-  demo) and `AWS_REGION`. Models run through cross-region inference profiles such as
-  `us.anthropic.claude-sonnet-5-5`. See [BEDROCK.md](BEDROCK.md).
-- **Provider comparison**: run the same mission on both providers; the panel under the run
-  averages time, tokens, cost and evaluator score per provider and model
-  (`GET /agents/compare?mission=...`).
+- Pick **Provider** and **Model** above the mission cards; the choice applies to that run and
+  is recorded on it. Each provider preselects its cheapest current model.
+
+  | Provider | Set up | Models |
+  |---|---|---|
+  | Anthropic API | `ANTHROPIC_API_KEY` | Claude Haiku 5.5 (default), Sonnet 5.5, Opus 5.5, recommended mix |
+  | Amazon Bedrock | AWS credentials + `AWS_REGION` ([BEDROCK.md](BEDROCK.md)) | the Claude models above via `us.anthropic.*`, Llama 4 Maverick, Nova 2 Lite |
+  | OpenAI API | `OPENAI_API_KEY` | GPT-6 Luna (default), GPT-6.1 Terra, GPT-6.2 Sol, GPT-6.3 Astra |
+  | Ollama (local) | Ollama running, `ollama pull <model>` | whatever you pulled that supports tool calling (Qwen 4, Llama, Gemma, Mistral, gpt-oss, Phi); $0 per token |
+
+- Structured outputs (plan, evaluation, report) use native JSON schema where the model has it;
+  otherwise the schema goes into the prompt and the reply is validated, with one retry.
+- **Model evaluation** (below the runs): every finished run grouped by provider and model, with
+  judge score, goal-met rate, MCP tool-call success, model latency, time, cost per run and cost
+  per goal met (`GET /agents/compare[?mission=...]`). **Benchmark on N providers** runs one
+  mission on the default model of every provider that is set up
+  (`POST /agents/benchmark {"mission": "...", "targets": [{"provider": "openai", "model": "gpt-6-luna"}]}`).
 - Without a key the tab shows *Agents are offline* and nothing is invented: only real runs
   create history.
 

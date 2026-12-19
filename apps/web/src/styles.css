@@ -303,3 +303,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .score-bar.wide { width: 90px; }
 table.compare td, table.compare th { white-space: nowrap; }
 .page-head .provider-picker { margin-left: auto; }
+.prov-badge.openai { background: #e7f6ef; color: #0b6b45; }
+.prov-badge.ollama { background: #efecfb; color: #4b36a8; }
+.eval-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; margin-bottom: 0.75rem; }
+.provider-status code { font-size: 0.75rem; background: #f2f4f7; padding: 0 0.3rem; border-radius: 3px; }

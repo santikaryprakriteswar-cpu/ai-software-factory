@@ -15,7 +15,7 @@ pydantic-settings==2.16.4   # reads settings from .env
 psycopg[binary]==3.3.10     # Postgres driver (only used with docker compose)
 httpx==0.29.0               # HTTP client (GitHub, Anthropic API, MCP server)
 prometheus-client==0.27.0   # /metrics endpoint for SRE dashboards
-boto3==1.45.5               # Amazon Bedrock (only used when AI_PROVIDER=bedrock)
+boto3==1.45.5               # Amazon Bedrock (only used when you pick Bedrock)
 
 # ---- Development: tests, linting, and the Claude Code MCP server ----
 pytest==9.2.0               # test runner
@@ -29,5 +29,7 @@ mcp==1.30.0                 # MCP SDK for mcp-server/devpulse_server.py (1.x: la
 langgraph==1.3.5               # agent graph: supervisor -> specialists -> evaluator loop
 langchain-core==1.9.5          # messages, tools, callbacks used for tracing
 langchain-anthropic==1.9.1     # Claude models via the Anthropic API (ANTHROPIC_API_KEY in .env)
-langchain-aws==1.10.4          # Claude models via Amazon Bedrock (AI_PROVIDER=bedrock)
+langchain-aws==1.10.4          # Claude, Llama and Nova models via Amazon Bedrock (AWS credentials)
+langchain-openai==1.8.11       # GPT models via the OpenAI API (OPENAI_API_KEY in .env)
+langchain-ollama==1.2.0        # open models running locally in Ollama (OLLAMA_BASE_URL)
 langchain-mcp-adapters==0.3.2  # loads the DevPulse MCP server's tools into LangChain

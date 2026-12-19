@@ -14,7 +14,7 @@
 import json
 import operator
 import time
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
@@ -93,15 +93,45 @@ class AgentTask(TypedDict):
     history: str
 
 
-def _structured(model: BaseChatModel, schema: type[BaseModel]):
-    from langchain_anthropic import ChatAnthropic
-    from langchain_aws import ChatBedrockConverse
+def _structured(model: BaseChatModel, schema: type[BaseModel], native: bool = True) -> Any:
+    """Structured output for the planner, judge and report.
 
-    # Native structured outputs: forced tool_choice is rejected by the 5.5 models on both
-    # the Anthropic API and Bedrock.
-    if isinstance(model, ChatAnthropic | ChatBedrockConverse):
+    Native JSON-schema outputs where the model has them (Claude on the Anthropic API and Bedrock,
+    OpenAI, Ollama). Forced tool_choice is rejected by the Claude 5.5 models, so json_schema is
+    used rather than function calling. Models without native structured outputs (some Bedrock
+    families) get the schema in the prompt and their reply is parsed and validated.
+    """
+    if not native:
+        return _JsonByPrompt(model, schema)
+    if type(model).__name__ in ("ChatAnthropic", "ChatBedrockConverse", "ChatOpenAI", "ChatOllama"):
         return model.with_structured_output(schema, method="json_schema")
     return model.with_structured_output(schema)
+
+
+class _JsonByPrompt:
+    """Asks for JSON matching the schema, validates it, and retries once with the error."""
+
+    def __init__(self, model: BaseChatModel, schema: type[BaseModel]) -> None:
+        self.model, self.schema = model, schema
+
+    async def ainvoke(self, messages: list[BaseMessage], config: RunnableConfig | None = None):  # type: ignore[no-untyped-def]
+        ask = (
+            "\n\nReply with only one JSON object, no prose and no code fences, that matches this "
+            f"JSON Schema:\n{json.dumps(self.schema.model_json_schema())}"
+        )
+        msgs = list(messages[:-1]) + [HumanMessage(_text(messages[-1]) + ask)]
+        error = ""
+        for _ in range(2):
+            reply = await self.model.ainvoke(msgs, config=config)
+            raw = _text(reply)
+            start, end = raw.find("{"), raw.rfind("}")
+            try:
+                return self.schema.model_validate_json(raw[start : end + 1])
+            except ValueError as exc:
+                error = str(exc)[:500]
+                retry = HumanMessage(f"That was not valid: {error}. Try again." + ask)
+                msgs = [*msgs, reply, retry]
+        raise ValueError(f"model did not return valid {self.schema.__name__} JSON: {error}")
 
 
 def _text(msg: BaseMessage) -> str:
@@ -156,9 +186,8 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
                 f"{_history(state.get('work', []), state.get('evaluations', []))}"
             ),
         ]
-        plan: Plan = await _structured(L.chat_model("supervisor", models), Plan).ainvoke(
-            prompt, config=run_cfg("supervisor")
-        )
+        planner = _structured(L.chat_model("supervisor", models), Plan, models.structured())
+        plan: Plan = await planner.ainvoke(prompt, config=run_cfg("supervisor"))
         assignments = [a for a in plan.assignments if a.agent in mission.agents][:3] or [
             Assignment(agent=mission.agents[0], instruction=state["goal"])  # type: ignore[arg-type]
         ]
@@ -278,7 +307,8 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
     async def evaluator(state: FactoryState) -> dict:
         t0 = tracer.now_ms()
         it = state["iteration"]
-        ev: Evaluation = await _structured(L.chat_model("evaluator", models), Evaluation).ainvoke(
+        judge = _structured(L.chat_model("evaluator", models), Evaluation, models.structured())
+        ev: Evaluation = await judge.ainvoke(
             [
                 SystemMessage(
                     "You are a strict evaluator (LLM-as-judge). Score each rubric criterion from 0 "
@@ -330,7 +360,7 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
     async def report(state: FactoryState) -> dict:
         t0 = tracer.now_ms()
         final: FinalReport = await _structured(
-            L.chat_model("supervisor", models), FinalReport
+            L.chat_model("supervisor", models), FinalReport, models.structured()
         ).ainvoke(
             [
                 SystemMessage(

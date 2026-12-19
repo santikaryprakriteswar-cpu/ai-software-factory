@@ -8,25 +8,30 @@
    "hint": "",
    "models": [
     {
-     "id": "mix",
-     "name": "Recommended mix (Claude Opus 5.5 plans, Claude Sonnet 5.5 works)"
-    },
-    {
-     "id": "claude-opus-5-5",
-     "name": "Claude Opus 5.5 for every agent",
-     "model": "claude-opus-5-5"
+     "id": "claude-haiku-5-5",
+     "name": "Claude Haiku 5.5 for every agent",
+     "model": "claude-haiku-5-5",
+     "vendor": "Anthropic"
     },
     {
      "id": "claude-sonnet-5-5",
      "name": "Claude Sonnet 5.5 for every agent",
-     "model": "claude-sonnet-5-5"
+     "model": "claude-sonnet-5-5",
+     "vendor": "Anthropic"
     },
     {
-     "id": "claude-haiku-5-5",
-     "name": "Claude Haiku 5.5 for every agent",
-     "model": "claude-haiku-5-5"
+     "id": "claude-opus-5-5",
+     "name": "Claude Opus 5.5 for every agent",
+     "model": "claude-opus-5-5",
+     "vendor": "Anthropic"
+    },
+    {
+     "id": "mix",
+     "name": "Recommended mix (Claude Opus 5.5 plans, Claude Sonnet 5.5 works)",
+     "vendor": "Anthropic"
     }
-   ]
+   ],
+   "default_model": "claude-haiku-5-5"
   },
   {
    "id": "bedrock",
@@ -37,20 +42,141 @@
    "credentials": "explicit",
    "models": [
     {
-     "id": "mix",
-     "name": "Recommended mix (Claude Opus 5.5 plans, Claude Sonnet 5.5 works)"
-    },
-    {
-     "id": "claude-opus-5-5",
-     "name": "Claude Opus 5.5 for every agent",
-     "model": "us.anthropic.claude-opus-5-5"
+     "id": "claude-haiku-5-5",
+     "name": "Claude Haiku 5.5 for every agent",
+     "model": "us.anthropic.claude-haiku-5-5",
+     "vendor": "Anthropic"
     },
     {
      "id": "claude-sonnet-5-5",
      "name": "Claude Sonnet 5.5 for every agent",
-     "model": "us.anthropic.claude-sonnet-5-5"
+     "model": "us.anthropic.claude-sonnet-5-5",
+     "vendor": "Anthropic"
+    },
+    {
+     "id": "claude-opus-5-5",
+     "name": "Claude Opus 5.5 for every agent",
+     "model": "us.anthropic.claude-opus-5-5",
+     "vendor": "Anthropic"
+    },
+    {
+     "id": "mix",
+     "name": "Recommended mix (Claude Opus 5.5 plans, Claude Sonnet 5.5 works)",
+     "vendor": "Anthropic"
+    },
+    {
+     "id": "us.meta.llama4-maverick-17b-instruct-v1:0",
+     "name": "Llama 4 Maverick 17B for every agent",
+     "model": "us.meta.llama4-maverick-17b-instruct-v1:0",
+     "vendor": "Meta"
+    },
+    {
+     "id": "us.amazon.nova-2-lite-v1:0",
+     "name": "Amazon Nova 2 Lite for every agent",
+     "model": "us.amazon.nova-2-lite-v1:0",
+     "vendor": "Amazon"
     }
-   ]
+   ],
+   "default_model": "claude-haiku-5-5"
+  },
+  {
+   "id": "openai",
+   "name": "OpenAI API",
+   "available": true,
+   "hint": "",
+   "models": [
+    {
+     "id": "gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "model": "gpt-6-luna",
+     "vendor": "OpenAI"
+    },
+    {
+     "id": "gpt-6.1-terra",
+     "name": "GPT-6.1 Terra",
+     "model": "gpt-6.1-terra",
+     "vendor": "OpenAI"
+    },
+    {
+     "id": "gpt-6.2-sol",
+     "name": "GPT-6.2 Sol",
+     "model": "gpt-6.2-sol",
+     "vendor": "OpenAI"
+    },
+    {
+     "id": "gpt-6.3-astra",
+     "name": "GPT-6.3 Astra",
+     "model": "gpt-6.3-astra",
+     "vendor": "OpenAI"
+    }
+   ],
+   "default_model": "gpt-6-luna"
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama (local)",
+   "available": true,
+   "hint": "",
+   "base_url": "http://127.0.0.1:11434",
+   "suggested": [
+    {
+     "id": "qwen4",
+     "name": "Qwen 4 (Alibaba)",
+     "note": "good all-rounder",
+     "installed": true,
+     "pull": "ollama pull qwen4"
+    },
+    {
+     "id": "gpt-oss:20b",
+     "name": "gpt-oss 20B (OpenAI)",
+     "note": "about 14 GB, needs 16 GB+ RAM",
+     "installed": true,
+     "pull": "ollama pull gpt-oss:20b"
+    },
+    {
+     "id": "gemma4:12b",
+     "name": "Gemma 4 12B (Google)",
+     "note": "about 8 GB",
+     "installed": false,
+     "pull": "ollama pull gemma4:12b"
+    },
+    {
+     "id": "mistral-small3.2",
+     "name": "Mistral Small 3.2 24B",
+     "note": "about 15 GB",
+     "installed": false,
+     "pull": "ollama pull mistral-small3.2"
+    },
+    {
+     "id": "llama3.1:8b",
+     "name": "Llama 3.1 8B (Meta)",
+     "note": "about 5 GB, runs on most laptops",
+     "installed": false,
+     "pull": "ollama pull llama3.1:8b"
+    },
+    {
+     "id": "phi4-mini",
+     "name": "Phi-4 mini (Microsoft)",
+     "note": "about 2.5 GB, smallest",
+     "installed": false,
+     "pull": "ollama pull phi4-mini"
+    }
+   ],
+   "models": [
+    {
+     "id": "qwen4:latest",
+     "name": "qwen4:latest",
+     "model": "qwen4:latest",
+     "vendor": "qwen4"
+    },
+    {
+     "id": "gpt-oss:20b",
+     "name": "gpt-oss:20b",
+     "model": "gpt-oss:20b",
+     "vendor": "gptoss"
+    }
+   ],
+   "default_model": "qwen4:latest"
   }
  ]
 }
