@@ -16,6 +16,7 @@ from app.agents import llm, providers, runner
 class Script:
     def __init__(self) -> None:
         self.evals = 0
+        self.sleep: dict[str, float] = {}  # role -> seconds per model call
 
 
 class FakeModel(BaseChatModel):
@@ -72,6 +73,7 @@ class FakeModel(BaseChatModel):
         return AIMessage(content=json.dumps(body))
 
     def _generate(self, messages, stop=None, run_manager=None, **kw):
+        time.sleep(self.script.sleep.get(self.role, 0))
         msg = self._reply(messages)
         msg.usage_metadata = {"input_tokens": 1000, "output_tokens": 200, "total_tokens": 1200}
         msg.response_metadata = {"model_name": self.model}
@@ -368,3 +370,100 @@ def test_benchmark_queues_one_run_per_target(client, fake_factory):
         assert _wait(client, q["id"])["status"] == "succeeded"
     rows = client.get("/agents/compare", params={"mission": "qa-coverage"}).json()["rows"]
     assert {r["provider"] for r in rows} == {"anthropic", "openai"}
+
+
+@pytest.fixture()
+def limits(monkeypatch):
+    """Override [agents] limits for one test."""
+    import copy
+
+    from app.insights import catalog
+
+    data = copy.deepcopy(catalog.load())
+    monkeypatch.setattr(catalog, "load", lambda: data)
+    return data["agents"]
+
+
+def _wait_status(client, run_id: int, statuses: tuple[str, ...], tries: int = 200) -> dict:
+    for _ in range(tries):
+        run = client.get(f"/agents/runs/{run_id}").json()
+        if run["status"] in statuses:
+            return run
+        time.sleep(0.05)
+    raise AssertionError(f"run stayed {run['status']}")
+
+
+def test_stalled_model_call_fails_the_run_with_a_reason(client, fake_factory, limits):
+    limits["call_timeout_s"] = 0.2
+    fake_factory.sleep = {"supervisor": 1.0}
+    rid = client.post("/agents/runs", json={"mission": "qa-coverage"}).json()["id"]
+    run = _wait_status(client, rid, ("failed",))
+    assert "Supervisor model call took longer than" in run["error"]
+    assert run["finished_at"] and run["current_step"] == ""
+
+
+def test_run_timeout_marks_the_run_timed_out(client, fake_factory, limits):
+    limits["run_timeout_s"] = 0.4
+    fake_factory.sleep = {"developer": 0.3, "qa": 0.3}
+    rid = client.post("/agents/runs", json={"mission": "fix-scheduling-bug"}).json()["id"]
+    run = _wait_status(client, rid, ("timed_out",))
+    assert "run_timeout_s" in run["error"] and "Last step" in run["error"]
+
+
+def test_cancel_stops_a_run_and_keeps_its_trace(client, fake_factory):
+    fake_factory.sleep = {"supervisor": 0.2, "developer": 0.2, "qa": 0.2, "evaluator": 0.2}
+    rid = client.post("/agents/runs", json={"mission": "fix-scheduling-bug"}).json()["id"]
+    _wait_status(client, rid, ("running",))
+    time.sleep(0.3)
+    live = client.get(f"/agents/runs/{rid}").json()
+    assert live["current_step"]  # the live "now: ..." line
+    assert client.post(f"/agents/runs/{rid}/cancel").status_code == 202
+    run = _wait_status(client, rid, ("cancelled",))
+    assert "Cancelled" in run["error"] and run["spans"]
+    assert client.post(f"/agents/runs/{rid}/cancel").status_code == 409
+
+
+def test_hung_tool_call_is_an_error_the_agent_sees(client, monkeypatch, limits):
+    import asyncio as aio
+
+    from app.agents import runner as r
+
+    @tool
+    async def read_source(path: str) -> str:
+        """Read a file (hangs)."""
+        await aio.sleep(5)
+        return "never"
+
+    script = Script()
+    monkeypatch.setattr(
+        llm, "MODEL_OVERRIDE", lambda role, plan: FakeModel(role=role, script=script)
+    )
+    monkeypatch.setattr(r, "TOOLS_OVERRIDE", lambda: [read_source])
+    limits["tool_timeout_s"] = 0.2
+    rid = client.post("/agents/runs", json={"mission": "fix-scheduling-bug"}).json()["id"]
+    run = _wait_status(client, rid, ("succeeded", "failed"))
+    assert run["status"] == "succeeded", run["error"]
+    tool_spans = [s for s in run["spans"] if s["kind"] == "tool"]
+    assert tool_spans and all(s["status"] == "error" for s in tool_spans)
+    assert "tool_timeout_s" in tool_spans[0]["content"]["result"]
+
+
+def test_runs_left_running_by_a_previous_api_are_failed_at_startup(client):
+    from app import db as dbmod
+    from app.models import AgentRun
+
+    with dbmod.SessionLocal() as db:
+        db.add(
+            AgentRun(
+                mission="qa-coverage",
+                title="t",
+                goal="g",
+                status="running",
+                current_step="QA agent calling run_tests (MCP)",
+            )
+        )
+        db.commit()
+    assert runner.fail_interrupted_runs() == 1
+    run = client.get("/agents/runs").json()[0]
+    assert run["status"] == "failed"
+    assert "Interrupted" in run["error"] and "run_tests" in run["error"]

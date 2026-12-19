@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from app import __version__
 from app.agents.providers import clean_aws_env
 from app.agents.router import router as agents_router
+from app.agents.runner import fail_interrupted_runs
 from app.config import get_settings
 from app.db import Base, engine, ensure_columns
 from app.insights.router import router as insights_router
@@ -40,7 +41,33 @@ async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
     ensure_columns()
     clean_aws_env()  # blank AWS_* lines exported from .env would break boto3
+    stale = fail_interrupted_runs()  # runs left "running" by a previous API process
+    if stale:
+        logging.getLogger("devpulse.agents").warning(
+            "marked %s interrupted agent run(s) failed", stale
+        )
     yield
+
+
+POLL_PREFIXES = ("/agents/runs", "/agents/stats", "/agents/compare")
+
+
+def _is_poll(method: str, path: str) -> bool:
+    return method == "GET" and path.startswith(POLL_PREFIXES)
+
+
+class _QuietPolls(logging.Filter):
+    """Drops uvicorn access lines for successful screen polls (GET /agents/runs/1 ... 200)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args if isinstance(record.args, tuple) else ()
+        if len(args) >= 5:
+            method, path, status = args[1], str(args[2]), args[4]
+            return not (_is_poll(str(method), path) and str(status).startswith(("2", "3")))
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_QuietPolls())
 
 
 def create_app() -> FastAPI:
@@ -93,7 +120,10 @@ def create_app() -> FastAPI:
         if not request.url.path.startswith(QUIET_PREFIXES):
             LOGS.append(rec)
         # Structured JSON log line: easy for Claude (and Loki/Datadog) to grep and aggregate.
-        log.info(json.dumps({k: v for k, v in rec.to_dict().items() if k != "extra"}))
+        # The Agent Trace screen polls every 2 s; successful polls stay out of the console so
+        # the agent's own progress lines are readable.
+        if not (_is_poll(request.method, request.url.path) and status < 400):
+            log.info(json.dumps({k: v for k, v in rec.to_dict().items() if k != "extra"}))
         return response
 
     app.add_api_route("/metrics", metrics_response, include_in_schema=False)

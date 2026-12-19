@@ -202,6 +202,11 @@ skills = [
 max_iterations = 3          # reason -> act -> eval cycles before the supervisor must report
 eval_threshold = 0.8        # average rubric score (0-1) the evaluator needs to call the goal met
 max_tool_steps = 8          # tool calls per specialist turn (ReAct inner loop)
+# Hard limits, so a run always ends with a status and a reason.
+call_timeout_s = 180        # one model call (cloud providers); a stalled call fails the run
+local_call_timeout_s = 600  # one model call on Ollama (local models are slower)
+tool_timeout_s = 330        # one MCP tool call (run_tests allows pytest 300 s); the agent sees the error
+run_timeout_s = 1200        # whole run (20 min); then the run is marked timed_out
 # Model dropdown on Agent Trace and Log Analyzer. Four providers: Anthropic API, Amazon Bedrock,
 # OpenAI API and Ollama (open models on your own machine). Each provider has a default model;
 # the default is the cheapest current model so everyday runs cost cents.

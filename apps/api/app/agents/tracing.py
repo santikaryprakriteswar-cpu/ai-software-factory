@@ -2,6 +2,7 @@
 agent-to-agent messages and evaluations. LangChain callbacks capture LLM and tool events."""
 
 import json
+import logging
 import threading
 import time
 from datetime import UTC, datetime
@@ -14,6 +15,11 @@ from langchain_core.outputs import LLMResult
 from app import db as dbmod
 from app.insights import catalog
 from app.models import AgentRun, AgentSpan
+
+TERMINAL = ("succeeded", "failed", "timed_out", "cancelled")
+
+
+log = logging.getLogger("devpulse.agents")
 
 
 def price_table() -> dict[str, dict[str, float]]:
@@ -84,6 +90,24 @@ class Tracer:
                     run.tool_calls += 1
                 run.iterations = max(run.iterations, self.iteration)
             db.commit()
+        self._log(kind, agent, kw, content)
+
+    def _log(self, kind: str, agent: str, kw: dict[str, Any], content: Any) -> None:
+        """One console line per step, so the API window shows what the run is doing."""
+        if kind == "message":
+            return
+        name, status = kw.get("name", ""), kw.get("status", "ok")
+        extra = ""
+        if kind == "llm":
+            extra = f" {kw.get('tokens_in', 0)} in / {kw.get('tokens_out', 0)} out tokens"
+        if kind in ("llm", "tool"):
+            extra += f" in {kw.get('duration_ms', 0) / 1000:.1f} s"
+        line = f"agent run {self.run_id} cycle {self.iteration}: {kind} {agent} {name}{extra}"
+        if status == "error":
+            err = content.get("error") if isinstance(content, dict) else content
+            log.warning("%s FAILED: %s", line, str(err)[:500])
+        else:
+            log.info(line)
 
     def message(self, frm: str, to: str, text: str, **extra: Any) -> None:
         self.span(
@@ -95,16 +119,36 @@ class Tracer:
             started_ms=self.now_ms(),
         )
 
-    def update_run(self, **fields: Any) -> None:
+    def update_run(self, **fields: Any) -> bool:
+        """Update the run row. A finished run (any terminal status) is never reopened or
+        overwritten, so a late timeout or cancel can't replace a result. Returns whether the
+        update was applied."""
         with dbmod.SessionLocal() as db:
             run = db.get(AgentRun, self.run_id)
-            if run is None:
-                return
+            if run is None or run.status in TERMINAL:
+                return False
             for k, v in fields.items():
                 setattr(run, k, v)
-            if fields.get("status") in ("succeeded", "failed"):
+            if fields.get("status") in TERMINAL:
                 run.finished_at = datetime.now(UTC).replace(tzinfo=None)
+                run.current_step = ""
             db.commit()
+            return True
+
+    def step(self, text: str) -> None:
+        """The live "now: ..." line on the run (what the factory is waiting on right now)."""
+        log.info("agent run %s: now %s", self.run_id, text)
+        self.update_run(current_step=text[:200])
+
+
+AGENT_NAMES = {
+    "supervisor": "Supervisor",
+    "developer": "Developer agent",
+    "qa": "QA agent",
+    "devops": "DevOps agent",
+    "evaluator": "Evaluator",
+    "factory": "Factory",
+}
 
 
 class TraceCallbacks(BaseCallbackHandler):
@@ -127,6 +171,8 @@ class TraceCallbacks(BaseCallbackHandler):
             for m in (messages[0] if messages else [])
         ][-6:]
         self._starts[run_id] = (self.tracer.now_ms(), model, prompt)
+        who = AGENT_NAMES.get(self.agent, self.agent)
+        self.tracer.step(f"{who} waiting for {model or 'the model'}")
 
     def on_llm_end(self, response: LLMResult, *, run_id, **kwargs):  # type: ignore[override]
         start, model, prompt = self._starts.pop(run_id, (self.tracer.now_ms(), "", None))

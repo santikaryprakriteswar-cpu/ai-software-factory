@@ -171,7 +171,10 @@ def run_tests(target: str = "tests", keyword: str | None = None) -> dict:
     cmd = [sys.executable, "-m", "pytest", target, "-q", "--no-header", "-p", "no:cacheprovider"]
     if keyword:
         cmd += ["-k", keyword]
-    r = subprocess.run(cmd, cwd=api_dir, capture_output=True, text=True, timeout=300)
+    # stdin=DEVNULL: pytest must not inherit this server's stdio (the MCP JSON-RPC pipe).
+    r = subprocess.run(
+        cmd, cwd=api_dir, capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL
+    )
     tail = (r.stdout + r.stderr).strip().splitlines()[-40:]
     summary = next(
         (ln for ln in reversed(tail) if " passed" in ln or " failed" in ln or " error" in ln), ""

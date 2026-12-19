@@ -307,3 +307,6 @@ table.compare td, table.compare th { white-space: nowrap; }
 .prov-badge.ollama { background: #efecfb; color: #4b36a8; }
 .eval-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; margin-bottom: 0.75rem; }
 .provider-status code { font-size: 0.75rem; background: #f2f4f7; padding: 0 0.3rem; border-radius: 3px; }
+.live-step { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.5rem 0; padding: 0.5rem 0.75rem; border-radius: 8px; background: #eef5fd; }
+.live-step button { margin-left: auto; }
+.status-dot.timed_out, .status-dot.cancelled { background: #b85c00; }

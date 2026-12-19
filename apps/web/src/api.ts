@@ -436,7 +436,7 @@ export const insights = {
 };
 
 // ---------------- Agent factory (LangGraph + MCP) ----------------
-export type RunStatus = "queued" | "running" | "succeeded" | "failed";
+export type RunStatus = "queued" | "running" | "succeeded" | "failed" | "timed_out" | "cancelled";
 export type SpanKind = "node" | "llm" | "tool" | "message" | "eval";
 
 export interface AgentInfo {
@@ -538,6 +538,7 @@ export interface AgentRun {
   tool_calls: number;
   result: string;
   error: string;
+  current_step: string; // live "now: ..." line while the run is in progress
   started_at: string;
   finished_at: string | null;
   duration_s: number | null;
@@ -595,6 +596,7 @@ export const agents = {
   compare: (mission?: string) =>
     request<{ mission: string | null; rows: CompareRow[] }>(`/agents/compare${qs({ mission })}`),
   stats: () => request<AgentStats>("/agents/stats"),
+  cancel: (id: number) => request<{ id: number; status: string }>(`/agents/runs/${id}/cancel`, { method: "POST" }),
   benchmark: (mission: string, targets: { provider: ProviderId; model: string }[]) =>
     request<{
       queued: { id: number; provider: ProviderId; model: string }[];

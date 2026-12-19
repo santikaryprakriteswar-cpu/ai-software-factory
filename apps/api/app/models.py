@@ -102,7 +102,7 @@ class AgentRun(Base):
     goal: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(
         String(20), default="queued"
-    )  # queued|running|succeeded|failed
+    )  # queued|running|succeeded|failed|timed_out|cancelled
     provider: Mapped[str] = mapped_column(String(20), default="anthropic")
     model_plan: Mapped[str] = mapped_column(String(60), default="mix")
     iterations: Mapped[int] = mapped_column(Integer, default=0)
@@ -115,6 +115,7 @@ class AgentRun(Base):
     tool_calls: Mapped[int] = mapped_column(Integer, default=0)
     result: Mapped[str] = mapped_column(Text, default="")
     error: Mapped[str] = mapped_column(Text, default="")
+    current_step: Mapped[str] = mapped_column(String(200), default="")  # live "now: ..." line
     started_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 

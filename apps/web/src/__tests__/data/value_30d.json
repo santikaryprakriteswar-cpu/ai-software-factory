@@ -238,11 +238,11 @@
    "active_engineers": 13,
    "adoption": 0.929,
    "hours_saved": 174.4,
-   "gross_value": 16572,
+   "gross_value": 16573,
    "business_uplift": 0,
    "ai_spend": 2600,
    "training_cost": 0,
-   "net_value": 13972,
+   "net_value": 13973,
    "cumulative_net": 101983,
    "in_range": true,
    "partial": true
@@ -258,11 +258,11 @@
   "hours_saved": 442.9,
   "hours_per_engineer_week": 3.64,
   "fte_equivalent": 1.38,
-  "gross_value_usd": 42080,
+  "gross_value_usd": 42081,
   "business_uplift_usd": 0,
   "ai_spend_usd": 5200,
   "training_cost_usd": 0,
-  "net_value_usd": 36880,
+  "net_value_usd": 36881,
   "roi_multiple": 8.1,
   "adoption_latest": 0.929,
   "run_rate_net_annual_usd": 274896,
@@ -354,7 +354,7 @@
    "name": "Integrations & Fulfillment",
    "runs": 33,
    "hours_saved": 44.5,
-   "value_usd": 4227
+   "value_usd": 4228
   },
   {
    "name": "Platform, Data & SRE",
@@ -387,7 +387,7 @@
  ],
  "recent": [
   {
-   "ts": 1797682263.790013,
+   "ts": 1797685521.148822,
    "skill": "dependency-upgrade",
    "engineer": "marketplace-eng-1",
    "jira_key": "MKT-1034",
@@ -397,7 +397,7 @@
    "backfill": true
   },
   {
-   "ts": 1797671631.484971,
+   "ts": 1797674867.185338,
    "skill": "review-pr",
    "engineer": "marketplace-eng-3",
    "jira_key": "MKT-1033",
@@ -407,7 +407,7 @@
    "backfill": true
   },
   {
-   "ts": 1797660215.600907,
+   "ts": 1797663428.046647,
    "skill": "implement-ticket",
    "engineer": "platform-eng-1",
    "jira_key": "PLT-1272",
@@ -417,7 +417,7 @@
    "backfill": true
   },
   {
-   "ts": 1797638152.663427,
+   "ts": 1797641320.166055,
    "skill": "jira-groom",
    "engineer": "marketplace-eng-1",
    "jira_key": "MKT-1302",
@@ -427,7 +427,7 @@
    "backfill": true
   },
   {
-   "ts": 1797621784.066898,
+   "ts": 1797624918.226021,
    "skill": "write-tests",
    "engineer": "marketplace-eng-3",
    "jira_key": "MKT-1239",
@@ -437,7 +437,7 @@
    "backfill": true
   },
   {
-   "ts": 1797604917.638945,
+   "ts": 1797608017.440459,
    "skill": "review-pr",
    "engineer": "helixvm-eng-3",
    "jira_key": "HVM-1096",
@@ -447,7 +447,7 @@
    "backfill": true
   },
   {
-   "ts": 1797595536.42719,
+   "ts": 1797598617.118789,
    "skill": "review-pr",
    "engineer": "doctor-eng-1",
    "jira_key": "DOC-1352",
@@ -457,7 +457,7 @@
    "backfill": true
   },
   {
-   "ts": 1797569367.620707,
+   "ts": 1797572395.00537,
    "skill": "write-tests",
    "engineer": "marketplace-eng-2",
    "jira_key": "MKT-1088",
@@ -467,7 +467,7 @@
    "backfill": true
   },
   {
-   "ts": 1797554733.798775,
+   "ts": 1797557731.373739,
    "skill": "fix-bug",
    "engineer": "marketplace-eng-1",
    "jira_key": "MKT-1213",
@@ -477,7 +477,7 @@
    "backfill": true
   },
   {
-   "ts": 1797554113.261655,
+   "ts": 1797557109.57256,
    "skill": "ci-triage",
    "engineer": "integrations-eng-1",
    "jira_key": "INT-1345",

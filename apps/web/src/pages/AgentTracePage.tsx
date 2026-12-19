@@ -42,6 +42,51 @@ const usd = (n: number | null | undefined, digits = 4) => (n == null ? "–" : `
 const tok = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : `${n}`);
 const secs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`);
 const live = (s: string) => s === "queued" || s === "running";
+const OUTCOME: Record<string, string> = { failed: "Failed", timed_out: "Timed out", cancelled: "Cancelled" };
+const BAD = ["failed", "timed_out", "cancelled"];
+const PROVIDER_LONG: Record<string, string> = {
+  anthropic: "Anthropic API",
+  bedrock: "Amazon Bedrock",
+  openai: "OpenAI API",
+  ollama: "Ollama (local)",
+};
+
+/** "Now: QA agent calling run_tests (MCP)" with elapsed time and a Cancel button. */
+function LiveStep({ run, onCancelled }: { run: AgentRunDetail; onCancelled: () => void }) {
+  const [now, setNow] = useState(() => Date.now());
+  const [cancelling, setCancelling] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const elapsed = Math.max(0, Math.round((now - new Date(run.started_at).getTime()) / 1000));
+  const last = run.spans[run.spans.length - 1];
+  const idle = last ? Math.max(0, elapsed - Math.round((last.started_ms + last.duration_ms) / 1000)) : elapsed;
+  const cancel = async () => {
+    setCancelling(true);
+    try {
+      await agents.cancel(run.id);
+      onCancelled();
+    } finally {
+      setCancelling(false);
+    }
+  };
+  return (
+    <div className="live-step" role="status">
+      <span className="status-dot running" aria-hidden />
+      <span>
+        <strong>Now:</strong> {run.current_step || "starting"}
+      </span>
+      <span className="muted small">
+        {Math.floor(elapsed / 60)}m {String(elapsed % 60).padStart(2, "0")}s elapsed
+        {idle >= 30 ? ` · last step finished ${idle}s ago` : ""}
+      </span>
+      <button type="button" onClick={() => void cancel()} disabled={cancelling}>
+        {cancelling ? "Cancelling…" : "Cancel run"}
+      </button>
+    </div>
+  );
+}
 
 export function AgentTracePage() {
   const [catalog, setCatalog] = useState<MissionCatalog | null>(null);
@@ -80,11 +125,8 @@ export function AgentTracePage() {
         const d = await agents.run(selected);
         if (stop) return;
         setDetail(d);
-        if (live(d.status)) {
-          timer = setTimeout(tick, 1500);
-        } else {
-          void refreshList();
-        }
+        void refreshList(); // keeps the run history card in step with the run
+        if (live(d.status)) timer = setTimeout(tick, 2000);
       } catch (e) {
         if (!stop) setError(e instanceof Error ? e.message : String(e));
       }
@@ -200,7 +242,7 @@ export function AgentTracePage() {
                     </span>
                     <span className="muted small">
                       <span className={`prov-badge ${r.provider}`}>{PROVIDER_SHORT[r.provider] ?? r.provider}</span>{" "}
-                      {r.status === "succeeded" ? (r.goal_met ? "goal met" : "budget spent") : r.status} ·{" "}
+                      {r.status === "succeeded" ? (r.goal_met ? "goal met" : "budget spent") : r.status.replace("_", " ")} ·{" "}
                       {r.iterations} cycle{r.iterations === 1 ? "" : "s"} · {usd(r.cost_usd, 3)}
                     </span>
                   </button>
@@ -211,7 +253,7 @@ export function AgentTracePage() {
         </Panel>
 
         <div className="run-detail">
-          {detail ? <RunDetail run={detail} catalog={catalog} /> : selected != null && <Loading what="run" />}
+          {detail ? <RunDetail run={detail} catalog={catalog} onChanged={() => void refreshList()} /> : selected != null && <Loading what="run" />}
         </div>
       </div>
 
@@ -246,7 +288,15 @@ function FactoryStats({ s }: { s: AgentStats }) {
   );
 }
 
-function RunDetail({ run, catalog }: { run: AgentRunDetail; catalog: MissionCatalog | null }) {
+function RunDetail({
+  run,
+  catalog,
+  onChanged,
+}: {
+  run: AgentRunDetail;
+  catalog: MissionCatalog | null;
+  onChanged: () => void;
+}) {
   const evals = run.spans.filter((s) => s.kind === "eval");
   const mission = catalog?.missions.find((m) => m.id === run.mission);
   const start = run.spans.find((s) => s.name === "start")?.content?.models as Record<string, string> | undefined;
@@ -259,14 +309,14 @@ function RunDetail({ run, catalog }: { run: AgentRunDetail; catalog: MissionCata
             <span className={`status-dot ${run.status}`} aria-hidden /> Run #{run.id}: {run.title}
           </>
         }
-        sub={`Started ${new Date(run.started_at).toLocaleString()} · ${run.provider === "bedrock" ? "Amazon Bedrock" : "Anthropic API"} · ${run.model_name}`}
+        sub={`Started ${new Date(run.started_at).toLocaleString()} · ${PROVIDER_LONG[run.provider] ?? run.provider} · ${run.model_name}`}
         className="hero"
       >
         <div className="hero-stats compact">
           <Stat
             label="Outcome"
-            value={live(run.status) ? "Running…" : run.status === "failed" ? "Failed" : run.goal_met ? "Goal met" : "Not met"}
-            tone={run.status === "failed" ? "bad" : run.goal_met ? "good" : undefined}
+            value={live(run.status) ? "Running…" : (OUTCOME[run.status] ?? (run.goal_met ? "Goal met" : "Not met"))}
+            tone={BAD.includes(run.status) ? "bad" : run.goal_met ? "good" : undefined}
             sub={run.eval_score == null ? "" : `evaluator score ${run.eval_score.toFixed(2)}`}
           />
           <Stat label="Reason → act → eval cycles" value={run.iterations} />
@@ -274,6 +324,7 @@ function RunDetail({ run, catalog }: { run: AgentRunDetail; catalog: MissionCata
           <Stat label="Cost" value={usd(run.cost_usd)} sub="list price per model" />
           <Stat label="MCP tool calls" value={run.tool_calls} sub={run.duration_s == null ? "" : `${run.duration_s} s total`} />
         </div>
+        {live(run.status) && <LiveStep run={run} onCancelled={onChanged} />}
         <p className="small muted">Models: {run.models.length ? run.models.join(", ") : "–"}</p>
         {run.error && (
           <p role="alert" className="banner bad">

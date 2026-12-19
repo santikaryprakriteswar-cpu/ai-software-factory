@@ -92,6 +92,17 @@ Cost = tokens × `[agents] prices` in `config/business_metrics.toml`. API:
   per goal met (`GET /agents/compare[?mission=...]`). **Benchmark on N providers** runs one
   mission on the default model of every provider that is set up
   (`POST /agents/benchmark {"mission": "...", "targets": [{"provider": "openai", "model": "gpt-6-luna"}]}`).
+- **Hard limits** (`[agents]` in `config/business_metrics.toml`): `call_timeout_s` (180 s per
+  model call; 600 s on Ollama), `tool_timeout_s` (330 s per MCP call; the agent sees the error
+  and carries on), `max_iterations` (3 cycles), `max_tool_steps` (8 per agent turn) and
+  `run_timeout_s` (20 min per run). Every run ends as succeeded, failed, timed_out or cancelled,
+  with the reason and the last step. Runs left "running" when the API stops are marked failed
+  at the next start.
+- **Live progress**: while a run is in progress the screen shows *Now: QA agent calling
+  run_tests (MCP)*, the elapsed time and a **Cancel run** button
+  (`POST /agents/runs/{id}/cancel`). The API window prints one line per step
+  (`agent run 3 cycle 2: tool qa run_tests in 12.4 s`); the screen's 2-second polls are kept
+  out of the console.
 - Without a key the tab shows *Agents are offline* and nothing is invented: only real runs
   create history.
 

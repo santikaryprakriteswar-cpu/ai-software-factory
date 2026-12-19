@@ -2,6 +2,7 @@
 
 import json
 from collections import defaultdict
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -47,6 +48,7 @@ def _run(r: AgentRun) -> dict:
         "tool_calls": r.tool_calls,
         "result": r.result,
         "error": r.error,
+        "current_step": r.current_step,
         "started_at": r.started_at.isoformat() + "Z",
         "finished_at": r.finished_at.isoformat() + "Z" if r.finished_at else None,
         "duration_s": round(dur, 1) if dur is not None else None,
@@ -168,6 +170,22 @@ def benchmark(body: BenchmarkIn) -> dict:
     return {"queued": queued, "skipped": skipped}
 
 
+@router.post("/runs/{run_id}/cancel", status_code=202)
+def cancel_run(run_id: int, db: Session = Depends(get_db)) -> dict:
+    """Stop a run in progress. Spans recorded so far are kept; the run ends as cancelled."""
+    r = db.get(AgentRun, run_id)
+    if r is None:
+        raise HTTPException(404, "run not found")
+    if r.status not in ("queued", "running"):
+        raise HTTPException(409, f"run is already {r.status}")
+    if not runner.cancel(run_id):  # not running in this process (e.g. the API restarted)
+        r.status, r.error = "cancelled", "Cancelled from the screen (the run was not active)."
+        r.current_step = ""
+        r.finished_at = datetime.now(UTC).replace(tzinfo=None)
+        db.commit()
+    return {"id": run_id, "status": "cancelling"}
+
+
 @router.get("/runs")
 def list_runs(limit: int = 30, db: Session = Depends(get_db)) -> list[dict]:
     rows = db.scalars(select(AgentRun).order_by(AgentRun.id.desc()).limit(limit)).all()
@@ -257,7 +275,7 @@ def stats(db: Session = Depends(get_db)) -> dict:
 def compare(mission: str | None = None, db: Session = Depends(get_db)) -> dict:
     """Model evaluation: finished runs grouped by provider and model, with quality (judge score,
     goal met), cost, latency and MCP tool-call success. Only real runs are counted."""
-    q = select(AgentRun).where(AgentRun.status.in_(("succeeded", "failed")))
+    q = select(AgentRun).where(AgentRun.status.in_(("succeeded", "failed", "timed_out")))
     if mission:
         q = q.where(AgentRun.mission == mission)
     runs = db.scalars(q.order_by(AgentRun.id.desc()).limit(500)).all()

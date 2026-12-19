@@ -29,7 +29,12 @@ def get_db() -> Generator[Session, None, None]:
 
 # Columns added after a table first shipped. create_all() doesn't alter existing tables, so a
 # database from an earlier version gets them here (SQLite and Postgres). Use Alembic in prod.
-ADDED_COLUMNS = {"agent_runs": {"model_plan": "VARCHAR(60) DEFAULT 'mix' NOT NULL"}}
+ADDED_COLUMNS = {
+    "agent_runs": {
+        "model_plan": "VARCHAR(60) DEFAULT 'mix' NOT NULL",
+        "current_step": "VARCHAR(200) DEFAULT '' NOT NULL",
+    }
+}
 
 
 def ensure_columns(bind=None) -> None:

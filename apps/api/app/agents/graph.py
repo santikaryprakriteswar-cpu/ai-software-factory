@@ -11,6 +11,7 @@
 * evaluator (eval): LLM-as-judge against the mission rubric; decides whether the goal is met.
 """
 
+import asyncio
 import json
 import operator
 import time
@@ -27,7 +28,7 @@ from pydantic import BaseModel, Field
 from app.agents import llm as L
 from app.agents.missions import AGENT_ROLES, AGENT_TOOLS, Mission
 from app.agents.providers import ModelPlan
-from app.agents.tracing import TraceCallbacks, Tracer
+from app.agents.tracing import AGENT_NAMES, TraceCallbacks, Tracer
 from app.insights import catalog
 
 Specialist = Literal["developer", "qa", "devops"]
@@ -134,6 +135,17 @@ class _JsonByPrompt:
         raise ValueError(f"model did not return valid {self.schema.__name__} JSON: {error}")
 
 
+class RunLimitError(RuntimeError):
+    """A hard limit was hit (a model call took too long). The run fails with this reason."""
+
+
+async def _limit(aw: Any, seconds: float, what: str) -> Any:
+    try:
+        return await asyncio.wait_for(aw, seconds)
+    except TimeoutError as exc:
+        raise RunLimitError(f"{what} took longer than {seconds:g} s (call_timeout_s)") from exc
+
+
 def _text(msg: BaseMessage) -> str:
     if isinstance(msg.content, str):
         return msg.content
@@ -160,6 +172,11 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
     max_iter = int(cfg.get("max_iterations", 3))
     threshold = float(cfg.get("eval_threshold", 0.8))
     max_steps = int(cfg.get("max_tool_steps", 8))
+    local = models.provider == "ollama"
+    call_s = float(
+        cfg.get("local_call_timeout_s" if local else "call_timeout_s", 600 if local else 180)
+    )
+    tool_s = float(cfg.get("tool_timeout_s", 330))
     by_name = {t.name: t for t in tools}
     rubric = "\n".join(f"{i + 1}. {r}" for i, r in enumerate(mission.rubric))
     roster = "\n".join(f"- {a}: {AGENT_ROLES[a]}" for a in mission.agents)
@@ -187,7 +204,9 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
             ),
         ]
         planner = _structured(L.chat_model("supervisor", models), Plan, models.structured())
-        plan: Plan = await planner.ainvoke(prompt, config=run_cfg("supervisor"))
+        plan: Plan = await _limit(
+            planner.ainvoke(prompt, config=run_cfg("supervisor")), call_s, "Supervisor model call"
+        )
         assignments = [a for a in plan.assignments if a.agent in mission.agents][:3] or [
             Assignment(agent=mission.agents[0], instruction=state["goal"])  # type: ignore[arg-type]
         ]
@@ -244,7 +263,9 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
             ]
             final = ""
             for _ in range(max_steps):
-                ai: AIMessage = await model.ainvoke(msgs, config=run_cfg(name))
+                ai: AIMessage = await _limit(
+                    model.ainvoke(msgs, config=run_cfg(name)), call_s, f"{name} model call"
+                )
                 msgs.append(ai)
                 if not ai.tool_calls:
                     final = _text(ai)
@@ -257,7 +278,13 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
                     try:
                         if tool is None or tool not in allowed:
                             raise PermissionError(f"tool {call['name']} is not allowed for {name}")
-                        result = await tool.ainvoke(call["args"])
+                        tracer.step(f"{AGENT_NAMES[name]} calling {call['name']} (MCP)")
+                        try:
+                            result = await asyncio.wait_for(tool.ainvoke(call["args"]), tool_s)
+                        except TimeoutError as exc:
+                            raise TimeoutError(
+                                f"{call['name']} took longer than {tool_s:g} s (tool_timeout_s)"
+                            ) from exc
                     except Exception as exc:  # the agent sees the error and can recover
                         result, status = f"ERROR: {exc}", "error"
                     text = result if isinstance(result, str) else json.dumps(result, default=str)
@@ -308,19 +335,24 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
         t0 = tracer.now_ms()
         it = state["iteration"]
         judge = _structured(L.chat_model("evaluator", models), Evaluation, models.structured())
-        ev: Evaluation = await judge.ainvoke(
-            [
-                SystemMessage(
-                    "You are a strict evaluator (LLM-as-judge). Score each rubric criterion from 0 "
-                    "to 1 using only the evidence in the agents' reports; claims without tool "
-                    "evidence score low. goal_met is true only if every criterion is satisfied."
-                ),
-                HumanMessage(
-                    f"Goal:\n{state['goal']}\n\nRubric:\n{rubric}\n\nAgent reports:\n"
-                    f"{_history(state.get('work', []), [])}"
-                ),
-            ],
-            config=run_cfg("evaluator"),
+        ev: Evaluation = await _limit(
+            judge.ainvoke(
+                [
+                    SystemMessage(
+                        "You are a strict evaluator (LLM-as-judge). Score each rubric criterion "
+                        "from 0 to 1 using only the evidence in the agents' reports; claims "
+                        "without tool evidence score low. goal_met is true only if every "
+                        "criterion is satisfied."
+                    ),
+                    HumanMessage(
+                        f"Goal:\n{state['goal']}\n\nRubric:\n{rubric}\n\nAgent reports:\n"
+                        f"{_history(state.get('work', []), [])}"
+                    ),
+                ],
+                config=run_cfg("evaluator"),
+            ),
+            call_s,
+            "Evaluator model call",
         )
         score = sum(s.score for s in ev.scores) / max(len(ev.scores), 1)
         met = ev.goal_met and score >= threshold
@@ -359,20 +391,24 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
     # ---------------------------------------------------------------- final report
     async def report(state: FactoryState) -> dict:
         t0 = tracer.now_ms()
-        final: FinalReport = await _structured(
-            L.chat_model("supervisor", models), FinalReport, models.structured()
-        ).ainvoke(
-            [
-                SystemMessage(
-                    "You are the supervisor. Write the final answer for the human "
-                    "engineering leader: lead with the outcome, cite evidence, be concise."
-                ),
-                HumanMessage(
-                    f"Goal:\n{state['goal']}\n\nAll work and evaluations:\n"
-                    f"{_history(state.get('work', []), state.get('evaluations', []))}"
-                ),
-            ],
-            config=run_cfg("supervisor"),
+        tracer.step("Supervisor writing the final answer")
+        writer = _structured(L.chat_model("supervisor", models), FinalReport, models.structured())
+        final: FinalReport = await _limit(
+            writer.ainvoke(
+                [
+                    SystemMessage(
+                        "You are the supervisor. Write the final answer for the human "
+                        "engineering leader: lead with the outcome, cite evidence, be concise."
+                    ),
+                    HumanMessage(
+                        f"Goal:\n{state['goal']}\n\nAll work and evaluations:\n"
+                        f"{_history(state.get('work', []), state.get('evaluations', []))}"
+                    ),
+                ],
+                config=run_cfg("supervisor"),
+            ),
+            call_s,
+            "Final answer model call",
         )
         text = (
             final.summary + "\n\n**Next steps**\n" + "\n".join(f"- {s}" for s in final.next_steps)

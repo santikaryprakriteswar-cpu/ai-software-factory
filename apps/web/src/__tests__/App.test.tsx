@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App";
-import { mockApi, providerListing, value12m, value30d } from "./fixtures";
+import { mockApi, providerListing, run, value12m, value30d } from "./fixtures";
 
 const money = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -96,6 +96,31 @@ describe("Agent trace", () => {
     expect(screen.getByText("MCP tool calls")).toBeInTheDocument();
     expect(screen.getAllByText(/us\.anthropic\.claude-sonnet-5-5/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Amazon Bedrock/).length).toBeGreaterThan(0);
+  });
+
+  it("shows what a running run is doing now and can cancel it", async () => {
+    const running = { ...run, status: "running", current_step: "QA agent calling run_tests (MCP)", result: "" };
+    const fetchMock = mockApi([
+      [/\/cancel$/, { id: run.id, status: "cancelling" }],
+      [/\/agents\/runs\/\d+$/, running],
+    ]);
+    render(<App />);
+    const status = await screen.findByRole("status");
+    expect(within(status).getByText("QA agent calling run_tests (MCP)")).toBeInTheDocument();
+    await userEvent.click(within(status).getByRole("button", { name: "Cancel run" }));
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(([u, init]) => String(u).endsWith(`/agents/runs/${run.id}/cancel`) && init?.method === "POST"),
+      ).toBe(true),
+    );
+  });
+
+  it("labels a timed-out run with its reason", async () => {
+    const timedOut = { ...run, status: "timed_out", error: "Stopped after 20 min (run_timeout_s). Last step: Supervisor waiting for claude-opus-5-5" };
+    mockApi([[/\/agents\/runs\/\d+$/, timedOut]]);
+    render(<App />);
+    expect(await screen.findByText("Timed out")).toBeInTheDocument();
+    expect(screen.getByRole("alert", { name: "" })).toHaveTextContent("run_timeout_s");
   });
 
   it("evaluates models across all four providers", async () => {
