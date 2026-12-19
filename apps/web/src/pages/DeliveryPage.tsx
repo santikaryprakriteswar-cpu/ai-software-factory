@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ops, type DeliveryMonth, type Tier } from "../api";
 import { LineTrend } from "../components/charts";
 import { FilterBar, pick, useFilters, type FilterKey } from "../components/filters";
@@ -18,9 +19,7 @@ export function DeliveryPage() {
   const { filters } = useFilters();
   const params = pick(filters, KEYS);
   const res = useAsync(() => ops.delivery(params), [params.range, params.team]);
-  const pipes = useAsync(() => ops.devops());
   const d = res.data;
-  const p = pipes.data;
   const baseOf: Record<string, number | null> = d
     ? {
         deployment_frequency_per_week: d.baseline.deployment_frequency_per_week,
@@ -128,42 +127,143 @@ export function DeliveryPage() {
         </>
       )}
 
-      <Panel title="Pipelines (GitHub Actions)" sub="Live runs from the connected repository">
-        {pipes.error && <p role="alert">Could not load pipelines: {pipes.error}</p>}
-        {p && !p.configured && <p className="muted">{p.message}</p>}
-        {p?.error && <p role="alert">{p.error}</p>}
-        {p?.metrics && (
-          <div className="hero-stats">
-            <Stat label="Pipeline runs" value={p.metrics.runs} />
-            <Stat label="Success rate" value={pct(p.metrics.success_rate)} />
-            <Stat label="Median duration" value={`${p.metrics.median_duration_min ?? "–"} min`} />
-          </div>
-        )}
-        {p && p.runs.length > 0 && (
-          <table className="compact">
-            <thead>
-              <tr>
-                <th>Workflow</th>
-                <th>Branch</th>
-                <th>Commit</th>
-                <th>Actor</th>
-                <th>Result</th>
-              </tr>
-            </thead>
-            <tbody>
-              {p.runs.map((r) => (
-                <tr key={r.id}>
-                  <td><a href={r.url} target="_blank" rel="noreferrer">{r.workflow}</a></td>
-                  <td>{r.branch}</td>
-                  <td>{r.commit}</td>
-                  <td>{r.actor}</td>
-                  <td className={r.conclusion === "success" ? "good-text" : r.conclusion ? "bad-text" : ""}>{r.conclusion ?? r.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Panel>
+      <LiveGitHub />
     </section>
+  );
+}
+
+const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** The four keys computed live from the connected GitHub repository (read-only). */
+function LiveGitHub() {
+  const [days, setDays] = useState(30);
+  const [nonce, setNonce] = useState(0);
+  const pipes = useAsync(() => ops.devops({ days, fresh: nonce > 0 }), [days, nonce]);
+  const p = pipes.data;
+  const g = p?.dora;
+  return (
+    <Panel
+      title={p?.repository ? `Live from GitHub: ${p.repository}` : "Live from GitHub"}
+      sub={
+        g
+          ? `Deployments = successful "${g.workflow}" runs on ${g.branch}. Lead time from each PR's first commit. Failed change = undone by a later revert, hotfix or rollback. Recovery = issues labelled "${g.incident_label}". As of ${when(g.as_of)}.`
+          : "The four keys computed straight from the connected repository's Actions runs, pull requests and incident issues."
+      }
+    >
+      <div className="filter-bar">
+        <label className="filter">
+          <span>Window</span>
+          <select aria-label="GitHub window" value={days} onChange={(e) => setDays(Number(e.target.value))}>
+            <option value={7}>Last 7 days</option>
+            <option value={30}>Last 30 days</option>
+            <option value={90}>Last 90 days</option>
+          </select>
+        </label>
+        <button type="button" onClick={() => setNonce((n) => n + 1)} disabled={pipes.loading}>
+          Refresh from GitHub
+        </button>
+      </div>
+      {pipes.error && <p role="alert">Could not load GitHub data: {pipes.error}</p>}
+      {!p && !pipes.error && <Loading what="GitHub data" />}
+      {p && !p.configured && (
+        <p className="muted">
+          {p.message} Use a read-only fine-grained token (Actions, Contents, Pull requests, Issues). Steps: docs/WINDOWS_SETUP.md, step 14.
+        </p>
+      )}
+      {p?.error && <p role="alert" className="banner bad">{p.error}</p>}
+      {g && (
+        <>
+          <div className="hero-stats" data-testid="live-dora">
+            <Stat label="DORA tier (live)" value={<TierBadge tier={g.overall_tier} />} sub="weakest of the four keys" />
+            <Stat label="Deploys per week" value={g.deployment_frequency_per_week.toFixed(1)}
+              sub={<><TierBadge tier={g.tiers.deployment_frequency as Tier} /> {g.deployments} in {g.days} days</>} />
+            <Stat label="Change lead time" value={g.lead_time_hours == null ? "–" : hrs(g.lead_time_hours)}
+              sub={<><TierBadge tier={g.tiers.lead_time as Tier} /> median, first commit → deployed</>} />
+            <Stat label="Change fail rate" value={pct(g.change_fail_rate, 1)}
+              sub={<><TierBadge tier={g.tiers.change_fail_rate as Tier} /> rework {pct(g.deployment_rework_rate, 0)}</>} />
+            <Stat label="Recovery time" value={g.recovery_time_hours == null ? "–" : hrs(g.recovery_time_hours)}
+              sub={<><TierBadge tier={g.tiers.recovery_time as Tier} /> {g.incidents} incidents, {g.open_incidents} open</>} />
+          </div>
+          {g.deploys.length > 0 && (
+            <table className="compact" aria-label="Deployments from GitHub">
+              <thead>
+                <tr>
+                  <th>Deployed</th>
+                  <th>Change</th>
+                  <th>Lead time</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.deploys.slice(0, 15).map((d) => (
+                  <tr key={d.run_id}>
+                    <td><a href={d.url} target="_blank" rel="noreferrer">{when(d.deployed_at)}</a></td>
+                    <td>
+                      <code>{d.sha.slice(0, 7)}</code> {d.message}
+                      {d.pr && <> · <a href={d.pr.url} target="_blank" rel="noreferrer">PR #{d.pr.number}</a></>}
+                    </td>
+                    <td>{d.lead_time_hours == null ? "–" : hrs(d.lead_time_hours)}</td>
+                    <td className={d.failed ? "bad-text" : d.remediation ? "" : "good-text"} title={d.failed_because}>
+                      {d.failed ? "Failed change" : d.remediation ? "Remediation (rework)" : "Healthy"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {g.incident_list.length > 0 && (
+            <table className="compact" aria-label="Incidents from GitHub">
+              <thead>
+                <tr>
+                  <th>Incident</th>
+                  <th>Opened</th>
+                  <th>Recovered in</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.incident_list.map((i) => (
+                  <tr key={i.number}>
+                    <td><a href={i.url} target="_blank" rel="noreferrer">#{i.number}</a> {i.title}</td>
+                    <td>{when(i.opened_at)}</td>
+                    <td className={i.hours == null ? "bad-text" : ""}>{i.hours == null ? "still open" : hrs(i.hours)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+      {p?.metrics && (
+        <div className="hero-stats">
+          <Stat label="Pipeline runs" value={p.metrics.runs} />
+          <Stat label="Pipeline success rate" value={pct(p.metrics.success_rate)} />
+          <Stat label="Median duration" value={`${p.metrics.median_duration_min ?? "–"} min`} />
+        </div>
+      )}
+      {p && p.runs.length > 0 && (
+        <table className="compact" aria-label="Pipeline runs">
+          <thead>
+            <tr>
+              <th>Workflow</th>
+              <th>Branch</th>
+              <th>Commit</th>
+              <th>Actor</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {p.runs.map((r) => (
+              <tr key={r.id}>
+                <td><a href={r.url} target="_blank" rel="noreferrer">{r.workflow}</a></td>
+                <td>{r.branch}</td>
+                <td>{r.commit}</td>
+                <td>{r.actor}</td>
+                <td className={r.conclusion === "success" ? "good-text" : r.conclusion ? "bad-text" : ""}>{r.conclusion ?? r.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Panel>
   );
 }

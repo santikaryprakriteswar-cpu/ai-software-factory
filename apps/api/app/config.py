@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     github_token: str = ""
     github_repository: str = ""  # "owner/repo"
     deploy_workflow_name: str = "CI"
+    github_incident_label: str = "incident"
 
     # Every business and productivity number (and the 12-month storyline) lives in this file.
     business_metrics_file: str = str(REPO_ROOT / "config" / "business_metrics.toml")

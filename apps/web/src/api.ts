@@ -150,7 +150,45 @@ export interface DevOpsOverview {
     runs: number;
     success_rate: number | null;
     median_duration_min: number | null;
+    deploy_workflow_runs?: number;
+    deploy_workflow_success_rate?: number | null;
   } | null;
+  dora?: LiveDora | null;
+}
+
+export interface LiveDeploy {
+  run_id: number;
+  sha: string;
+  message: string;
+  deployed_at: string;
+  url: string;
+  pr: { number: number; title: string; url: string } | null;
+  first_commit_at: string | null;
+  lead_time_hours: number | null;
+  failed: boolean;
+  failed_because: string;
+  remediation: boolean;
+}
+
+export interface LiveIncident {
+  number: number;
+  title: string;
+  opened_at: string;
+  closed_at: string | null;
+  hours: number | null;
+  url: string;
+}
+
+export interface LiveDora extends Dora {
+  days: number;
+  branch: string;
+  workflow: string;
+  incident_label: string;
+  open_incidents: number;
+  deploys: LiveDeploy[];
+  incident_list: LiveIncident[];
+  api_calls: number;
+  as_of: string;
 }
 
 export interface Dora {
@@ -421,7 +459,8 @@ export const ops = {
     ),
   setChaos: (body: { enabled: boolean; latency_ms: number; error_rate: number }) =>
     request("/ops/chaos", { method: "POST", body: JSON.stringify(body) }),
-  devops: () => request<DevOpsOverview>("/ops/devops"),
+  devops: (p: { days?: number; fresh?: boolean } = {}) =>
+    request<DevOpsOverview>(`/ops/devops${qs(p as Params)}`),
   delivery: (p: Params) => request<Delivery>(`/ops/delivery${qs(p)}`),
   value: (p: Params) =>
     request<ValueReport>(`/ops/value${qs(p)}`),

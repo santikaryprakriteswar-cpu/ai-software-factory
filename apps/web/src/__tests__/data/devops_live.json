@@ -1,0 +1,208 @@
+{
+ "configured": true,
+ "repository": "cirventis/helixvm-web",
+ "runs": [
+  {
+   "id": 7,
+   "workflow": "Engineering Metrics",
+   "branch": "main",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "actor": "dev1",
+   "commit": "nightly",
+   "started_at": "2026-12-19T16:35:39Z",
+   "url": "https://github.com/cirventis/helixvm-web/actions/runs/7"
+  },
+  {
+   "id": 6,
+   "workflow": "CI",
+   "branch": "main",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "failure",
+   "actor": "dev1",
+   "commit": "HVM-1474: leap day (#44)",
+   "started_at": "2026-12-19T11:35:39Z",
+   "url": "https://github.com/cirventis/helixvm-web/actions/runs/6"
+  },
+  {
+   "id": 5,
+   "workflow": "CI",
+   "branch": "feature/x",
+   "event": "pull_request",
+   "status": "completed",
+   "conclusion": "success",
+   "actor": "dev1",
+   "commit": "wip",
+   "started_at": "2026-12-19T01:35:39Z",
+   "url": "https://github.com/cirventis/helixvm-web/actions/runs/5"
+  },
+  {
+   "id": 4,
+   "workflow": "CI",
+   "branch": "main",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "actor": "dev1",
+   "commit": "HVM-1412: allow back-to-back visits (#43)",
+   "started_at": "2026-12-18T15:35:39Z",
+   "url": "https://github.com/cirventis/helixvm-web/actions/runs/4"
+  },
+  {
+   "id": 3,
+   "workflow": "CI",
+   "branch": "main",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "actor": "dev1",
+   "commit": "Revert \"CIR-2153: partner referral age check (#42)\"",
+   "started_at": "2026-12-14T23:35:39Z",
+   "url": "https://github.com/cirventis/helixvm-web/actions/runs/3"
+  },
+  {
+   "id": 2,
+   "workflow": "CI",
+   "branch": "main",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "actor": "dev1",
+   "commit": "CIR-2153: partner referral age check (#42)",
+   "started_at": "2026-12-14T21:35:39Z",
+   "url": "https://github.com/cirventis/helixvm-web/actions/runs/2"
+  },
+  {
+   "id": 1,
+   "workflow": "CI",
+   "branch": "main",
+   "event": "push",
+   "status": "completed",
+   "conclusion": "success",
+   "actor": "dev1",
+   "commit": "HVM-1418: enforce GLP-1 age floor (#41)",
+   "started_at": "2026-12-11T13:35:39Z",
+   "url": "https://github.com/cirventis/helixvm-web/actions/runs/1"
+  }
+ ],
+ "metrics": {
+  "runs": 7,
+  "success_rate": 0.857,
+  "median_duration_min": 12.0,
+  "deploy_workflow_runs": 6,
+  "deploy_workflow_success_rate": 0.833
+ },
+ "dora": {
+  "deployments": 4,
+  "deployment_frequency_per_week": 0.93,
+  "lead_time_hours": 27.0,
+  "change_fail_rate": 0.25,
+  "deployment_rework_rate": 0.25,
+  "recovery_time_hours": 2.0,
+  "incidents": 2,
+  "tiers": {
+   "deployment_frequency": "medium",
+   "lead_time": "high",
+   "change_fail_rate": "medium",
+   "recovery_time": "high"
+  },
+  "overall_tier": "medium",
+  "days": 30,
+  "branch": "main",
+  "workflow": "CI",
+  "incident_label": "incident",
+  "open_incidents": 1,
+  "deploys": [
+   {
+    "run_id": 4,
+    "sha": "dddddddddddddddddddddddddddddddddddddddd",
+    "message": "HVM-1412: allow back-to-back visits (#43)",
+    "committed_at": "2026-12-18T14:47:39Z",
+    "deployed_at": "2026-12-18T15:47:39Z",
+    "url": "https://github.com/cirventis/helixvm-web/actions/runs/4",
+    "pr": {
+     "number": 43,
+     "title": "PR 43",
+     "url": "u"
+    },
+    "first_commit_at": "2026-12-17T15:47:39+00:00",
+    "lead_time_hours": 24.0,
+    "failed": false,
+    "failed_because": "",
+    "remediation": false
+   },
+   {
+    "run_id": 3,
+    "sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "message": "Revert \"CIR-2153: partner referral age check (#42)\"",
+    "committed_at": "2026-12-14T22:47:39Z",
+    "deployed_at": "2026-12-14T23:47:39Z",
+    "url": "https://github.com/cirventis/helixvm-web/actions/runs/3",
+    "pr": null,
+    "first_commit_at": "2026-12-14T22:47:39+00:00",
+    "lead_time_hours": 1.0,
+    "failed": false,
+    "failed_because": "",
+    "remediation": true
+   },
+   {
+    "run_id": 2,
+    "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "message": "CIR-2153: partner referral age check (#42)",
+    "committed_at": "2026-12-14T20:47:39Z",
+    "deployed_at": "2026-12-14T21:47:39Z",
+    "url": "https://github.com/cirventis/helixvm-web/actions/runs/2",
+    "pr": {
+     "number": 42,
+     "title": "PR 42",
+     "url": "u"
+    },
+    "first_commit_at": "2026-12-13T15:47:39+00:00",
+    "lead_time_hours": 30.0,
+    "failed": true,
+    "failed_because": "undone by ccccccc: Revert \"CIR-2153: partner referral age check (#42)\"",
+    "remediation": false
+   },
+   {
+    "run_id": 1,
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "message": "HVM-1418: enforce GLP-1 age floor (#41)",
+    "committed_at": "2026-12-11T12:47:39Z",
+    "deployed_at": "2026-12-11T13:47:39Z",
+    "url": "https://github.com/cirventis/helixvm-web/actions/runs/1",
+    "pr": {
+     "number": 41,
+     "title": "PR 41",
+     "url": "u"
+    },
+    "first_commit_at": "2026-12-10T07:47:39+00:00",
+    "lead_time_hours": 30.0,
+    "failed": false,
+    "failed_because": "",
+    "remediation": false
+   }
+  ],
+  "incident_list": [
+   {
+    "number": 7,
+    "title": "Partner referrals 500",
+    "opened_at": "2026-12-14T22:47:39Z",
+    "closed_at": "2026-12-15T00:47:39Z",
+    "hours": 2.0,
+    "url": "i7"
+   },
+   {
+    "number": 8,
+    "title": "Video latency",
+    "opened_at": "2026-12-19T18:47:39Z",
+    "closed_at": null,
+    "hours": null,
+    "url": "i8"
+   }
+  ],
+  "api_calls": 10,
+  "as_of": "2026-12-19T21:47:39+00:00"
+ }
+}

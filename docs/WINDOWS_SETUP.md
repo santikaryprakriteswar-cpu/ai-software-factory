@@ -272,6 +272,63 @@ GPT-6.3 Astra, Llama 4 on Bedrock), pick it in the dropdowns at the top and clic
 Every benchmark run is a real run that calls the models and costs what they cost (cents with
 the default models; Ollama is free).
 
+## Step 14. Connect the Delivery tab to GitHub (live DORA keys)
+
+The **Delivery (DORA)** tab has a **Live from GitHub** panel. It reads your repository's Actions
+runs, pull requests and incident issues (read-only; nothing is written to GitHub) and computes
+the four DORA keys from them, with the DORA tier for each.
+
+1. On github.com, create a new **private** repository named `devpulse`, with no README.
+2. In PowerShell, from the DevPulse folder (it already has its git history):
+   ```powershell
+   git remote add origin https://github.com/<your-github-user>/devpulse.git
+   git push -u origin main
+   ```
+   The push starts the **CI** workflow. A green CI run on `main` counts as one deployment.
+3. Create the token: github.com → Settings → Developer settings → **Fine-grained tokens** →
+   Generate new token. Repository access: **only** `devpulse`. Permissions, all **Read-only**:
+   Actions, Contents, Metadata, Pull requests, Issues. Copy the token.
+4. In `.env` at the repo root:
+   ```
+   GITHUB_TOKEN=github_pat_...
+   GITHUB_REPOSITORY=<your-github-user>/devpulse
+   DEPLOY_WORKFLOW_NAME=CI
+   GITHUB_INCIDENT_LABEL=incident
+   ```
+5. Restart the API (Ctrl+C in its window, then the Step 5 command). Open **Delivery (DORA)** and
+   scroll to **Live from GitHub**. Use **Refresh from GitHub** after new activity (results are
+   cached for 5 minutes).
+
+How each key is counted:
+
+| Key | From GitHub |
+|---|---|
+| Deployment frequency | Successful `DEPLOY_WORKFLOW_NAME` runs on the default branch from a push |
+| Change lead time | First commit of the pull request that shipped it → that run finished (no PR: the commit's own time) |
+| Change fail rate | Deployments undone by a later deployment whose commit is a revert, hotfix or rollback; the undoing deployment counts as rework |
+| Recovery time | Issues labelled `incident`: opened → closed |
+
+The numbers move only with real activity: merge pull requests to `main`, and open and close
+`incident` issues when something breaks. For Cirventis' own repositories, point
+`GITHUB_REPOSITORY` at that repo and `DEPLOY_WORKFLOW_NAME` at the workflow that deploys to
+production. The 12-month storyline above the panel is unaffected.
+
+## Step 15. Before the meeting: one live run of everything
+
+With the keys in `.env` and the API restarted (cents in total on the default models):
+
+1. **Agent Trace**: Provider *Anthropic API*, Model *Claude Haiku 5.5*, mission
+   *fix-scheduling-bug*, **Run mission**. Wait for *succeeded* (a few minutes). Open the run and
+   check the graph, the MCP calls, tokens and cost.
+2. **Evaluation**: same provider and model, **Evaluate on all 6 datasets** (62 model calls).
+   Repeat with OpenAI (GPT-6 Luna) and, if set up, Bedrock and Ollama, so the leaderboard
+   compares providers.
+3. **Agent Trace → Model evaluation**: **Benchmark on N providers**.
+4. **Delivery (DORA) → Live from GitHub**: **Refresh from GitHub**.
+
+If a run fails, the error is on screen and in the API window; send both. If a run stops with
+*Stopped by the watchdog*, send the stack trace printed in the API window.
+
 ---
 
 ## Everyday commands (cheat sheet)
@@ -329,4 +386,7 @@ pip install -r requirements.txt
 | A Bedrock run fails with `AccessDeniedException` | Your IAM user/role lacks `bedrock:InvokeModel`, or Claude isn't enabled in the Bedrock console for that account. |
 | An agent run fails with `ModuleNotFoundError` (`langgraph`, `langchain_openai`, `langchain_ollama`) | Run `pip install -r requirements.txt` again with the venv active. |
 | `devpulse` shows *failed* in `/mcp` | Do the `.mcp.json` edit in Step 8.4 and make sure the API is running. |
+| *Live from GitHub* says `GitHub API 401` | The token is wrong or expired. Make a new one (Step 14.3). |
+| *Live from GitHub* says `GitHub API 403` or `404` | The token can't see the repository or lacks a read permission (Actions, Contents, Pull requests, Issues), or `GITHUB_REPOSITORY` is misspelled (`owner/repo`). |
+| *Live from GitHub* shows 0 deployments | No green `CI` run on `main` in the window, or `DEPLOY_WORKFLOW_NAME` doesn't match the workflow's `name:`. |
 | Claude Code hook errors mention `python` | Python is not on PATH. Re-run the Python installer and tick *Add python.exe to PATH*. |

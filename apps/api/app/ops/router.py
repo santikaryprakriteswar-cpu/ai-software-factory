@@ -100,8 +100,9 @@ def set_chaos(body: ChaosIn):
 
 
 @router.get("/devops")
-async def devops():
-    return await pipeline_overview()
+async def devops(days: int = Query(default=30, ge=1, le=90), fresh: bool = False):
+    """GitHub Actions runs plus live DORA keys from the connected repository (read-only)."""
+    return await pipeline_overview(days=days, fresh=fresh)
 
 
 # ---------------- AI value (DX AI Measurement Framework) ----------------
