@@ -58,6 +58,7 @@ The first block is what a Chief Digital Officer is most likely to probe.
 | 26 | `[engineering.pi]` PI shape, predictability, dependencies, objective titles | 12-week PIs; 66% → 92% | Jira Align / Jira Plans | BV achieved by all objectives (incl. stretch) ÷ planned BV of committed objectives |
 | 27 | `[release]` IP stabilisation days, stage hours, escaped defects, first-pass gates | 8 → 0.5 d etc. | Git tags, CI, defect tracker | Per release |
 | 28 | `[release] validation_doc_hours_by_hand`, `evidence_automated` | 320 h; 15% → 95% | QA / validation lead | Hours to assemble one release's validation package |
+| 29 | `[engineering.pr_flow]` PRs per deploy, PR size, stage shares, rework, AI factors, guardrails | 6 → 3 PRs/deploy; 240 → 150 lines; pickup 36% → 15% | GitHub pull requests + reviews (live view on Code Flow reads them) | Medians from your repos; AI factors from PRs labelled or trailer-tagged as AI-assisted |
 
 ## The value model (what the J-curve adds up)
 

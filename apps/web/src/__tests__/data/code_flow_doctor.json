@@ -1,0 +1,892 @@
+{
+ "range": {
+  "key": "12m",
+  "from": "2026-01-01",
+  "to": "2026-12-19"
+ },
+ "team": "Cirventis Doctor",
+ "budget_lines": 400,
+ "rework_days": 21,
+ "stages": [
+  {
+   "id": "coding",
+   "name": "Coding",
+   "detail": "first commit -> PR opened"
+  },
+  {
+   "id": "pickup",
+   "name": "Waiting for review",
+   "detail": "PR opened -> first review"
+  },
+  {
+   "id": "review",
+   "name": "In review",
+   "detail": "first review -> merged"
+  },
+  {
+   "id": "deploy",
+   "name": "Merge to production",
+   "detail": "merged -> deployed"
+  }
+ ],
+ "verdict": {
+  "faster": true,
+  "breaking_more": true,
+  "headline": "Faster, but breaking more",
+  "changes": [
+   {
+    "label": "Deploys per week",
+    "unit": "count",
+    "before": 0.45,
+    "after": 1.78,
+    "good": "up",
+    "area": "speed",
+    "better": true
+   },
+   {
+    "label": "Lead time for changes",
+    "unit": "hours",
+    "before": 292.5,
+    "after": 60.9,
+    "good": "down",
+    "area": "speed",
+    "better": true
+   },
+   {
+    "label": "Time to first review",
+    "unit": "hours",
+    "before": 91.5,
+    "after": 12.0,
+    "good": "down",
+    "area": "speed",
+    "better": true
+   },
+   {
+    "label": "Change fail rate",
+    "unit": "pct",
+    "before": 0.0,
+    "after": 0.122,
+    "good": "down",
+    "area": "risk",
+    "better": false
+   },
+   {
+    "label": "PR rework rate",
+    "unit": "pct",
+    "before": 0.231,
+    "after": 0.131,
+    "good": "down",
+    "area": "risk",
+    "better": true
+   },
+   {
+    "label": "Median PR size",
+    "unit": "lines",
+    "before": 232,
+    "after": 189,
+    "good": "down",
+    "area": "risk",
+    "better": true
+   }
+  ]
+ },
+ "peak": {
+  "month": "2026-02",
+  "label": "Feb",
+  "change_fail_rate": 0.5
+ },
+ "baseline": {
+  "dora": {
+   "deployments": 2,
+   "deployment_frequency_per_week": 0.45,
+   "lead_time_hours": 292.5,
+   "change_fail_rate": 0.0,
+   "deployment_rework_rate": 0.0,
+   "recovery_time_hours": null,
+   "incidents": 0,
+   "tiers": {
+    "deployment_frequency": "medium",
+    "lead_time": "medium",
+    "change_fail_rate": "elite",
+    "recovery_time": null
+   },
+   "overall_tier": "medium"
+  },
+  "flow": {
+   "prs": 13,
+   "per_week": 2.9,
+   "per_engineer_week": 0.98,
+   "ai_share": 0.077,
+   "median_lines": 232,
+   "over_budget_share": 0.154,
+   "cycle_hours": 240.2,
+   "pickup_hours": 91.5,
+   "pickup_p75_hours": 96.2,
+   "review_hours": 29.6,
+   "deploy_hours": 44.2,
+   "coding_hours": 73.7,
+   "split": [
+    {
+     "stage": "coding",
+     "name": "Coding",
+     "detail": "first commit -> PR opened",
+     "share": 0.286,
+     "hours": 68.7
+    },
+    {
+     "stage": "pickup",
+     "name": "Waiting for review",
+     "detail": "PR opened -> first review",
+     "share": 0.364,
+     "hours": 87.5
+    },
+    {
+     "stage": "review",
+     "name": "In review",
+     "detail": "first review -> merged",
+     "share": 0.155,
+     "hours": 37.1
+    },
+    {
+     "stage": "deploy",
+     "name": "Merge to production",
+     "detail": "merged -> deployed",
+     "share": 0.195,
+     "hours": 46.8
+    }
+   ],
+   "fail_rate": 0.0,
+   "rework_rate": 0.231
+  },
+  "ai": {
+   "prs": 1,
+   "per_week": 0.2,
+   "per_engineer_week": 0.08,
+   "ai_share": 1.0,
+   "median_lines": 218,
+   "over_budget_share": 0.0,
+   "cycle_hours": 273.5,
+   "pickup_hours": 108.5,
+   "pickup_p75_hours": 108.5,
+   "review_hours": 35.0,
+   "deploy_hours": 55.4,
+   "coding_hours": 74.6,
+   "split": [
+    {
+     "stage": "coding",
+     "name": "Coding",
+     "detail": "first commit -> PR opened",
+     "share": 0.273,
+     "hours": 74.6
+    },
+    {
+     "stage": "pickup",
+     "name": "Waiting for review",
+     "detail": "PR opened -> first review",
+     "share": 0.397,
+     "hours": 108.5
+    },
+    {
+     "stage": "review",
+     "name": "In review",
+     "detail": "first review -> merged",
+     "share": 0.128,
+     "hours": 35.0
+    },
+    {
+     "stage": "deploy",
+     "name": "Merge to production",
+     "detail": "merged -> deployed",
+     "share": 0.203,
+     "hours": 55.4
+    }
+   ],
+   "fail_rate": 0.0,
+   "rework_rate": 0.0
+  },
+  "human": {
+   "prs": 12,
+   "per_week": 2.7,
+   "per_engineer_week": 0.9,
+   "ai_share": 0.0,
+   "median_lines": 237.5,
+   "over_budget_share": 0.167,
+   "cycle_hours": 232.6,
+   "pickup_hours": 84.7,
+   "pickup_p75_hours": 96.2,
+   "review_hours": 29.5,
+   "deploy_hours": 44.1,
+   "coding_hours": 71.1,
+   "split": [
+    {
+     "stage": "coding",
+     "name": "Coding",
+     "detail": "first commit -> PR opened",
+     "share": 0.287,
+     "hours": 66.8
+    },
+    {
+     "stage": "pickup",
+     "name": "Waiting for review",
+     "detail": "PR opened -> first review",
+     "share": 0.362,
+     "hours": 84.1
+    },
+    {
+     "stage": "review",
+     "name": "In review",
+     "detail": "first review -> merged",
+     "share": 0.157,
+     "hours": 36.5
+    },
+    {
+     "stage": "deploy",
+     "name": "Merge to production",
+     "detail": "merged -> deployed",
+     "share": 0.194,
+     "hours": 45.2
+    }
+   ],
+   "fail_rate": 0.0,
+   "rework_rate": 0.25
+  }
+ },
+ "current": {
+  "dora": {
+   "deployments": 90,
+   "deployment_frequency_per_week": 1.78,
+   "lead_time_hours": 60.9,
+   "change_fail_rate": 0.122,
+   "deployment_rework_rate": 0.078,
+   "recovery_time_hours": 8.3,
+   "incidents": 11,
+   "tiers": {
+    "deployment_frequency": "high",
+    "lead_time": "high",
+    "change_fail_rate": "high",
+    "recovery_time": "high"
+   },
+   "overall_tier": "high"
+  },
+  "flow": {
+   "prs": 367,
+   "per_week": 7.3,
+   "per_engineer_week": 2.43,
+   "ai_share": 0.73,
+   "median_lines": 189,
+   "over_budget_share": 0.114,
+   "cycle_hours": 53.1,
+   "pickup_hours": 12.0,
+   "pickup_p75_hours": 32.5,
+   "review_hours": 11.0,
+   "deploy_hours": 10.8,
+   "coding_hours": 17.3,
+   "split": [
+    {
+     "stage": "coding",
+     "name": "Coding",
+     "detail": "first commit -> PR opened",
+     "share": 0.336,
+     "hours": 17.9
+    },
+    {
+     "stage": "pickup",
+     "name": "Waiting for review",
+     "detail": "PR opened -> first review",
+     "share": 0.256,
+     "hours": 13.6
+    },
+    {
+     "stage": "review",
+     "name": "In review",
+     "detail": "first review -> merged",
+     "share": 0.201,
+     "hours": 10.7
+    },
+    {
+     "stage": "deploy",
+     "name": "Merge to production",
+     "detail": "merged -> deployed",
+     "share": 0.206,
+     "hours": 11.0
+    }
+   ],
+   "fail_rate": 0.03,
+   "rework_rate": 0.131
+  },
+  "ai": {
+   "prs": 268,
+   "per_week": 5.3,
+   "per_engineer_week": 1.77,
+   "ai_share": 1.0,
+   "median_lines": 185.5,
+   "over_budget_share": 0.093,
+   "cycle_hours": 42.6,
+   "pickup_hours": 9.1,
+   "pickup_p75_hours": 20.4,
+   "review_hours": 9.0,
+   "deploy_hours": 8.7,
+   "coding_hours": 13.6,
+   "split": [
+    {
+     "stage": "coding",
+     "name": "Coding",
+     "detail": "first commit -> PR opened",
+     "share": 0.338,
+     "hours": 14.4
+    },
+    {
+     "stage": "pickup",
+     "name": "Waiting for review",
+     "detail": "PR opened -> first review",
+     "share": 0.236,
+     "hours": 10.1
+    },
+    {
+     "stage": "review",
+     "name": "In review",
+     "detail": "first review -> merged",
+     "share": 0.21,
+     "hours": 9.0
+    },
+    {
+     "stage": "deploy",
+     "name": "Merge to production",
+     "detail": "merged -> deployed",
+     "share": 0.216,
+     "hours": 9.2
+    }
+   ],
+   "fail_rate": 0.034,
+   "rework_rate": 0.116
+  },
+  "human": {
+   "prs": 99,
+   "per_week": 2.0,
+   "per_engineer_week": 0.65,
+   "ai_share": 0.0,
+   "median_lines": 229,
+   "over_budget_share": 0.172,
+   "cycle_hours": 106.8,
+   "pickup_hours": 32.2,
+   "pickup_p75_hours": 53.7,
+   "review_hours": 16.3,
+   "deploy_hours": 17.9,
+   "coding_hours": 32.1,
+   "split": [
+    {
+     "stage": "coding",
+     "name": "Coding",
+     "detail": "first commit -> PR opened",
+     "share": 0.334,
+     "hours": 35.6
+    },
+    {
+     "stage": "pickup",
+     "name": "Waiting for review",
+     "detail": "PR opened -> first review",
+     "share": 0.309,
+     "hours": 33.1
+    },
+    {
+     "stage": "review",
+     "name": "In review",
+     "detail": "first review -> merged",
+     "share": 0.175,
+     "hours": 18.7
+    },
+    {
+     "stage": "deploy",
+     "name": "Merge to production",
+     "detail": "merged -> deployed",
+     "share": 0.182,
+     "hours": 19.4
+    }
+   ],
+   "fail_rate": 0.02,
+   "rework_rate": 0.172
+  }
+ },
+ "months": [
+  {
+   "month": "2026-01",
+   "label": "Jan",
+   "in_range": true,
+   "ai_share": 0.077,
+   "change_fail_rate": 0.0,
+   "lead_time_hours": 292.5,
+   "deploys_per_week": 0.45,
+   "rework_rate": 0.231,
+   "median_lines": 232,
+   "pickup_hours": 91.5,
+   "cycle_hours": 240.2,
+   "ai_median_lines": 218,
+   "human_median_lines": 237.5,
+   "ai_rework_rate": 0.0,
+   "human_rework_rate": 0.25
+  },
+  {
+   "month": "2026-02",
+   "label": "Feb",
+   "in_range": true,
+   "ai_share": 0.154,
+   "change_fail_rate": 0.5,
+   "lead_time_hours": 197.9,
+   "deploys_per_week": 0.5,
+   "rework_rate": 0.308,
+   "median_lines": 258,
+   "pickup_hours": 48.0,
+   "cycle_hours": 145.0,
+   "ai_median_lines": 390.5,
+   "human_median_lines": 256,
+   "ai_rework_rate": 0.5,
+   "human_rework_rate": 0.273
+  },
+  {
+   "month": "2026-03",
+   "label": "Mar",
+   "in_range": true,
+   "ai_share": 0.345,
+   "change_fail_rate": 0.25,
+   "lead_time_hours": 157.7,
+   "deploys_per_week": 0.9,
+   "rework_rate": 0.069,
+   "median_lines": 299,
+   "pickup_hours": 48.3,
+   "cycle_hours": 121.3,
+   "ai_median_lines": 395.5,
+   "human_median_lines": 200,
+   "ai_rework_rate": 0.1,
+   "human_rework_rate": 0.053
+  },
+  {
+   "month": "2026-04",
+   "label": "Apr",
+   "in_range": true,
+   "ai_share": 0.645,
+   "change_fail_rate": 0.333,
+   "lead_time_hours": 162.5,
+   "deploys_per_week": 1.4,
+   "rework_rate": 0.29,
+   "median_lines": 318,
+   "pickup_hours": 38.2,
+   "cycle_hours": 116.0,
+   "ai_median_lines": 340.5,
+   "human_median_lines": 310,
+   "ai_rework_rate": 0.2,
+   "human_rework_rate": 0.455
+  },
+  {
+   "month": "2026-05",
+   "label": "May",
+   "in_range": true,
+   "ai_share": 0.71,
+   "change_fail_rate": 0.167,
+   "lead_time_hours": 103.0,
+   "deploys_per_week": 1.35,
+   "rework_rate": 0.161,
+   "median_lines": 263,
+   "pickup_hours": 23.3,
+   "cycle_hours": 79.8,
+   "ai_median_lines": 263.0,
+   "human_median_lines": 266,
+   "ai_rework_rate": 0.227,
+   "human_rework_rate": 0.0
+  },
+  {
+   "month": "2026-06",
+   "label": "Jun",
+   "in_range": true,
+   "ai_share": 0.625,
+   "change_fail_rate": 0.0,
+   "lead_time_hours": 155.4,
+   "deploys_per_week": 1.4,
+   "rework_rate": 0.167,
+   "median_lines": 232.5,
+   "pickup_hours": 26.7,
+   "cycle_hours": 95.6,
+   "ai_median_lines": 205,
+   "human_median_lines": 271,
+   "ai_rework_rate": 0.2,
+   "human_rework_rate": 0.111
+  },
+  {
+   "month": "2026-07",
+   "label": "Jul",
+   "in_range": true,
+   "ai_share": 0.81,
+   "change_fail_rate": 0.125,
+   "lead_time_hours": 70.3,
+   "deploys_per_week": 3.61,
+   "rework_rate": 0.143,
+   "median_lines": 207,
+   "pickup_hours": 12.2,
+   "cycle_hours": 54.1,
+   "ai_median_lines": 206,
+   "human_median_lines": 238.5,
+   "ai_rework_rate": 0.118,
+   "human_rework_rate": 0.25
+  },
+  {
+   "month": "2026-08",
+   "label": "Aug",
+   "in_range": true,
+   "ai_share": 0.71,
+   "change_fail_rate": 0.0,
+   "lead_time_hours": 68.1,
+   "deploys_per_week": 2.03,
+   "rework_rate": 0.032,
+   "median_lines": 172,
+   "pickup_hours": 9.6,
+   "cycle_hours": 42.7,
+   "ai_median_lines": 178.5,
+   "human_median_lines": 157,
+   "ai_rework_rate": 0.045,
+   "human_rework_rate": 0.0
+  },
+  {
+   "month": "2026-09",
+   "label": "Sep",
+   "in_range": true,
+   "ai_share": 0.903,
+   "change_fail_rate": 0.222,
+   "lead_time_hours": 43.5,
+   "deploys_per_week": 2.1,
+   "rework_rate": 0.226,
+   "median_lines": 150,
+   "pickup_hours": 6.7,
+   "cycle_hours": 32.4,
+   "ai_median_lines": 162.0,
+   "human_median_lines": 140,
+   "ai_rework_rate": 0.214,
+   "human_rework_rate": 0.333
+  },
+  {
+   "month": "2026-10",
+   "label": "Oct",
+   "in_range": true,
+   "ai_share": 0.921,
+   "change_fail_rate": 0.091,
+   "lead_time_hours": 44.2,
+   "deploys_per_week": 2.48,
+   "rework_rate": 0.026,
+   "median_lines": 150.0,
+   "pickup_hours": 5.6,
+   "cycle_hours": 32.6,
+   "ai_median_lines": 147,
+   "human_median_lines": 241,
+   "ai_rework_rate": 0.029,
+   "human_rework_rate": 0.0
+  },
+  {
+   "month": "2026-11",
+   "label": "Nov",
+   "in_range": true,
+   "ai_share": 1.0,
+   "change_fail_rate": 0.077,
+   "lead_time_hours": 27.0,
+   "deploys_per_week": 3.03,
+   "rework_rate": 0.025,
+   "median_lines": 134.5,
+   "pickup_hours": 3.8,
+   "cycle_hours": 19.5,
+   "ai_median_lines": 134.5,
+   "human_median_lines": null,
+   "ai_rework_rate": 0.025,
+   "human_rework_rate": null
+  },
+  {
+   "month": "2026-12",
+   "label": "Dec",
+   "in_range": true,
+   "ai_share": 0.957,
+   "change_fail_rate": 0.0,
+   "lead_time_hours": 17.3,
+   "deploys_per_week": 2.22,
+   "rework_rate": 0.087,
+   "median_lines": 112,
+   "pickup_hours": 2.1,
+   "cycle_hours": 12.0,
+   "ai_median_lines": 115.0,
+   "human_median_lines": 56,
+   "ai_rework_rate": 0.091,
+   "human_rework_rate": 0.0
+  }
+ ],
+ "buckets": [
+  {
+   "bucket": "XS",
+   "range": "0-49 lines",
+   "prs": 6,
+   "share": 0.016,
+   "fail_rate": 0.0,
+   "rework_rate": 0.0,
+   "pickup_hours": 8.1,
+   "ai_share": 0.833
+  },
+  {
+   "bucket": "S",
+   "range": "50-199 lines",
+   "prs": 187,
+   "share": 0.51,
+   "fail_rate": 0.021,
+   "rework_rate": 0.07,
+   "pickup_hours": 8.5,
+   "ai_share": 0.765
+  },
+  {
+   "bucket": "M",
+   "range": "200-399 lines",
+   "prs": 132,
+   "share": 0.36,
+   "fail_rate": 0.03,
+   "rework_rate": 0.152,
+   "pickup_hours": 17.1,
+   "ai_share": 0.72
+  },
+  {
+   "bucket": "L",
+   "range": "400-999 lines",
+   "prs": 41,
+   "share": 0.112,
+   "fail_rate": 0.073,
+   "rework_rate": 0.341,
+   "pickup_hours": 27.6,
+   "ai_share": 0.61
+  },
+  {
+   "bucket": "XL",
+   "range": "1000+ lines",
+   "prs": 1,
+   "share": 0.003,
+   "fail_rate": 0.0,
+   "rework_rate": 1.0,
+   "pickup_hours": 34.8,
+   "ai_share": 0.0
+  }
+ ],
+ "guardrails": [
+  {
+   "month": "2026-03",
+   "title": "CLAUDE.md rules + test-first bug fixes"
+  },
+  {
+   "month": "2026-03",
+   "title": "Claude PR review in CI on every PR"
+  },
+  {
+   "month": "2026-04",
+   "title": "PR size budget (400 lines) + /split-pr hook"
+  },
+  {
+   "month": "2026-05",
+   "title": "Review pickup SLO: first review within 4 working hours"
+  }
+ ],
+ "recent": [
+  {
+   "number": 2364,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-2",
+   "jira_key": "DOC-1108",
+   "ai_assisted": true,
+   "lines": 167,
+   "files": 4,
+   "coding_hours": 6.489978956111111,
+   "pickup_hours": 5.083438513611111,
+   "review_hours": 9.001130464722223,
+   "deploy_hours": 4.753126328611112,
+   "cycle_hours": 25.327674263055556,
+   "deployed_at": "2026-12-16T13:44:58.715712",
+   "caused_failure": false,
+   "reworked": true
+  },
+  {
+   "number": 2365,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-1",
+   "jira_key": "DOC-1194",
+   "ai_assisted": true,
+   "lines": 112,
+   "files": 3,
+   "coding_hours": 6.531916720277778,
+   "pickup_hours": 3.757526278055556,
+   "review_hours": 5.125761906944445,
+   "deploy_hours": 4.684496598611111,
+   "cycle_hours": 20.099701503888888,
+   "deployed_at": "2026-12-16T13:44:58.715712",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2366,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-3",
+   "jira_key": "DOC-1337",
+   "ai_assisted": true,
+   "lines": 112,
+   "files": 2,
+   "coding_hours": 3.12932833,
+   "pickup_hours": 2.7223647461111113,
+   "review_hours": 4.214888267777778,
+   "deploy_hours": 5.574656486666667,
+   "cycle_hours": 15.641237830555555,
+   "deployed_at": "2026-12-16T13:44:58.715712",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2367,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-3",
+   "jira_key": "DOC-1342",
+   "ai_assisted": true,
+   "lines": 186,
+   "files": 5,
+   "coding_hours": 5.702166271388889,
+   "pickup_hours": 3.3414050375,
+   "review_hours": 3.608280689444445,
+   "deploy_hours": 3.8787959052777774,
+   "cycle_hours": 16.53064790361111,
+   "deployed_at": "2026-12-16T13:44:58.715712",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2360,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-3",
+   "jira_key": "DOC-1280",
+   "ai_assisted": true,
+   "lines": 85,
+   "files": 2,
+   "coding_hours": 3.1076902327777773,
+   "pickup_hours": 0.7565173102777778,
+   "review_hours": 2.259747115,
+   "deploy_hours": 1.957630630277778,
+   "cycle_hours": 8.081585288333333,
+   "deployed_at": "2026-12-14T13:28:02.268711",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2361,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-3",
+   "jira_key": "DOC-1195",
+   "ai_assisted": true,
+   "lines": 297,
+   "files": 9,
+   "coding_hours": 1.4731621661111112,
+   "pickup_hours": 1.0586418369444444,
+   "review_hours": 2.9020185458333336,
+   "deploy_hours": 1.0143373780555556,
+   "cycle_hours": 6.448159926944444,
+   "deployed_at": "2026-12-14T13:28:02.268711",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2362,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-2",
+   "jira_key": "DOC-1352",
+   "ai_assisted": true,
+   "lines": 93,
+   "files": 2,
+   "coding_hours": 1.9676573183333332,
+   "pickup_hours": 0.5334637158333333,
+   "review_hours": 1.1022383516666667,
+   "deploy_hours": 1.5411907119444443,
+   "cycle_hours": 5.144550097777778,
+   "deployed_at": "2026-12-14T13:28:02.268711",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2363,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-2",
+   "jira_key": "DOC-1013",
+   "ai_assisted": true,
+   "lines": 75,
+   "files": 3,
+   "coding_hours": 1.2817194813888888,
+   "pickup_hours": 1.4829990683333332,
+   "review_hours": 1.9048571025,
+   "deploy_hours": 1.5261130733333335,
+   "cycle_hours": 6.195688725555556,
+   "deployed_at": "2026-12-14T13:28:02.268711",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2356,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-3",
+   "jira_key": "DOC-1082",
+   "ai_assisted": true,
+   "lines": 62,
+   "files": 2,
+   "coding_hours": 5.848880778611111,
+   "pickup_hours": 2.5787598069444444,
+   "review_hours": 2.2772235094444446,
+   "deploy_hours": 3.033159611388889,
+   "cycle_hours": 13.738023706388889,
+   "deployed_at": "2026-12-08T11:15:51.973311",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2357,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-2",
+   "jira_key": "DOC-1181",
+   "ai_assisted": true,
+   "lines": 220,
+   "files": 8,
+   "coding_hours": 4.706592630555555,
+   "pickup_hours": 2.5300716283333333,
+   "review_hours": 3.1146696527777777,
+   "deploy_hours": 3.809295106388889,
+   "cycle_hours": 14.160629018055555,
+   "deployed_at": "2026-12-08T11:15:51.973311",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2358,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-1",
+   "jira_key": "DOC-1361",
+   "ai_assisted": true,
+   "lines": 97,
+   "files": 3,
+   "coding_hours": 4.05754438861111,
+   "pickup_hours": 1.9478595263888887,
+   "review_hours": 2.8172824075,
+   "deploy_hours": 2.632001299166667,
+   "cycle_hours": 11.454687621666668,
+   "deployed_at": "2026-12-08T11:15:51.973311",
+   "caused_failure": false,
+   "reworked": false
+  },
+  {
+   "number": 2359,
+   "team": "Cirventis Doctor",
+   "author": "doctor-eng-1",
+   "jira_key": "DOC-1104",
+   "ai_assisted": true,
+   "lines": 49,
+   "files": 1,
+   "coding_hours": 3.561983179722222,
+   "pickup_hours": 2.743600582777778,
+   "review_hours": 2.1866000130555556,
+   "deploy_hours": 2.870828498055556,
+   "cycle_hours": 11.363012273611112,
+   "deployed_at": "2026-12-08T11:15:51.973311",
+   "caused_failure": false,
+   "reworked": false
+  }
+ ]
+}

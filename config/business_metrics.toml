@@ -216,6 +216,31 @@ helixvm = { new = ["HelixVM men's health program launch in 6 new states", "Weigh
 integrations = { new = ["Real-time insurance verification with payer APIs", "Shipment tracking for fulfillment partners", "EHR export for partner clinics"], sustaining = ["Replace legacy SFTP batch feeds with APIs", "Payer integration error budget back to target", "Dependency upgrades across 14 integration services"] }
 platform = { new = ["Self-service preview environments per PR", "DevPulse agent factory on Amazon Bedrock", "Engineering metrics: DORA + AI value dashboard"], sustaining = ["PostgreSQL 17 upgrade and failover drill", "Reduce flaky tests below 1%", "Patch cadence: critical CVEs fixed within 7 days"] }
 
+[engineering.pr_flow]                     # Code Flow screen. [est] until wired to GitHub pull requests
+prs_per_deploy   = { start = 6.0, end = 3.0 }    # PRs shipped by one production deploy (smaller batches)
+median_pr_lines  = { start = 240, end = 150 }    # lines changed per PR without AI, median
+pr_size_budget   = 400                           # guardrail: bigger PRs are flagged by the /split-pr hook
+rework_days      = 21                            # "reworked" = a follow-up PR fixes it within N days
+rework_rate      = { start = 0.10, end = 0.05 }  # share of PRs reworked, without AI
+# Share of a PR's first commit -> production time spent in each stage (the rest is merge -> deploy).
+coding_share     = { start = 0.30, end = 0.45 }
+pickup_share     = { start = 0.36, end = 0.15 }  # PR opened -> first review (waiting)
+review_share     = { start = 0.16, end = 0.20 }  # first review -> merged
+ai_coding_time   = { start = 0.95, end = 0.65 }  # AI-assisted coding time vs without AI
+# AI-assisted PRs vs the rest, by month (1.0 = same as without AI). The early bump is the
+# "faster but breaking more" pattern DORA reported in 2024 and 2025; the March guardrails
+# (CLAUDE.md rules, test-first fixes, Claude PR review in CI, PR size budget) bring it down.
+#                   Jan  Feb  Mar  Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+ai_size_factor   = [1.6, 1.9, 1.8, 1.35, 1.15, 1.05, 1.00, 0.95, 0.95, 0.90, 0.90, 0.90]
+ai_fail_factor   = [1.5, 1.8, 1.7, 1.25, 1.05, 0.95, 0.90, 0.90, 0.85, 0.85, 0.85, 0.85]
+ai_rework_factor = [1.6, 1.9, 1.7, 1.30, 1.10, 1.00, 0.95, 0.90, 0.90, 0.85, 0.85, 0.85]
+guardrails = [
+  { month = "2026-03", title = "CLAUDE.md rules + test-first bug fixes" },
+  { month = "2026-03", title = "Claude PR review in CI on every PR" },
+  { month = "2026-04", title = "PR size budget (400 lines) + /split-pr hook" },
+  { month = "2026-05", title = "Review pickup SLO: first review within 4 working hours" },
+]
+
 [release]                                 # Release Flow screen. [est] until wired to CI/Jira
 # Two operating modes on one platform: sustaining flows continuously (Kanban, behind feature
 # flags), cross-product releases ride the PI release train: develop on cadence, release on

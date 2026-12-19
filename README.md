@@ -17,6 +17,7 @@ business KPIs**, and runs a **LangGraph multi-agent software factory** with full
 | **Provider Network** | Physician throughput, chart prep, SOAP-note readiness, admin load, live visit schedule |
 | **Agent Trace** | LangGraph supervisor → developer / QA / DevOps agents → evaluator loop over MCP tools: every model call, MCP call, token and dollar; runs on Anthropic, Bedrock, OpenAI or local Ollama models, with a Model evaluation bake-off |
 | **Evaluation** | Six versioned golden datasets (bug localization, release gate, incident triage, story readiness, test gaps, judge calibration), viewable case by case; any model graded with precision, recall, F1, specificity and kappa, every answer traced; leaderboard |
+| **Code Flow** | "Faster, but breaking more?": AI adoption against change fail rate, rework and PR size, plus PR flow (cycle time split into coding, waiting for review, review and merge to production; PR size; time to first review) |
 | **Release Flow** | Kanban flow for sustaining, the PI release train (12-week PIs, release on demand) for cross-product releases, a promotion pipeline with gates, release readiness, and a GxP validation evidence pack per release (traceability matrix, downloadable report) |
 | **Delivery (DORA)** | The four keys month by month against the DORA clusters, plus a *Live from GitHub* panel: the four keys and their tiers computed from the connected repo's Actions runs, PRs and incident issues |
 | **Reliability (SRE)** · **Log Analyzer** | Live SLOs, error-budget burn, incident drill, log clustering and a Claude read-out |
@@ -94,6 +95,8 @@ Full stack with Postgres + Prometheus: `make up` (web on :8080, Prometheus on :9
   confirm, and how each number is measured.
 - **[docs/AGENT_FACTORY.md](docs/AGENT_FACTORY.md)**: the LangGraph multi-agent system,
   its reason → act → evaluate loop, MCP tools and tracing.
+- **[docs/CODE_FLOW.md](docs/CODE_FLOW.md)**: PR flow, the "faster but breaking more?" check,
+  definitions and the talk track.
 - **[docs/RELEASE_FLOW.md](docs/RELEASE_FLOW.md)**: Kanban vs PI release train, the promotion
   pipeline, the validation evidence pack, and the CDO talk track.
 - **[docs/INVESTMENT_MIX.md](docs/INVESTMENT_MIX.md)**: sustaining vs new, where each number

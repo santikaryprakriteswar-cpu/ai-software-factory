@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from app.insights import catalog, investment
+from app.insights import catalog, flow, investment
 from app.insights.catalog import curve_at, level
 from app.models import Deployment, Incident, Task
 from app.ops.value import EVENTS, ValueEvent
@@ -42,6 +42,7 @@ def clear(db: Session) -> None:
     db.execute(delete(Deployment).where(Deployment.is_backfill.is_(True)))
     db.execute(delete(Task).where(Task.is_backfill.is_(True)))
     investment.clear_pi(db)
+    flow.clear(db)
     db.commit()
     EVENTS.clear_backfill()
 
@@ -60,8 +61,9 @@ def load_history(db: Session, seed: int = 7) -> dict:
     adoption_end = curves["ai_adoption"][-1] or 1
     inv = eng["investment"]
     rng2 = random.Random(seed + 101)  # investment details; keeps the main sequence stable
+    prs = flow.PRMaker(cfg, random.Random(seed + 202))  # own stream: PRs per deploy
     counters = {t["id"]: 1000 for t in teams}
-    n_dep = n_inc = n_task = 0
+    n_dep = n_inc = n_task = n_pr = 0
     # error diffusion per investment type: monthly change fail rates land close to the curve
     fail_acc = {"new": 0.37, "sustaining": 0.37}
 
@@ -105,8 +107,9 @@ def load_history(db: Session, seed: int = 7) -> dict:
                 )
                 db.add(dep)
                 n_dep += 1
+                db.flush()
+                n_pr += prs.make(db, dep, t, p, pos, cfr_by[ctype])
                 if fail:
-                    db.flush()
                     rec = level(dl["recovery_hours"], p) * rng.lognormvariate(0, 0.25)
                     opened = at + timedelta(minutes=rng.uniform(5, 40))
                     db.add(
@@ -161,6 +164,7 @@ def load_history(db: Session, seed: int = 7) -> dict:
         "work_items": n_task,
         "skill_runs": runs,
         "pi_objectives": n_obj,
+        "pull_requests": n_pr,
         "from": tl.start.isoformat(),
         "to": tl.end.isoformat(),
     }

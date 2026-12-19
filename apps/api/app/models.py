@@ -114,6 +114,32 @@ class PIObjective(Base):
     is_backfill: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class PullRequest(Base):
+    """A merged pull request and its flow timestamps (GitHub pull request + review events in
+    production). One production deploy ships one or more PRs."""
+
+    __tablename__ = "pull_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    number: Mapped[int] = mapped_column(Integer)
+    team: Mapped[str] = mapped_column(String(40), index=True)
+    author: Mapped[str] = mapped_column(String(60), default="")
+    jira_key: Mapped[str] = mapped_column(String(40), default="")
+    ai_assisted: Mapped[bool] = mapped_column(Boolean, default=False)
+    change_type: Mapped[str] = mapped_column(String(20), default="")  # new | sustaining
+    lines_changed: Mapped[int] = mapped_column(Integer, default=0)  # additions + deletions
+    files_changed: Mapped[int] = mapped_column(Integer, default=0)
+    first_commit_at: Mapped[datetime] = mapped_column(DateTime)
+    opened_at: Mapped[datetime] = mapped_column(DateTime)
+    first_review_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    merged_at: Mapped[datetime] = mapped_column(DateTime)
+    deployed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
+    deployment_id: Mapped[int | None] = mapped_column(ForeignKey("deployments.id"), nullable=True)
+    caused_failure: Mapped[bool] = mapped_column(Boolean, default=False)
+    reworked: Mapped[bool] = mapped_column(Boolean, default=False)  # fixed again within N days
+    is_backfill: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 # ---------- Software factory (LangGraph agents) ----------
 class AgentRun(Base):
     __tablename__ = "agent_runs"

@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.insights import business, catalog
 from app.insights import engine as E
+from app.insights import flow as FL
 from app.insights import investment as INV
+from app.ops import dora as D
 from app.ops.dora_router import _dt, _load, _team, delivery
 from app.ops.router import value_report
 
@@ -256,4 +258,118 @@ def investment(
         "months": months,
         "pis": pi_rows,
         "pi_target": [0.8, 1.0],
+    }
+
+
+@router.get("/code-flow")
+def code_flow(
+    range: str = Query(default=E.DEFAULT_RANGE),  # noqa: A002
+    team: str | None = None,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Pull request flow and the "faster, but breaking more?" check: AI adoption against change
+    fail rate, rework and PR size, month by month and AI-assisted vs not."""
+    cfg = catalog.load()
+    tl = catalog.timeline(cfg)
+    t = _team(team)
+    eng = cfg["engineering"]
+    fcfg = eng["pr_flow"]
+    budget = int(fcfg["pr_size_budget"])
+    engineers = t["engineers"] if t else sum(x["engineers"] for x in eng["teams"])
+    now = datetime.now(UTC).replace(tzinfo=None)
+
+    def period(s: datetime, e: datetime) -> dict:
+        e = min(e, now)
+        span = max((e - s).total_seconds() / 86400, 1)
+        deploys, incidents, _ = _load(db, s, e, t)
+        prs = FL.load(db, s, e, t)
+        return {
+            "prs": prs,
+            "span": span,
+            "dora": D.dora(deploys, incidents, span),
+            "flow": FL.summary(prs, span, budget, engineers),
+        }
+
+    start, end = E.range_bounds(range, tl)
+    b0, b1 = E.baseline_bounds(tl)
+    cur = period(_dt(start), _dt(end) + timedelta(days=1))
+    base = period(_dt(b0), _dt(b1) + timedelta(days=1))
+
+    months = []
+    peak: dict[str, Any] | None = None
+    for i, m in enumerate(tl.month_starts):
+        if _dt(m) >= now:
+            break
+        nxt = tl.month_starts[i + 1] if i + 1 < len(tl.month_starts) else None
+        pm = period(_dt(m), _dt(nxt) if nxt else now)
+        split = FL.by_ai(pm["prs"], pm["span"], budget, engineers)
+        row = {
+            "month": f"{m.year}-{m.month:02d}",
+            "label": m.strftime("%b"),
+            "in_range": m >= date(start.year, start.month, 1),
+            "ai_share": pm["flow"]["ai_share"],
+            "change_fail_rate": pm["dora"]["change_fail_rate"],
+            "lead_time_hours": pm["dora"]["lead_time_hours"],
+            "deploys_per_week": pm["dora"]["deployment_frequency_per_week"],
+            "rework_rate": pm["flow"]["rework_rate"],
+            "median_lines": pm["flow"]["median_lines"],
+            "pickup_hours": pm["flow"]["pickup_hours"],
+            "cycle_hours": pm["flow"]["cycle_hours"],
+            "ai_median_lines": split["ai"]["median_lines"],
+            "human_median_lines": split["human"]["median_lines"],
+            "ai_rework_rate": split["ai"]["rework_rate"],
+            "human_rework_rate": split["human"]["rework_rate"],
+        }
+        if row["change_fail_rate"] is not None and (
+            peak is None or row["change_fail_rate"] > peak["change_fail_rate"]
+        ):
+            peak = row
+        months.append(row)
+
+    recent = sorted(cur["prs"], key=lambda p: p.deployed_at or now, reverse=True)[:12]
+    team_names = {x["id"]: x["name"] for x in eng["teams"]}
+    return {
+        "range": {"key": range, "from": start.isoformat(), "to": end.isoformat()},
+        "team": t["name"] if t else None,
+        "budget_lines": budget,
+        "rework_days": fcfg["rework_days"],
+        "stages": [{"id": k, "name": n, "detail": d} for k, n, d in FL.STAGES],
+        "verdict": FL.verdict(base, cur),
+        "peak": {
+            "month": peak["month"],
+            "label": peak["label"],
+            "change_fail_rate": peak["change_fail_rate"],
+        }
+        if peak
+        else None,
+        "baseline": {
+            "dora": base["dora"],
+            "flow": base["flow"],
+            **FL.by_ai(base["prs"], base["span"], budget, engineers),
+        },
+        "current": {
+            "dora": cur["dora"],
+            "flow": cur["flow"],
+            **FL.by_ai(cur["prs"], cur["span"], budget, engineers),
+        },
+        "months": months,
+        "buckets": FL.buckets(cur["prs"]),
+        "guardrails": fcfg.get("guardrails", []),
+        "recent": [
+            {
+                "number": p.number,
+                "team": team_names.get(p.team, p.team),
+                "author": p.author,
+                "jira_key": p.jira_key,
+                "ai_assisted": p.ai_assisted,
+                "lines": p.lines_changed,
+                "files": p.files_changed,
+                **{f"{k}_hours": v for k, v in FL.stage_hours(p).items()},
+                "cycle_hours": FL._h(p.first_commit_at, p.deployed_at),
+                "deployed_at": p.deployed_at.isoformat() if p.deployed_at else None,
+                "caused_failure": p.caused_failure,
+                "reworked": p.reworked,
+            }
+            for p in recent
+        ],
     }

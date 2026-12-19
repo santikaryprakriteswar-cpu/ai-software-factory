@@ -569,6 +569,7 @@ export const insights = {
   b2c: (p: Params) => request<B2C>(`/insights/b2c${qs(p)}`),
   providers: (p: Params) => request<Providers>(`/insights/providers${qs(p)}`),
   investment: (p: Params) => request<Investment>(`/insights/investment${qs(p)}`),
+  codeFlow: (p: Params) => request<CodeFlow>(`/insights/code-flow${qs(p)}`),
 };
 
 // ---------------- Agent factory (LangGraph + MCP) ----------------
@@ -993,3 +994,107 @@ export const release = {
   evidence: (version: string) => request<EvidencePack>(`/release/${encodeURIComponent(version)}/evidence`),
   evidenceUrl: (version: string) => `${BASE}/release/${encodeURIComponent(version)}/evidence.md`,
 };
+
+// ---------------------------------------------------------------- code flow (PRs, AI vs stability)
+export type StageId = "coding" | "pickup" | "review" | "deploy";
+
+export interface FlowSummary {
+  prs: number;
+  per_week: number;
+  per_engineer_week: number;
+  ai_share: number | null;
+  median_lines: number | null;
+  over_budget_share: number | null;
+  cycle_hours: number | null;
+  pickup_hours: number | null;
+  pickup_p75_hours: number | null;
+  review_hours: number | null;
+  deploy_hours: number | null;
+  coding_hours: number | null;
+  split: { stage: StageId; name: string; detail: string; share: number; hours: number | null }[];
+  fail_rate: number | null;
+  rework_rate: number | null;
+}
+
+export interface FlowChange {
+  label: string;
+  unit: "count" | "hours" | "pct" | "lines";
+  before: number | null;
+  after: number | null;
+  good: "up" | "down";
+  area: "speed" | "risk";
+  better: boolean | null;
+}
+
+export interface FlowPeriod {
+  dora: {
+    deployments: number;
+    deployment_frequency_per_week: number;
+    lead_time_hours: number | null;
+    change_fail_rate: number | null;
+  };
+  flow: FlowSummary;
+  ai: FlowSummary;
+  human: FlowSummary;
+}
+
+export interface FlowMonth {
+  month: string;
+  label: string;
+  in_range: boolean;
+  ai_share: number | null;
+  change_fail_rate: number | null;
+  lead_time_hours: number | null;
+  deploys_per_week: number;
+  rework_rate: number | null;
+  median_lines: number | null;
+  pickup_hours: number | null;
+  cycle_hours: number | null;
+  ai_median_lines: number | null;
+  human_median_lines: number | null;
+  ai_rework_rate: number | null;
+  human_rework_rate: number | null;
+}
+
+export interface FlowPR {
+  number: number;
+  team: string;
+  author: string;
+  jira_key: string;
+  ai_assisted: boolean;
+  lines: number;
+  files: number;
+  coding_hours: number | null;
+  pickup_hours: number | null;
+  review_hours: number | null;
+  deploy_hours: number | null;
+  cycle_hours: number | null;
+  deployed_at: string | null;
+  caused_failure: boolean;
+  reworked: boolean;
+}
+
+export interface CodeFlow {
+  range: { key: string; from: string; to: string };
+  team: string | null;
+  budget_lines: number;
+  rework_days: number;
+  stages: { id: StageId; name: string; detail: string }[];
+  verdict: { faster: boolean; breaking_more: boolean; headline: string; changes: FlowChange[] };
+  peak: { month: string; label: string; change_fail_rate: number } | null;
+  baseline: FlowPeriod;
+  current: FlowPeriod;
+  months: FlowMonth[];
+  buckets: {
+    bucket: string;
+    range: string;
+    prs: number;
+    share: number | null;
+    fail_rate: number | null;
+    rework_rate: number | null;
+    pickup_hours: number | null;
+    ai_share: number | null;
+  }[];
+  guardrails: { month: string; title: string }[];
+  recent: FlowPR[];
+}

@@ -4,6 +4,7 @@ import { DEFAULT_FILTERS, FilterContext, type FilterKey, type Filters } from "./
 import { AgentTracePage } from "./pages/AgentTracePage";
 import { B2BPage } from "./pages/B2BPage";
 import { B2CPage } from "./pages/B2CPage";
+import { CodeFlowPage } from "./pages/CodeFlowPage";
 import { DeliveryPage } from "./pages/DeliveryPage";
 import { InvestmentPage } from "./pages/InvestmentPage";
 import { ReleaseFlowPage } from "./pages/ReleaseFlowPage";
@@ -44,6 +45,7 @@ const NAV: { group: string; items: Record<string, Screen> }[] = [
       agents: { label: "Agent Trace", Page: AgentTracePage, icon: "⟲" },
       evaluation: { label: "Evaluation", Page: EvaluationPage, icon: "✓" },
       delivery: { label: "Delivery (DORA)", Page: DeliveryPage, icon: "⇡" },
+      codeflow: { label: "Code Flow", Page: CodeFlowPage, icon: "⑂" },
       release: { label: "Release Flow", Page: ReleaseFlowPage, icon: "⇶" },
       reliability: { label: "Reliability (SRE)", Page: OperationsPage, icon: "◎" },
       logs: { label: "Log Analyzer", Page: LogAnalyzerPage, icon: "≣" },

@@ -69,6 +69,18 @@ Details: [AGENT_FACTORY.md](AGENT_FACTORY.md).
 the PI cadence. This is the view I'd run the portfolio on from day one."
 Details: [INVESTMENT_MIX.md](INVESTMENT_MIX.md).
 
+## 0b2b. Faster, but breaking more? (3 min) · *Stability, trust in AI code*
+**Screen:** Code Flow.
+1. Verdict: "Faster, and not breaking more". Then say the honest part: change fail rate got
+   worse first (peak in March) as AI-written PRs nearly doubled in size.
+2. Guardrails that turned it around: CLAUDE.md rules, Claude PR review in CI, a 400-line PR
+   budget, a first-review SLO.
+3. Where a PR's time goes: waiting for review was the biggest stage (about 2 days). AI did not
+   fix that; the review SLO did. Now about half a day.
+4. PR size vs quality: big PRs fail and get reworked several times more often.
+"DORA says AI raises throughput and instability together. We measured it, saw it, and fixed it."
+Details: [CODE_FLOW.md](CODE_FLOW.md).
+
 ## 0b3. Kanban for sustaining, release train for products, evidence for free (5 min) · *Validation cost*
 **Screen:** Release Flow.
 1. Left: sustaining on Kanban (85% of items done within ~4 days). Right: the PI release train.
