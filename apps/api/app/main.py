@@ -16,6 +16,7 @@ from app.config import get_settings
 from app.db import Base, engine, ensure_columns
 from app.evals import runner as eval_runner
 from app.evals.router import router as evals_router
+from app.governance import router as governance_router
 from app.insights.release import router as release_router
 from app.insights.router import router as insights_router
 from app.integrations import jira_webhook
@@ -35,7 +36,15 @@ logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("devpulse")
 
 # Paths polled by dashboards/probes; kept out of the log buffer to avoid noise.
-QUIET_PREFIXES = ("/metrics", "/ops/", "/insights/", "/agents/", "/health", "/ready")
+QUIET_PREFIXES = (
+    "/metrics",
+    "/ops/",
+    "/insights/",
+    "/agents/",
+    "/governance",
+    "/health",
+    "/ready",
+)
 
 
 @asynccontextmanager
@@ -147,6 +156,7 @@ def create_app() -> FastAPI:
         agents_router,
         evals_router,
         release_router,
+        governance_router,
     ):
         app.include_router(r)
     return app

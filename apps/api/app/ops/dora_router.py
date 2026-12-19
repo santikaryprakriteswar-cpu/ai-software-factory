@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.governance import record
 from app.insights import catalog, history
 from app.insights import engine as E
 from app.models import Deployment, Incident, Task, _now
@@ -204,7 +205,15 @@ def business_outcomes(
 def load_engineering_history(db: Session = Depends(get_db)):
     """Load 12 months of deploys, incidents, Jira items and skill runs that follow the storyline
     in config/business_metrics.toml. Replaces any history loaded before."""
-    return history.load_history(db)
+    out = history.load_history(db)
+    record(
+        db,
+        "history loaded",
+        "12-month engineering history",
+        f"{out['deployments']} deploys, {out['pull_requests']} PRs, {out['work_items']} Jira items",
+        actor="history loader",
+    )
+    return out
 
 
 @router.delete("/history")

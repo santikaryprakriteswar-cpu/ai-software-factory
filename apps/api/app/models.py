@@ -140,6 +140,20 @@ class PullRequest(Base):
     is_backfill: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class AuditEvent(Base):
+    """Governance audit trail for actions that are not agent or eval runs (those have their own
+    tables and are merged into the audit log when it is read)."""
+
+    __tablename__ = "audit_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime, default=_now, index=True)
+    actor: Mapped[str] = mapped_column(String(60), default="api")
+    action: Mapped[str] = mapped_column(String(60))
+    target: Mapped[str] = mapped_column(String(120), default="")
+    detail: Mapped[str] = mapped_column(Text, default="")
+
+
 # ---------- Software factory (LangGraph agents) ----------
 class AgentRun(Base):
     __tablename__ = "agent_runs"

@@ -9,6 +9,7 @@ import { DeliveryPage } from "./pages/DeliveryPage";
 import { InvestmentPage } from "./pages/InvestmentPage";
 import { ReleaseFlowPage } from "./pages/ReleaseFlowPage";
 import { EvaluationPage } from "./pages/EvaluationPage";
+import { GovernancePage } from "./pages/GovernancePage";
 import { LogAnalyzerPage } from "./pages/LogAnalyzerPage";
 import { OperationsPage } from "./pages/OperationsPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -44,6 +45,7 @@ const NAV: { group: string; items: Record<string, Screen> }[] = [
     items: {
       agents: { label: "Agent Trace", Page: AgentTracePage, icon: "⟲" },
       evaluation: { label: "Evaluation", Page: EvaluationPage, icon: "✓" },
+      governance: { label: "AI Governance", Page: GovernancePage, icon: "⚖" },
       delivery: { label: "Delivery (DORA)", Page: DeliveryPage, icon: "⇡" },
       codeflow: { label: "Code Flow", Page: CodeFlowPage, icon: "⑂" },
       release: { label: "Release Flow", Page: ReleaseFlowPage, icon: "⇶" },

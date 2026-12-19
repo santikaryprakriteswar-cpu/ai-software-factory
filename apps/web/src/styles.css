@@ -405,3 +405,9 @@ a.button.primary { background: var(--accent); color: #fff; border-color: var(--a
 .stage-bar .seg.s2 { background: var(--s2); }
 .stage-bar .seg.s3 { background: var(--s3); }
 .stage-bar .seg.s4 { background: var(--s4); }
+
+/* ---------- governance ---------- */
+.nowrap { white-space: nowrap; }
+.inline-select { font-size: 0.85rem; color: var(--ink-2); display: inline-flex; gap: 0.4rem; align-items: center; }
+td.detail { max-width: 360px; overflow-wrap: anywhere; font-size: 0.8rem; }
+td code, p code { font-size: 0.78rem; }

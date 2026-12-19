@@ -59,6 +59,7 @@ The first block is what a Chief Digital Officer is most likely to probe.
 | 27 | `[release]` IP stabilisation days, stage hours, escaped defects, first-pass gates | 8 → 0.5 d etc. | Git tags, CI, defect tracker | Per release |
 | 28 | `[release] validation_doc_hours_by_hand`, `evidence_automated` | 320 h; 15% → 95% | QA / validation lead | Hours to assemble one release's validation package |
 | 29 | `[engineering.pr_flow]` PRs per deploy, PR size, stage shares, rework, AI factors, guardrails | 6 → 3 PRs/deploy; 240 → 150 lines; pickup 36% → 15% | GitHub pull requests + reviews (live view on Code Flow reads them) | Medians from your repos; AI factors from PRs labelled or trailer-tagged as AI-assisted |
+| 30 | `[governance]` owners, model approvals, review dates, review cycle | Roles, not names; Claude approved, others pilot | AI governance board | Put the accountable person's name next to each role; approvals and review dates from your board minutes |
 
 ## The value model (what the J-curve adds up)
 

@@ -81,6 +81,18 @@ Details: [INVESTMENT_MIX.md](INVESTMENT_MIX.md).
 "DORA says AI raises throughput and instability together. We measured it, saw it, and fixed it."
 Details: [CODE_FLOW.md](CODE_FLOW.md).
 
+## 0b2c. Who is accountable for the AI? (3 min) · *Risk, auditability*
+**Screen:** AI Governance. **Before:** run at least one agent mission and one evaluation so
+the audit log and the model registry have real rows.
+1. Controls: each one is checked against the repository when the page loads (agents hold no
+   write tools, secrets are unreadable, pushes need a person, GitHub is read-only).
+2. Model registry: Claude models approved for delivery, others pilot only, with evaluation
+   coverage on the golden datasets and a 90-day review date.
+3. Audit log: filter to MCP tool calls and show exactly what an agent read.
+"In a GxP shop the question is not whether AI is allowed. It's whether you can show who
+owns it, what it touched, and how you know it was right."
+Details: [GOVERNANCE.md](GOVERNANCE.md).
+
 ## 0b3. Kanban for sustaining, release train for products, evidence for free (5 min) · *Validation cost*
 **Screen:** Release Flow.
 1. Left: sustaining on Kanban (85% of items done within ~4 days). Right: the PI release train.

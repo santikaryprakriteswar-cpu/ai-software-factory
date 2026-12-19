@@ -367,3 +367,25 @@ suggested = [
   { id = "llama3.1:8b",      name = "Llama 3.1 8B (Meta)",    note = "about 5 GB, runs on most laptops" },
   { id = "phi4-mini",        name = "Phi-4 mini (Microsoft)", note = "about 2.5 GB, smallest" },
 ]
+
+# ---------------------------------------------------------------------------------------------
+#  AI governance (AI Governance screen). Owners are roles: put the accountable person's name in
+#  front of each role if you want names on screen. [est] until your AI governance board signs off.
+# ---------------------------------------------------------------------------------------------
+[governance]
+review_cycle_days = 90                    # every approved model and agent is re-reviewed this often
+owners = { supervisor = "Head of Engineering", developer = "Engineering Manager, Platform", qa = "QA & Validation Lead", devops = "SRE Lead", evaluator = "QA & Validation Lead", mcp = "Platform Engineering", skills = "Developer Experience Lead", models = "AI Governance Board" }
+# Model approvals. approved = may run in the delivery pipeline; pilot = evaluation and benchmarks
+# only; blocked = not allowed. Models not listed here count as pilot.
+models = [
+  { id = "claude-haiku-5-5",  status = "approved", reviewed = "2026-11-17", data = "Source code, logs, synthetic test data. No PHI." },
+  { id = "claude-sonnet-5-5", status = "approved", reviewed = "2026-11-17", data = "Source code, logs, synthetic test data. No PHI." },
+  { id = "claude-opus-5-5",   status = "approved", reviewed = "2026-11-17", data = "Source code, logs, synthetic test data. No PHI." },
+  { id = "gpt-6-luna",        status = "pilot",    reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
+  { id = "gpt-6.1-terra",     status = "pilot",    reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
+  { id = "gpt-6.2-sol",       status = "pilot",    reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
+  { id = "gpt-6.3-astra",     status = "pilot",    reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
+  { id = "us.meta.llama4-maverick-17b-instruct-v1:0", status = "pilot", reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
+  { id = "us.amazon.nova-2-lite-v1:0",                status = "pilot", reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
+]
+

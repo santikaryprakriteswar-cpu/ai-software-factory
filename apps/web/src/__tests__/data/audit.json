@@ -1,0 +1,65 @@
+{
+ "kind": null,
+ "events": [
+  {
+   "at": "2026-12-19T22:46:22.995525Z",
+   "kind": "system",
+   "actor": "api",
+   "action": "history loaded",
+   "target": "12-month engineering history",
+   "detail": "408 deploys, 1663 PRs, 1166 Jira items",
+   "status": "ok",
+   "ref": "audit 1"
+  },
+  {
+   "at": "2026-12-02T09:03:00Z",
+   "kind": "eval",
+   "actor": "evaluation harness",
+   "action": "eval succeeded",
+   "target": "release-gate",
+   "detail": "Anthropic API \u00b7 claude-haiku-5-5, F1 0.80",
+   "status": "ok",
+   "ref": "eval 2"
+  },
+  {
+   "at": "2026-12-02T09:03:00Z",
+   "kind": "eval",
+   "actor": "evaluation harness",
+   "action": "eval succeeded",
+   "target": "bug-localization",
+   "detail": "Anthropic API \u00b7 claude-haiku-5-5, F1 0.80",
+   "status": "ok",
+   "ref": "eval 1"
+  },
+  {
+   "at": "2026-12-01T09:04:00Z",
+   "kind": "agent",
+   "actor": "software factory",
+   "action": "agent run succeeded",
+   "target": "Fix: back-to-back HelixVM visits rejected",
+   "detail": "goal met, score 0.90, 1 tool calls, $0.0120",
+   "status": "ok",
+   "ref": "run 1"
+  },
+  {
+   "at": "2026-12-01T09:00:05Z",
+   "kind": "tool",
+   "actor": "developer agent",
+   "action": "MCP read",
+   "target": "devpulse-mcp.read_source",
+   "detail": "{\"path\": \"apps/api/app/routers/telehealth.py\"}",
+   "status": "ok",
+   "ref": "run 1"
+  },
+  {
+   "at": "2026-12-01T09:00:00Z",
+   "kind": "agent",
+   "actor": "software factory",
+   "action": "agent run started",
+   "target": "Fix: back-to-back HelixVM visits rejected",
+   "detail": "Anthropic API \u00b7 claude-haiku-5-5",
+   "status": "ok",
+   "ref": "run 1"
+  }
+ ]
+}

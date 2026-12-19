@@ -15,6 +15,7 @@ from app.agents import providers as P
 from app.agents import runner
 from app.agents.missions import AGENT_ROLES, AGENT_TOOLS, MISSIONS
 from app.db import get_db
+from app.governance import record
 from app.insights import catalog
 from app.models import AgentRun, AgentSpan
 
@@ -178,6 +179,7 @@ def cancel_run(run_id: int, db: Session = Depends(get_db)) -> dict:
         raise HTTPException(404, "run not found")
     if r.status not in ("queued", "running"):
         raise HTTPException(409, f"run is already {r.status}")
+    record(db, "agent run cancelled", r.title, f"run {run_id}", actor="operator")
     if not runner.cancel(run_id):  # not running in this process (e.g. the API restarted)
         r.status, r.error = "cancelled", "Cancelled from the screen (the run was not active)."
         r.current_step = ""

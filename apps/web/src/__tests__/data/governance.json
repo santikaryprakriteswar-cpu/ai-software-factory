@@ -1,0 +1,797 @@
+{
+ "checked_at": "2026-12-19T22:46:23.027303Z",
+ "review_cycle_days": 90,
+ "models": [
+  {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5",
+   "name": "Claude Haiku 5.5",
+   "vendor": "Anthropic",
+   "provider_name": "Anthropic API",
+   "status": "approved",
+   "owner": "AI Governance Board",
+   "data_allowed": "Source code, logs, synthetic test data. No PHI.",
+   "reviewed": "2026-11-17",
+   "review_due": "2027-02-15",
+   "review_overdue": false,
+   "eval_datasets": 2,
+   "eval_total": 6,
+   "eval_mean_f1": 0.8,
+   "last_eval": "2026-12-02T09:03:00Z",
+   "agent_runs": 1,
+   "goal_met": 1,
+   "cost_usd": 0.012
+  },
+  {
+   "provider": "bedrock",
+   "model": "claude-haiku-5-5",
+   "runtime_id": "us.anthropic.claude-haiku-5-5",
+   "name": "Claude Haiku 5.5",
+   "vendor": "Anthropic",
+   "provider_name": "Amazon Bedrock",
+   "status": "approved",
+   "owner": "AI Governance Board",
+   "data_allowed": "Source code, logs, synthetic test data. No PHI.",
+   "reviewed": "2026-11-17",
+   "review_due": "2027-02-15",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5",
+   "name": "Claude Sonnet 5.5",
+   "vendor": "Anthropic",
+   "provider_name": "Anthropic API",
+   "status": "approved",
+   "owner": "AI Governance Board",
+   "data_allowed": "Source code, logs, synthetic test data. No PHI.",
+   "reviewed": "2026-11-17",
+   "review_due": "2027-02-15",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "bedrock",
+   "model": "claude-sonnet-5-5",
+   "runtime_id": "us.anthropic.claude-sonnet-5-5",
+   "name": "Claude Sonnet 5.5",
+   "vendor": "Anthropic",
+   "provider_name": "Amazon Bedrock",
+   "status": "approved",
+   "owner": "AI Governance Board",
+   "data_allowed": "Source code, logs, synthetic test data. No PHI.",
+   "reviewed": "2026-11-17",
+   "review_due": "2027-02-15",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5",
+   "name": "Claude Opus 5.5",
+   "vendor": "Anthropic",
+   "provider_name": "Anthropic API",
+   "status": "approved",
+   "owner": "AI Governance Board",
+   "data_allowed": "Source code, logs, synthetic test data. No PHI.",
+   "reviewed": "2026-11-17",
+   "review_due": "2027-02-15",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "bedrock",
+   "model": "claude-opus-5-5",
+   "runtime_id": "us.anthropic.claude-opus-5-5",
+   "name": "Claude Opus 5.5",
+   "vendor": "Anthropic",
+   "provider_name": "Amazon Bedrock",
+   "status": "approved",
+   "owner": "AI Governance Board",
+   "data_allowed": "Source code, logs, synthetic test data. No PHI.",
+   "reviewed": "2026-11-17",
+   "review_due": "2027-02-15",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "bedrock",
+   "model": "us.meta.llama4-maverick-17b-instruct-v1:0",
+   "name": "Llama 4 Maverick 17B",
+   "vendor": "Meta",
+   "provider_name": "Amazon Bedrock",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": "2026-12-01",
+   "review_due": "2027-03-01",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "bedrock",
+   "model": "us.amazon.nova-2-lite-v1:0",
+   "name": "Amazon Nova 2 Lite",
+   "vendor": "Amazon",
+   "provider_name": "Amazon Bedrock",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": "2026-12-01",
+   "review_due": "2027-03-01",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-6-luna",
+   "name": "GPT-6 Luna",
+   "vendor": "OpenAI",
+   "provider_name": "OpenAI API",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": "2026-12-01",
+   "review_due": "2027-03-01",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-6.1-terra",
+   "name": "GPT-6.1 Terra",
+   "vendor": "OpenAI",
+   "provider_name": "OpenAI API",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": "2026-12-01",
+   "review_due": "2027-03-01",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-6.2-sol",
+   "name": "GPT-6.2 Sol",
+   "vendor": "OpenAI",
+   "provider_name": "OpenAI API",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": "2026-12-01",
+   "review_due": "2027-03-01",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "vendor": "OpenAI",
+   "provider_name": "OpenAI API",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": "2026-12-01",
+   "review_due": "2027-03-01",
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "ollama",
+   "model": "qwen4",
+   "name": "Qwen 4 (Alibaba)",
+   "vendor": "Open weights",
+   "provider_name": "Ollama (local)",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": null,
+   "review_due": null,
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "ollama",
+   "model": "gpt-oss:20b",
+   "name": "gpt-oss 20B (OpenAI)",
+   "vendor": "Open weights",
+   "provider_name": "Ollama (local)",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": null,
+   "review_due": null,
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "ollama",
+   "model": "gemma4:12b",
+   "name": "Gemma 4 12B (Google)",
+   "vendor": "Open weights",
+   "provider_name": "Ollama (local)",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": null,
+   "review_due": null,
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "ollama",
+   "model": "mistral-small3.2",
+   "name": "Mistral Small 3.2 24B",
+   "vendor": "Open weights",
+   "provider_name": "Ollama (local)",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": null,
+   "review_due": null,
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "ollama",
+   "model": "llama3.1:8b",
+   "name": "Llama 3.1 8B (Meta)",
+   "vendor": "Open weights",
+   "provider_name": "Ollama (local)",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": null,
+   "review_due": null,
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  },
+  {
+   "provider": "ollama",
+   "model": "phi4-mini",
+   "name": "Phi-4 mini (Microsoft)",
+   "vendor": "Open weights",
+   "provider_name": "Ollama (local)",
+   "status": "pilot",
+   "owner": "AI Governance Board",
+   "data_allowed": "Benchmarks and evaluation datasets only.",
+   "reviewed": null,
+   "review_due": null,
+   "review_overdue": false,
+   "eval_datasets": 0,
+   "eval_total": 6,
+   "eval_mean_f1": null,
+   "last_eval": null,
+   "agent_runs": 0,
+   "goal_met": 0,
+   "cost_usd": 0.0
+  }
+ ],
+ "mix_runs": 0,
+ "agents": [
+  {
+   "id": "supervisor",
+   "role": "Engineering manager agent: plans, delegates, decides when the goal is met.",
+   "owner": "Head of Engineering",
+   "autonomy": "Plans and delegates; cannot change code",
+   "tools": [],
+   "writes": [],
+   "default_model": "claude-opus-5-5",
+   "missions": 5,
+   "tool_calls": 0,
+   "llm_calls": 0
+  },
+  {
+   "id": "developer",
+   "role": "Software engineer agent: reads code, finds root causes, proposes patches.",
+   "owner": "Engineering Manager, Platform",
+   "autonomy": "Reads and runs tests; proposes patches for human review",
+   "tools": [
+    "list_backlog",
+    "read_source",
+    "search_code",
+    "run_tests",
+    "ai_value",
+    "delivery_metrics"
+   ],
+   "writes": [],
+   "default_model": "claude-sonnet-5-5",
+   "missions": 3,
+   "tool_calls": 1,
+   "llm_calls": 0
+  },
+  {
+   "id": "qa",
+   "role": "QA automation agent: runs tests, finds gaps, writes test code.",
+   "owner": "QA & Validation Lead",
+   "autonomy": "Reads and runs tests; proposes patches for human review",
+   "tools": [
+    "run_tests",
+    "read_source",
+    "search_code",
+    "list_backlog",
+    "treatment_eligibility"
+   ],
+   "writes": [],
+   "default_model": "claude-sonnet-5-5",
+   "missions": 3,
+   "tool_calls": 0,
+   "llm_calls": 0
+  },
+  {
+   "id": "devops",
+   "role": "DevOps/SRE agent: health, logs, pipelines, DORA, release decisions.",
+   "owner": "SRE Lead",
+   "autonomy": "Reads and runs tests; proposes patches for human review",
+   "tools": [
+    "service_health",
+    "search_logs",
+    "analyze_logs",
+    "dora_metrics",
+    "delivery_metrics",
+    "pipeline_status",
+    "list_backlog",
+    "ai_value",
+    "run_tests"
+   ],
+   "writes": [],
+   "default_model": "claude-sonnet-5-5",
+   "missions": 3,
+   "tool_calls": 0,
+   "llm_calls": 0
+  },
+  {
+   "id": "evaluator",
+   "role": "Evaluator agent: scores the work against the mission rubric (LLM-as-judge).",
+   "owner": "QA & Validation Lead",
+   "autonomy": "Scores work against the rubric",
+   "tools": [],
+   "writes": [],
+   "default_model": "claude-sonnet-5-5",
+   "missions": 5,
+   "tool_calls": 0,
+   "llm_calls": 0
+  }
+ ],
+ "tools": [
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "service_health",
+   "effect": "read",
+   "scope": "Live SLOs and request metrics",
+   "agents": [
+    "devops"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "search_logs",
+   "effect": "read",
+   "scope": "Structured API logs",
+   "agents": [
+    "devops"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "analyze_logs",
+   "effect": "read",
+   "scope": "Log anomaly summary",
+   "agents": [
+    "devops"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "dora_metrics",
+   "effect": "read",
+   "scope": "DORA keys",
+   "agents": [
+    "devops"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "delivery_metrics",
+   "effect": "read",
+   "scope": "Delivery and DORA history",
+   "agents": [
+    "developer",
+    "devops"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "ai_value",
+   "effect": "read",
+   "scope": "AI value report",
+   "agents": [
+    "developer",
+    "devops"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "list_backlog",
+   "effect": "read",
+   "scope": "Engineering backlog (Jira items)",
+   "agents": [
+    "developer",
+    "qa",
+    "devops"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "read_source",
+   "effect": "read",
+   "scope": "Repository source; .env, .git, node_modules, .venv blocked",
+   "agents": [
+    "developer",
+    "qa"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "search_code",
+   "effect": "read",
+   "scope": "Repository search; same blocked paths",
+   "agents": [
+    "developer",
+    "qa"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "run_tests",
+   "effect": "execute",
+   "scope": "Runs pytest; output only, no file changes",
+   "agents": [
+    "developer",
+    "qa",
+    "devops"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "treatment_eligibility",
+   "effect": "read",
+   "scope": "Eligibility rule on synthetic input",
+   "agents": [
+    "qa"
+   ],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "open_incident",
+   "effect": "write",
+   "scope": "Creates an incident record",
+   "agents": [],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "resolve_incident",
+   "effect": "write",
+   "scope": "Resolves an incident record",
+   "agents": [],
+   "owner": "Platform Engineering"
+  },
+  {
+   "server": "devpulse (MCP, stdio)",
+   "tool": "pipeline_status",
+   "effect": "read",
+   "scope": "CI pipeline status",
+   "agents": [
+    "devops"
+   ],
+   "owner": "Platform Engineering"
+  }
+ ],
+ "skills": [
+  {
+   "skill": "/implement-ticket",
+   "category": "Feature delivery",
+   "owner": "Developer Experience Lead",
+   "manual_min": 240,
+   "assisted_min": 95
+  },
+  {
+   "skill": "/fix-bug",
+   "category": "Bug fixing",
+   "owner": "Developer Experience Lead",
+   "manual_min": 120,
+   "assisted_min": 40
+  },
+  {
+   "skill": "/write-tests",
+   "category": "Testing",
+   "owner": "Developer Experience Lead",
+   "manual_min": 90,
+   "assisted_min": 25
+  },
+  {
+   "skill": "/review-pr",
+   "category": "Code review",
+   "owner": "Developer Experience Lead",
+   "manual_min": 45,
+   "assisted_min": 18
+  },
+  {
+   "skill": "/ci-triage",
+   "category": "DevOps",
+   "owner": "Developer Experience Lead",
+   "manual_min": 60,
+   "assisted_min": 15
+  },
+  {
+   "skill": "/incident-triage",
+   "category": "SRE & incidents",
+   "owner": "Developer Experience Lead",
+   "manual_min": 90,
+   "assisted_min": 30
+  },
+  {
+   "skill": "/postmortem",
+   "category": "SRE & incidents",
+   "owner": "Developer Experience Lead",
+   "manual_min": 120,
+   "assisted_min": 35
+  },
+  {
+   "skill": "/log-analyze",
+   "category": "SRE & incidents",
+   "owner": "Developer Experience Lead",
+   "manual_min": 45,
+   "assisted_min": 12
+  },
+  {
+   "skill": "/dependency-upgrade",
+   "category": "Sustaining",
+   "owner": "Developer Experience Lead",
+   "manual_min": 120,
+   "assisted_min": 35
+  },
+  {
+   "skill": "/fix-flaky-test",
+   "category": "Sustaining",
+   "owner": "Developer Experience Lead",
+   "manual_min": 150,
+   "assisted_min": 45
+  },
+  {
+   "skill": "/sustaining-sweep",
+   "category": "Sustaining",
+   "owner": "Developer Experience Lead",
+   "manual_min": 180,
+   "assisted_min": 30
+  },
+  {
+   "skill": "/jira-groom",
+   "category": "Planning",
+   "owner": "Developer Experience Lead",
+   "manual_min": 60,
+   "assisted_min": 15
+  },
+  {
+   "skill": "/release-notes",
+   "category": "Release",
+   "owner": "Developer Experience Lead",
+   "manual_min": 45,
+   "assisted_min": 8
+  },
+  {
+   "skill": "/new-integration",
+   "category": "Partner onboarding",
+   "owner": "Developer Experience Lead",
+   "manual_min": 480,
+   "assisted_min": 140
+  }
+ ],
+ "controls": [
+  {
+   "id": "AG-1",
+   "control": "Agents cannot change code or merge: they propose patches for human review",
+   "status": "pass",
+   "evidence": "No agent has a tool that writes files, pushes or merges",
+   "where": "apps/api/app/agents/missions.py (AGENT_TOOLS)"
+  },
+  {
+   "id": "AG-2",
+   "control": "Agents cannot read secrets",
+   "status": "pass",
+   "evidence": "MCP file tools refuse: .env, .git/, node_modules, .venv",
+   "where": "mcp-server/devpulse_server.py (BLOCKED)"
+  },
+  {
+   "id": "CC-1",
+   "control": "Claude Code cannot read or edit .env",
+   "status": "pass",
+   "evidence": "settings.json denies Read(./.env); the PreToolUse hook blocks edits to .env",
+   "where": ".claude/settings.json, .claude/hooks/protect_files.py"
+  },
+  {
+   "id": "CC-2",
+   "control": "Pushing code needs a person; force push and rm -rf are denied",
+   "status": "pass",
+   "evidence": "git push is in 'ask'; force push and rm -rf are in 'deny'",
+   "where": ".claude/settings.json"
+  },
+  {
+   "id": "CC-3",
+   "control": "Every Claude Code session is metered",
+   "status": "pass",
+   "evidence": "UserPromptSubmit hook records skill runs for the Business Value screen",
+   "where": ".claude/hooks/record_usage.py"
+  },
+  {
+   "id": "AG-3",
+   "control": "Every agent run is bounded in steps, time and cost",
+   "status": "pass",
+   "evidence": "max_iterations = 3, call_timeout_s = 180, run_timeout_s = 1200; a watchdog ends stalled runs",
+   "where": "config/business_metrics.toml [agents]"
+  },
+  {
+   "id": "AG-4",
+   "control": "Agent work is judged against a rubric before it counts",
+   "status": "pass",
+   "evidence": "Evaluator threshold 0.8; every criterion must reach 0.6",
+   "where": "apps/api/app/agents/graph.py (evaluator)"
+  },
+  {
+   "id": "GH-1",
+   "control": "GitHub access is read-only",
+   "status": "pass",
+   "evidence": "The GitHub client only sends GET requests; the token needs read-only scopes",
+   "where": "apps/api/app/ops/github.py"
+  },
+  {
+   "id": "MD-1",
+   "control": "Approved models are evaluated on the golden datasets",
+   "status": "attention",
+   "evidence": "No evaluation on record yet for: Claude Haiku 5.5, Claude Opus 5.5, Claude Sonnet 5.5. Run it on the Evaluation screen.",
+   "where": "Evaluation screen, eval_runs table"
+  },
+  {
+   "id": "MD-2",
+   "control": "Models are re-reviewed every 90 days",
+   "status": "pass",
+   "evidence": "No model review is overdue",
+   "where": "config/business_metrics.toml [governance] models"
+  },
+  {
+   "id": "OW-1",
+   "control": "Every agent, tool and model has an accountable owner",
+   "status": "pass",
+   "evidence": "Owners set for agents, MCP tools, skills and models",
+   "where": "config/business_metrics.toml [governance] owners"
+  },
+  {
+   "id": "DP-1",
+   "control": "No patient data reaches a model",
+   "status": "declared",
+   "evidence": "Policy: agents see code, logs and synthetic test data only. Attested, not machine-checked.",
+   "where": "apps/api/app/models.py (no PHI), CLAUDE.md"
+  }
+ ],
+ "summary": {
+  "agents": 5,
+  "models": 18,
+  "approved_models": 6,
+  "tools": 14,
+  "write_tools": 2,
+  "skills": 14,
+  "controls_pass": 10,
+  "controls": 12
+ }
+}

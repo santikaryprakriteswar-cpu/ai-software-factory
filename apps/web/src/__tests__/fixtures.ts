@@ -17,6 +17,9 @@ import evidence from "./data/evidence.json";
 import meta from "./data/meta.json";
 import releaseFlow from "./data/release_flow.json";
 import codeFlow from "./data/code_flow.json";
+import governance from "./data/governance.json";
+import audit from "./data/audit.json";
+import auditTool from "./data/audit_tool.json";
 import codeFlowDoctor from "./data/code_flow_doctor.json";
 import missions from "./data/missions.json";
 import overview from "./data/overview.json";
@@ -27,7 +30,7 @@ import runs from "./data/runs.json";
 import value12m from "./data/value_12m.json";
 import value30d from "./data/value_30d.json";
 
-export { codeFlow, codeFlowDoctor, evidence, releaseFlow, b2b, b2bDme, investment, investmentDoctor, evalDataset, evalDatasets, evalLeaderboard, evalRun, evalRuns, meta, providerListing, run, value12m, value30d };
+export { audit, auditTool, governance, codeFlow, codeFlowDoctor, evidence, releaseFlow, b2b, b2bDme, investment, investmentDoctor, evalDataset, evalDatasets, evalLeaderboard, evalRun, evalRuns, meta, providerListing, run, value12m, value30d };
 
 const dora = {
   deployments: 40, deployment_frequency_per_week: 9, lead_time_hours: 20,
@@ -57,6 +60,9 @@ const routes: [RegExp, unknown][] = [
   [/\/ops\/delivery/, delivery],
   [/\/insights\/investment.*team=doctor/, investmentDoctor],
   [/\/insights\/investment/, investment],
+  [/\/governance\/audit.*kind=tool/, auditTool],
+  [/\/governance\/audit/, audit],
+  [/\/governance$/, governance],
   [/\/insights\/code-flow.*team=doctor/, codeFlowDoctor],
   [/\/insights\/code-flow/, codeFlow],
   [/\/release\/flow/, releaseFlow],

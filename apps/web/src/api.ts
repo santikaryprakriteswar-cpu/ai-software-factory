@@ -1098,3 +1098,77 @@ export interface CodeFlow {
   guardrails: { month: string; title: string }[];
   recent: FlowPR[];
 }
+
+// ---------------------------------------------------------------- AI governance
+export type ControlStatus = "pass" | "attention" | "declared";
+export type AuditKind = "agent" | "tool" | "eval" | "system";
+
+export interface GovModel {
+  provider: ProviderId;
+  provider_name: string;
+  model: string;
+  runtime_id?: string;
+  name: string;
+  vendor: string;
+  status: "approved" | "pilot" | "blocked";
+  owner: string;
+  data_allowed: string;
+  reviewed: string | null;
+  review_due: string | null;
+  review_overdue: boolean;
+  eval_datasets: number;
+  eval_total: number;
+  eval_mean_f1: number | null;
+  last_eval: string | null;
+  agent_runs: number;
+  goal_met: number;
+  cost_usd: number;
+}
+
+export interface Governance {
+  checked_at: string;
+  review_cycle_days: number;
+  models: GovModel[];
+  mix_runs: number;
+  agents: {
+    id: string;
+    role: string;
+    owner: string;
+    autonomy: string;
+    tools: string[];
+    writes: string[];
+    default_model: string;
+    missions: number;
+    tool_calls: number;
+    llm_calls: number;
+  }[];
+  tools: { server: string; tool: string; effect: "read" | "execute" | "write"; scope: string; agents: string[]; owner: string }[];
+  skills: { skill: string; category: string; owner: string; manual_min: number; assisted_min: number }[];
+  controls: { id: string; control: string; status: ControlStatus; evidence: string; where: string }[];
+  summary: {
+    agents: number;
+    models: number;
+    approved_models: number;
+    tools: number;
+    write_tools: number;
+    skills: number;
+    controls_pass: number;
+    controls: number;
+  };
+}
+
+export interface AuditEntry {
+  at: string | null;
+  kind: AuditKind;
+  actor: string;
+  action: string;
+  target: string;
+  detail: string;
+  status: string;
+  ref: string;
+}
+
+export const governance = {
+  overview: () => request<Governance>("/governance"),
+  audit: (kind?: string) => request<{ kind: string | null; events: AuditEntry[] }>(`/governance/audit${qs({ kind })}`),
+};

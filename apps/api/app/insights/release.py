@@ -31,6 +31,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.governance import record
 from app.insights import catalog
 from app.insights import engine as E
 from app.insights import investment as INV
@@ -519,6 +520,7 @@ def release_evidence_md(version: str, db: Session = Depends(get_db)) -> PlainTex
     tl = catalog.timeline(cfg)
     ev = evidence(db, cfg, tl, _release(db, cfg, tl, version))
     name = f"validation-summary-{ev['train'].lower().replace(' ', '-')}-{version}.md"
+    record(db, "validation report downloaded", f"release {version}", name, actor="release flow")
     return PlainTextResponse(
         evidence_markdown(ev),
         media_type="text/markdown; charset=utf-8",

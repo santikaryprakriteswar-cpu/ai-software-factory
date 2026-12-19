@@ -1,0 +1,15 @@
+{
+ "kind": "tool",
+ "events": [
+  {
+   "at": "2026-12-01T09:00:05Z",
+   "kind": "tool",
+   "actor": "developer agent",
+   "action": "MCP read",
+   "target": "devpulse-mcp.read_source",
+   "detail": "{\"path\": \"apps/api/app/routers/telehealth.py\"}",
+   "status": "ok",
+   "ref": "run 1"
+  }
+ ]
+}
