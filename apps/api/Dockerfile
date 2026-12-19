@@ -4,9 +4,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 
 FROM base AS deps
-COPY pyproject.toml ./
-COPY app ./app
-RUN pip install .
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
 
 FROM base AS runtime
 RUN useradd --create-home --uid 10001 app

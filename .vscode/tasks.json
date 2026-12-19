@@ -1,14 +1,96 @@
 {
   "version": "2.0.0",
   "tasks": [
-    { "label": "API", "type": "shell", "command": "make api", "isBackground": true, "problemMatcher": [] },
-    { "label": "Web", "type": "shell", "command": "make web", "isBackground": true, "problemMatcher": [] },
-    { "label": "Dev: API + Web", "dependsOn": ["API", "Web"], "problemMatcher": [] },
-    { "label": "Seed demo data", "type": "shell", "command": "make seed", "problemMatcher": [] },
-    { "label": "Generate traffic", "type": "shell", "command": "make traffic", "problemMatcher": [] },
-    { "label": "Test all", "type": "shell", "command": "make test", "group": { "kind": "test", "isDefault": true } },
-    { "label": "Lint all", "type": "shell", "command": "make lint", "problemMatcher": [] },
-    { "label": "Incident drill: start", "type": "shell", "command": "curl -s -X POST localhost:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":true,\"latency_ms\":800,\"error_rate\":0.2}'", "problemMatcher": [] },
-    { "label": "Incident drill: stop", "type": "shell", "command": "curl -s -X POST localhost:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":false}'", "problemMatcher": [] }
+    {
+      "label": "API",
+      "type": "shell",
+      "command": "make api",
+      "isBackground": true,
+      "problemMatcher": [],
+      "windows": {
+        "command": ".\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --port 8000",
+        "options": {
+          "cwd": "${workspaceFolder}/apps/api"
+        }
+      }
+    },
+    {
+      "label": "Web",
+      "type": "shell",
+      "command": "make web",
+      "isBackground": true,
+      "problemMatcher": [],
+      "windows": {
+        "command": "npm run dev",
+        "options": {
+          "cwd": "${workspaceFolder}/apps/web"
+        }
+      }
+    },
+    {
+      "label": "Dev: API + Web",
+      "dependsOn": [
+        "API",
+        "Web"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Seed demo data",
+      "type": "shell",
+      "command": "make seed",
+      "problemMatcher": [],
+      "windows": {
+        "command": "apps\\api\\.venv\\Scripts\\python.exe scripts\\demo\\seed_demo.py"
+      }
+    },
+    {
+      "label": "Generate traffic",
+      "type": "shell",
+      "command": "make traffic",
+      "problemMatcher": [],
+      "windows": {
+        "command": "apps\\api\\.venv\\Scripts\\python.exe scripts\\demo\\traffic.py --seconds 120 --rps 5"
+      }
+    },
+    {
+      "label": "Test all",
+      "type": "shell",
+      "command": "make test",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "windows": {
+        "command": "cd apps\\api; .\\.venv\\Scripts\\python.exe -m pytest; cd ..\\web; npm test"
+      }
+    },
+    {
+      "label": "Lint all",
+      "type": "shell",
+      "command": "make lint",
+      "problemMatcher": [],
+      "windows": {
+        "command": "cd apps\\api; .\\.venv\\Scripts\\python.exe -m ruff check .; .\\.venv\\Scripts\\python.exe -m ruff format --check .; cd ..\\web; npm run lint; npm run typecheck"
+      }
+    },
+    {
+      "label": "Incident drill: start",
+      "type": "shell",
+      "command": "curl -s -X POST localhost:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":true,\"latency_ms\":800,\"error_rate\":0.2}'",
+      "problemMatcher": [],
+      "windows": {
+        "command": "Invoke-RestMethod -Method Post -Uri http://localhost:8000/ops/chaos -ContentType 'application/json' -Body '{\"enabled\":true,\"latency_ms\":800,\"error_rate\":0.2}'"
+      }
+    },
+    {
+      "label": "Incident drill: stop",
+      "type": "shell",
+      "command": "curl -s -X POST localhost:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":false}'",
+      "problemMatcher": [],
+      "windows": {
+        "command": "Invoke-RestMethod -Method Post -Uri http://localhost:8000/ops/chaos -ContentType 'application/json' -Body '{\"enabled\":false}'"
+      }
+    }
   ]
 }

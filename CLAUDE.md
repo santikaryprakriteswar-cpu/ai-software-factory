@@ -14,7 +14,8 @@ product domains, plus DevOps, SRE and business-value tooling around them.
 - `infra/` — Prometheus config + SLO alert rules. `docs/` — playbook, runbooks, SLOs, ADRs.
 
 ## Commands (run from repo root)
-- Setup: `make setup` · API: `make api` (:8000) · Web: `make web` (:5173)
+- Setup (any OS): `cd apps/api && python -m venv .venv` then `pip install -r requirements.txt` (the only dependency list). Windows: docs/WINDOWS_SETUP.md
+- Shortcuts on macOS/Linux: `make setup` · API: `make api` (:8000) · Web: `make web` (:5173)
 - Tests: `make test` · Lint/types: `make lint` · Format: `make fmt`
 - Single API test: `cd apps/api && .venv/bin/pytest tests/test_tasks.py -k name`
 - Single web test: `cd apps/web && npx vitest run src/__tests__/TasksPage.test.tsx`

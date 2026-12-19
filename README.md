@@ -32,14 +32,36 @@ docs/           Executive brief · demo playbook · setup · SLOs · runbooks ·
 
 ## Quick start (10 minutes)
 
+**On Windows?** Follow **[docs/WINDOWS_SETUP.md](docs/WINDOWS_SETUP.md)**: numbered PowerShell
+steps, no `make` needed.
+
+All Python dependencies are in one file, **`apps/api/requirements.txt`**.
+
+macOS / Linux, step by step:
+
 ```bash
 git clone https://github.com/<you>/devpulse && cd devpulse
-cp .env.example .env            # fill in what you have; everything is optional for a local demo
-make setup                      # Python venv + npm install
-make api                        # terminal 1 → http://localhost:8000/docs
-make web                        # terminal 2 → http://localhost:5173
-make seed && make traffic       # terminal 3: synthetic data + live traffic
+cp .env.example .env                          # optional; the local demo works with defaults
+
+# 1. Python venv + dependencies (terminal 1)
+cd apps/api
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Run the API (terminal 1, stays running) -> http://localhost:8000/docs
+uvicorn app.main:app --reload --port 8000
+
+# 3. Run the web app (terminal 2, stays running) -> http://localhost:5173
+cd apps/web && npm ci && npm run dev
+
+# 4. Demo data + live traffic (terminal 3, from the repo root)
+source apps/api/.venv/bin/activate
+python scripts/demo/seed_demo.py
+python scripts/demo/traffic.py --seconds 120 --rps 5
 ```
+
+The `Makefile` wraps these same commands (`make setup`, `make api`, `make web`, `make seed`)
+if you prefer shortcuts; it is optional.
 
 Then open the folder in **VS Code**, install the recommended extensions (Claude Code is
 first), click the Claude icon, and run `/mcp` to connect Atlassian. Full guide:

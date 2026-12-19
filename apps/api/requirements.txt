@@ -1,0 +1,25 @@
+# DevPulse API: every Python dependency in one place.
+#
+# Install (from apps/api, with your .venv activated):
+#     pip install -r requirements.txt
+#
+# Versions are pinned so everyone gets the same install. Only the packages DevPulse uses
+# directly are listed; pip picks matching versions of their own sub-dependencies for your OS.
+
+# ---- Runtime: what the API needs to run ----
+fastapi==0.168.3            # web framework
+uvicorn[standard]==0.58.0   # server that runs the API (uvicorn app.main:app)
+sqlalchemy==2.1.10          # database layer (SQLite locally, Postgres in Docker)
+pydantic==2.14.4            # request/response validation
+pydantic-settings==2.16.4   # reads settings from .env
+psycopg[binary]==3.3.10     # Postgres driver (only used with docker compose)
+httpx==0.29.0               # HTTP client (GitHub, Anthropic API, MCP server)
+prometheus-client==0.27.0   # /metrics endpoint for SRE dashboards
+boto3==1.45.5               # Amazon Bedrock (only used when AI_PROVIDER=bedrock)
+
+# ---- Development: tests, linting, and the Claude Code MCP server ----
+pytest==9.2.0               # test runner
+pytest-cov==7.1.0           # test coverage report
+ruff==0.17.8                # linter + formatter
+mypy==2.5.0                 # type checker
+mcp==2.4.0                  # SDK for mcp-server/devpulse_server.py (Claude Code tools)

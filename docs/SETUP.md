@@ -1,6 +1,9 @@
 # Setup: VS Code + Claude Code + GitHub + Jira
 
 ## 1. Prerequisites
+> **Windows:** start with [WINDOWS_SETUP.md](WINDOWS_SETUP.md) to install and run the app, then
+> come back here for GitHub, Claude Code and Jira.
+
 - VS Code 1.94+ · Python 3.11+ · Node 22+ · Git · Docker (optional, for `make up`)
 - A paid Claude plan (Pro/Max/Team/Enterprise) or a Claude Console account
 - GitHub CLI (`gh auth login`) for PR workflows
@@ -62,5 +65,5 @@ token, change `anthropic_api_key:` to `claude_code_oauth_token:` in the four Cla
 
 ## Troubleshooting
 - Skills don't appear → make sure you opened the repo root, not `apps/api`.
-- `devpulse` MCP fails → run `make setup` (creates `apps/api/.venv` with the MCP SDK) and `make api`.
-- Hook errors → hooks need `python3` on PATH; they never block prompts if the API is down.
+- `devpulse` MCP fails → create `apps/api/.venv` and `pip install -r requirements.txt` (it includes the MCP SDK), then start the API. On Windows, also point `.mcp.json` at `apps/api/.venv/Scripts/python.exe` (see WINDOWS_SETUP.md step 8).
+- Hook errors → hooks run `python` from PATH (on macOS, if only `python3` exists, change `python` to `python3` in `.claude/settings.json`); they never block prompts if the API is down.

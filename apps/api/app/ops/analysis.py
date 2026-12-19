@@ -164,14 +164,14 @@ async def _anthropic(prompt: str) -> dict:
 
 
 async def _bedrock(prompt: str) -> dict:
-    """Amazon Bedrock Converse API via boto3 (pip install '.[bedrock]')."""
+    """Amazon Bedrock Converse API via boto3 (listed in requirements.txt)."""
     s = get_settings()
     try:
         import boto3  # optional dependency
     except ImportError:
         return {
             "enabled": False,
-            "text": "AI_PROVIDER=bedrock needs boto3: pip install '.[bedrock]'",
+            "text": "AI_PROVIDER=bedrock needs boto3: pip install -r requirements.txt",
         }
 
     def call() -> dict:

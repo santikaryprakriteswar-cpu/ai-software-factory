@@ -4,7 +4,7 @@ help:          ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-12s %s\n",$$1,$$2}'
 
 setup:         ## Install API (venv) and web dependencies
-	cd apps/api && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+	cd apps/api && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 	cd apps/web && npm ci
 
 api:           ## Run API with reload on :8000

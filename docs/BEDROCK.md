@@ -56,7 +56,8 @@ Use `.github/workflows/claude-bedrock.yml.example`: rename it to `.yml` and disa
 
 ## 3. Run: in-app agents (Log Analyzer read-out)
 ```bash
-cd apps/api && .venv/bin/pip install -e ".[bedrock]"
+# boto3 is already in apps/api/requirements.txt, so a normal install covers Bedrock
+cd apps/api && .venv/bin/pip install -r requirements.txt
 # .env
 AI_PROVIDER=bedrock
 AWS_REGION=us-east-1
