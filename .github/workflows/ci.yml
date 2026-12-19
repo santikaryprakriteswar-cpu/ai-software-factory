@@ -1,0 +1,61 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (lint, types, tests)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/api } }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: mypy app
+      - run: pytest --cov=app --cov-report=xml --cov-report=term-missing --junitxml=junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: api-test-results, path: "apps/api/junit.xml\napps/api/coverage.xml" }
+
+  web:
+    name: Web (lint, types, tests, build)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/web } }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Container build + smoke test
+    needs: [api, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose build
+      - run: docker compose up -d db api
+      - name: Wait for API health
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS localhost:8000/health && exit 0; sleep 2
+          done
+          docker compose logs api; exit 1
+      - name: Smoke test
+        run: |
+          curl -fsS -X POST localhost:8000/tasks -H 'content-type: application/json' -d '{"title":"smoke"}'
+          curl -fsS localhost:8000/metrics | grep devpulse_http_requests_total
+      - if: always()
+        run: docker compose down -v

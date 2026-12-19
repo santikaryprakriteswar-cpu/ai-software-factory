@@ -1,0 +1,61 @@
+from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_parents = Path(__file__).resolve().parents
+# apps/api/app/config.py -> repo root; in the container (/app/app/config.py) fall back to /app
+REPO_ROOT = _parents[3] if len(_parents) > 3 else _parents[1]
+
+
+class Settings(BaseSettings):
+    """Runtime configuration, read from environment variables or a .env file."""
+
+    # Reads the repo-root .env first, then apps/api/.env; real env vars always win.
+    model_config = SettingsConfigDict(env_file=(REPO_ROOT / ".env", ".env"), extra="ignore")
+
+    app_name: str = "DevPulse API"
+    environment: str = "local"
+    database_url: str = "sqlite:///./devpulse.db"
+    cors_origins: str = "http://localhost:5173"
+
+    # Shared secret Jira sends in the X-Webhook-Secret header (configure in Jira webhook settings).
+    jira_webhook_secret: str = ""
+
+    # Chaos / incident-drill controls (SRE demos). Off by default.
+    chaos_enabled: bool = False
+    chaos_latency_ms: int = 0
+    chaos_error_rate: float = 0.0
+
+    # AI provider for in-app agents (Log Analyzer read-out). "anthropic" | "bedrock".
+    ai_provider: str = "anthropic"
+    anthropic_api_key: str = ""
+    anthropic_model: str = "claude-sonnet-5-5"
+    # Amazon Bedrock: AWS default credential chain (role, SSO profile, env keys) + region.
+    # Use a cross-region inference profile ID or an application inference profile ARN.
+    aws_region: str = "us-east-1"
+    bedrock_model_id: str = "us.anthropic.claude-sonnet-4-6"
+
+    # DevOps screen: live GitHub Actions data. Optional.
+    github_token: str = ""
+    github_repository: str = ""  # "owner/repo"
+    deploy_workflow_name: str = "CI"
+
+    # Business Value screen: when the team adopted Claude Code (ISO date). Splits before/after.
+    ai_adoption_date: datetime | None = None
+
+    @field_validator("ai_adoption_date", mode="before")
+    @classmethod
+    def _blank_is_none(cls, v: object) -> object:
+        return None if v in ("", None) else v
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

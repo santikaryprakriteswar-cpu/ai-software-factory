@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "devpulse": {
+      "type": "stdio",
+      "command": "apps/api/.venv/bin/python",
+      "args": ["mcp-server/devpulse_server.py"],
+      "env": { "DEVPULSE_API": "http://localhost:8000" }
+    },
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp"
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": { "Authorization": "Bearer ${GITHUB_PAT}" }
+    }
+  }
+}

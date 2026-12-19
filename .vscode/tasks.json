@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "API", "type": "shell", "command": "make api", "isBackground": true, "problemMatcher": [] },
+    { "label": "Web", "type": "shell", "command": "make web", "isBackground": true, "problemMatcher": [] },
+    { "label": "Dev: API + Web", "dependsOn": ["API", "Web"], "problemMatcher": [] },
+    { "label": "Seed demo data", "type": "shell", "command": "make seed", "problemMatcher": [] },
+    { "label": "Generate traffic", "type": "shell", "command": "make traffic", "problemMatcher": [] },
+    { "label": "Test all", "type": "shell", "command": "make test", "group": { "kind": "test", "isDefault": true } },
+    { "label": "Lint all", "type": "shell", "command": "make lint", "problemMatcher": [] },
+    { "label": "Incident drill: start", "type": "shell", "command": "curl -s -X POST localhost:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":true,\"latency_ms\":800,\"error_rate\":0.2}'", "problemMatcher": [] },
+    { "label": "Incident drill: stop", "type": "shell", "command": "curl -s -X POST localhost:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":false}'", "problemMatcher": [] }
+  ]
+}

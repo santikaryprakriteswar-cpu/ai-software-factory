@@ -1,0 +1,29 @@
+# Jira <-> GitHub traceability. Put the Jira key (e.g. DP-12) in the branch name or PR title.
+#   PR opened/ready  -> comment on Jira issue + transition to "In Review"
+#   PR merged        -> comment + transition to "Done"
+# Secrets: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN
+name: Jira Sync
+on:
+  pull_request:
+    types: [opened, ready_for_review, closed]
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - name: Sync PR state to Jira
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_ACTION: ${{ github.event.action }}
+        run: python scripts/jira/pr_sync.py

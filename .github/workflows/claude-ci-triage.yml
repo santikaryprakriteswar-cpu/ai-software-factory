@@ -1,0 +1,33 @@
+# DevOps: when CI fails on a PR, Claude reads the logs, finds the root cause and comments a fix.
+name: Claude CI Failure Triage
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+jobs:
+  triage:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            /ci-triage run ${{ github.event.workflow_run.id }} in ${{ github.repository }}.
+            Post the diagnosis as a comment on PR #${{ github.event.workflow_run.pull_requests[0].number }}.
+          claude_args: >-
+            --max-turns 20
+            --allowedTools "Bash(gh run view:*),Bash(gh pr comment:*),Read,Grep,Glob"
+        env:
+          GH_TOKEN: ${{ github.token }}

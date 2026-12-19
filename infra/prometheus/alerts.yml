@@ -1,0 +1,31 @@
+# SLO-based alerts. SLOs are defined in docs/sre/SLOS.md.
+groups:
+  - name: devpulse-slo
+    rules:
+      - record: devpulse:error_ratio:rate5m
+        expr: |
+          sum(rate(devpulse_http_requests_total{status=~"5.."}[5m]))
+          /
+          sum(rate(devpulse_http_requests_total[5m]))
+
+      - record: devpulse:latency_p95:rate5m
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le, route) (rate(devpulse_http_request_duration_seconds_bucket[5m])))
+
+      # 99.5% availability SLO -> 0.5% error budget. 14.4x burn = budget gone in ~2 days.
+      - alert: DevPulseHighErrorBudgetBurn
+        expr: devpulse:error_ratio:rate5m > (14.4 * 0.005)
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "API error budget burning fast ({{ $value | humanizePercentage }} errors)"
+          runbook: "docs/sre/runbooks/high-error-rate.md"
+
+      - alert: DevPulseLatencySLOBreach
+        expr: devpulse:latency_p95:rate5m > 0.5
+        for: 5m
+        labels: { severity: ticket }
+        annotations:
+          summary: "p95 latency above 500ms on {{ $labels.route }}"
+          runbook: "docs/sre/runbooks/high-latency.md"

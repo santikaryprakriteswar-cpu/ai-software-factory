@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "anthropic.claude-code",
+    "ms-python.python",
+    "charliermarsh.ruff",
+    "dbaeumer.vscode-eslint",
+    "vitest.explorer",
+    "ms-azuretools.vscode-docker",
+    "github.vscode-github-actions",
+    "atlassian.atlascode",
+    "eamodio.gitlens"
+  ]
+}
