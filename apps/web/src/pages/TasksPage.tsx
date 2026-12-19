@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { api, type TaskStatus } from "../api";
+import { PageHeader } from "../components/ui";
 import { useAsync } from "../components/useAsync";
 
 const STATUSES: TaskStatus[] = ["todo", "in_progress", "in_review", "done"];
@@ -34,7 +35,7 @@ export function TasksPage() {
 
   return (
     <section>
-      <h2>Tasks</h2>
+      <PageHeader title="Engineering backlog" sub="Synced with Jira. Every card is a Claude Code workflow: /implement-ticket, /fix-bug, /new-integration." />
       <form onSubmit={onCreate} className="row">
         <input
           aria-label="New task title"
@@ -42,7 +43,7 @@ export function TasksPage() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <button type="submit">Add</button>
+        <button type="submit" className="primary">Add</button>
       </form>
       {formError && <p role="alert">{formError}</p>}
       {loading && <p>Loading…</p>}

@@ -8,13 +8,11 @@ describe("Business value screen", () => {
   beforeEach(() => mockApi());
   afterEach(() => vi.restoreAllMocks());
 
-  it("shows headline outcomes, ROI and the sample-data banner", async () => {
+  it("tells the 12-month story: training dip, payback, positive ROI", async () => {
     render(<ValuePage />);
-    expect((await screen.findAllByText("45% faster")).length).toBeGreaterThan(0); // onboarding
-    expect(screen.getAllByText("1.8× higher").length).toBeGreaterThan(0); // features/week
-    expect(screen.getAllByText("48% lower").length).toBeGreaterThan(0); // cost per item
-    expect(await screen.findByText("82.7×")).toBeInTheDocument(); // ROI
-    expect(screen.getByRole("note")).toHaveTextContent("SAMPLE DATA");
+    expect(await screen.findByTestId("net-value")).toHaveTextContent("97,406");
+    expect(screen.getAllByText(/Jul/).length).toBeGreaterThan(0); // payback month
+    expect(screen.getAllByText(/2\.5×/).length).toBeGreaterThan(0); // 12-month ROI
   });
 });
 

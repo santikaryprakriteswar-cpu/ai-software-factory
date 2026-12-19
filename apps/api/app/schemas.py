@@ -45,38 +45,17 @@ class AppointmentOut(ORM, AppointmentIn):
     status: str
 
 
-# ---------- Clinical trials ----------
-class TrialIn(BaseModel):
-    code: str = Field(min_length=1, max_length=40)
-    title: str = Field(min_length=1, max_length=200)
-    min_age: int = Field(ge=0, le=120)
-    max_age: int = Field(ge=0, le=120)
-    target_enrollment: int = Field(gt=0)
-
-
-class TrialOut(ORM, TrialIn):
-    id: int
-
-
-class EnrollIn(BaseModel):
-    subject_code: str = Field(min_length=1, max_length=40)
+# ---------- HelixVM treatment eligibility ----------
+class EligibilityIn(BaseModel):
+    condition: str = Field(min_length=1, max_length=40)
     date_of_birth: date
-    enrolled_on: date | None = None
+    on: date | None = None
 
 
-class SubjectOut(ORM):
-    id: int
-    trial_id: int
-    subject_code: str
-    date_of_birth: date
-    enrolled_on: date
-
-
-class TrialProgress(BaseModel):
-    trial_id: int
-    enrolled: int
-    target: int
-    percent: float
+class EligibilityOut(BaseModel):
+    condition: str
+    eligible: bool
+    reason: str
 
 
 # ---------- Tasks ----------

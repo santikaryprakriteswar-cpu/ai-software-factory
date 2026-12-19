@@ -1,0 +1,490 @@
+{
+ "range": {
+  "key": "12m",
+  "from": "2026-01-01"
+ },
+ "lens": "engineering",
+ "milestones": [
+  {
+   "month": "2026-01",
+   "kind": "measure",
+   "title": "Baseline",
+   "detail": "Started measuring DORA, DX-style AI utilization and business KPIs. Pilot with 2 engineers."
+  },
+  {
+   "month": "2026-02",
+   "kind": "dip",
+   "title": "Learning dip",
+   "detail": "Throughput dips while engineers learn; change fail rate climbs as AI-written code outpaces review.",
+   "training_hours": 4
+  },
+  {
+   "month": "2026-03",
+   "kind": "training",
+   "title": "Wave 1: Claude Code for all",
+   "detail": "Fundamentals for every engineer. Guardrails: CLAUDE.md rules, test-first bug fixes, Claude PR review in CI.",
+   "training_hours": 12
+  },
+  {
+   "month": "2026-05",
+   "kind": "training",
+   "title": "Wave 2: skills, hooks & MCP",
+   "detail": "Team skills (/implement-ticket, /fix-bug, /new-integration), Jira + GitHub MCP, usage capture.",
+   "training_hours": 8
+  },
+  {
+   "month": "2026-07",
+   "kind": "launch",
+   "title": "Partner onboarding kit",
+   "detail": "/new-integration skill cuts Marketplace partner go-live from weeks to days."
+  },
+  {
+   "month": "2026-09",
+   "kind": "training",
+   "title": "Wave 3: agents in the pipeline",
+   "detail": "CI triage, weekly sustaining sweep and incident triage agents, run on Amazon Bedrock.",
+   "training_hours": 6
+  },
+  {
+   "month": "2026-11",
+   "kind": "launch",
+   "title": "AI-native SDLC",
+   "detail": "Every Jira item flows through Claude Code skills; 9 in 10 items are AI-assisted."
+  }
+ ],
+ "engineers": 14,
+ "hourly_rate_usd": 95.0,
+ "months": [
+  {
+   "month": "2026-01",
+   "label": "Jan",
+   "runs": 26,
+   "active_engineers": 2,
+   "adoption": 0.143,
+   "hours_saved": 5.1,
+   "gross_value": 483,
+   "business_uplift": 0,
+   "ai_spend": 400,
+   "training_cost": 0,
+   "net_value": 83,
+   "cumulative_net": 83,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-02",
+   "label": "Feb",
+   "runs": 50,
+   "active_engineers": 3,
+   "adoption": 0.214,
+   "hours_saved": 5.3,
+   "gross_value": 502,
+   "business_uplift": 0,
+   "ai_spend": 600,
+   "training_cost": 5320,
+   "net_value": -5418,
+   "cumulative_net": -5335,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-03",
+   "label": "Mar",
+   "runs": 111,
+   "active_engineers": 7,
+   "adoption": 0.5,
+   "hours_saved": 20.4,
+   "gross_value": 1942,
+   "business_uplift": 0,
+   "ai_spend": 1400,
+   "training_cost": 15960,
+   "net_value": -15418,
+   "cumulative_net": -20753,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-04",
+   "label": "Apr",
+   "runs": 152,
+   "active_engineers": 9,
+   "adoption": 0.643,
+   "hours_saved": 52.7,
+   "gross_value": 5004,
+   "business_uplift": 0,
+   "ai_spend": 1800,
+   "training_cost": 0,
+   "net_value": 3204,
+   "cumulative_net": -17548,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-05",
+   "label": "May",
+   "runs": 177,
+   "active_engineers": 11,
+   "adoption": 0.786,
+   "hours_saved": 101.3,
+   "gross_value": 9619,
+   "business_uplift": 0,
+   "ai_spend": 2200,
+   "training_cost": 10640,
+   "net_value": -3221,
+   "cumulative_net": -20769,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-06",
+   "label": "Jun",
+   "runs": 188,
+   "active_engineers": 11,
+   "adoption": 0.786,
+   "hours_saved": 139.3,
+   "gross_value": 13229,
+   "business_uplift": 0,
+   "ai_spend": 2200,
+   "training_cost": 0,
+   "net_value": 11029,
+   "cumulative_net": -9740,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-07",
+   "label": "Jul",
+   "runs": 209,
+   "active_engineers": 12,
+   "adoption": 0.857,
+   "hours_saved": 193.1,
+   "gross_value": 18340,
+   "business_uplift": 0,
+   "ai_spend": 2400,
+   "training_cost": 0,
+   "net_value": 15940,
+   "cumulative_net": 6201,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-08",
+   "label": "Aug",
+   "runs": 211,
+   "active_engineers": 12,
+   "adoption": 0.857,
+   "hours_saved": 229.6,
+   "gross_value": 21814,
+   "business_uplift": 0,
+   "ai_spend": 2400,
+   "training_cost": 0,
+   "net_value": 19414,
+   "cumulative_net": 25615,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-09",
+   "label": "Sep",
+   "runs": 225,
+   "active_engineers": 13,
+   "adoption": 0.929,
+   "hours_saved": 273.8,
+   "gross_value": 26007,
+   "business_uplift": 0,
+   "ai_spend": 2600,
+   "training_cost": 7980,
+   "net_value": 15427,
+   "cumulative_net": 41042,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-10",
+   "label": "Oct",
+   "runs": 212,
+   "active_engineers": 13,
+   "adoption": 0.929,
+   "hours_saved": 256.2,
+   "gross_value": 24336,
+   "business_uplift": 0,
+   "ai_spend": 2600,
+   "training_cost": 0,
+   "net_value": 21736,
+   "cumulative_net": 62778,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-11",
+   "label": "Nov",
+   "runs": 211,
+   "active_engineers": 13,
+   "adoption": 0.929,
+   "hours_saved": 257.9,
+   "gross_value": 24504,
+   "business_uplift": 0,
+   "ai_spend": 2600,
+   "training_cost": 0,
+   "net_value": 21904,
+   "cumulative_net": 84682,
+   "in_range": true,
+   "partial": false
+  },
+  {
+   "month": "2026-12",
+   "label": "Dec",
+   "runs": 127,
+   "active_engineers": 13,
+   "adoption": 0.929,
+   "hours_saved": 161.3,
+   "gross_value": 15326,
+   "business_uplift": 0,
+   "ai_spend": 2600,
+   "training_cost": 0,
+   "net_value": 12726,
+   "cumulative_net": 97408,
+   "in_range": true,
+   "partial": true
+  }
+ ],
+ "payback_month": "2026-07",
+ "trough": {
+  "month": "2026-05",
+  "cumulative_net": -20769
+ },
+ "totals": {
+  "runs": 1899,
+  "hours_saved": 1696.0,
+  "hours_per_engineer_week": 2.32,
+  "fte_equivalent": 0.88,
+  "gross_value_usd": 161106,
+  "business_uplift_usd": 0,
+  "ai_spend_usd": 23800,
+  "training_cost_usd": 39900,
+  "net_value_usd": 97406,
+  "roi_multiple": 2.5,
+  "adoption_latest": 0.929,
+  "run_rate_net_annual_usd": 262848,
+  "run_rate_month": "2026-11",
+  "run_rate_roi": 9.4
+ },
+ "categories": [
+  {
+   "name": "Feature delivery",
+   "runs": 290,
+   "hours_saved": 483.2,
+   "value_usd": 45908
+  },
+  {
+   "name": "Bug fixing",
+   "runs": 368,
+   "hours_saved": 314.7,
+   "value_usd": 29895
+  },
+  {
+   "name": "Partner onboarding",
+   "runs": 68,
+   "hours_saved": 263.7,
+   "value_usd": 25048
+  },
+  {
+   "name": "Testing",
+   "runs": 198,
+   "hours_saved": 141.5,
+   "value_usd": 13447
+  },
+  {
+   "name": "Sustaining",
+   "runs": 109,
+   "hours_saved": 124.3,
+   "value_usd": 11805
+  },
+  {
+   "name": "Code review",
+   "runs": 368,
+   "hours_saved": 110.4,
+   "value_usd": 10492
+  },
+  {
+   "name": "SRE & incidents",
+   "runs": 175,
+   "hours_saved": 99.0,
+   "value_usd": 9401
+  },
+  {
+   "name": "DevOps",
+   "runs": 178,
+   "hours_saved": 93.2,
+   "value_usd": 8855
+  },
+  {
+   "name": "Planning",
+   "runs": 96,
+   "hours_saved": 47.7,
+   "value_usd": 4536
+  },
+  {
+   "name": "Release",
+   "runs": 49,
+   "hours_saved": 18.1,
+   "value_usd": 1721
+  }
+ ],
+ "teams": [
+  {
+   "name": "Marketplace & Partner APIs",
+   "runs": 487,
+   "hours_saved": 451.7,
+   "value_usd": 42907
+  },
+  {
+   "name": "HelixVM Patient Experience",
+   "runs": 381,
+   "hours_saved": 373.1,
+   "value_usd": 35446
+  },
+  {
+   "name": "Cirventis Doctor",
+   "runs": 443,
+   "hours_saved": 370.4,
+   "value_usd": 35191
+  },
+  {
+   "name": "Integrations & Fulfillment",
+   "runs": 309,
+   "hours_saved": 257.4,
+   "value_usd": 24457
+  },
+  {
+   "name": "Platform, Data & SRE",
+   "runs": 279,
+   "hours_saved": 243.2,
+   "value_usd": 23106
+  }
+ ],
+ "top_engineers": [
+  {
+   "engineer": "doctor-eng-1",
+   "runs": 195
+  },
+  {
+   "engineer": "marketplace-eng-1",
+   "runs": 185
+  },
+  {
+   "engineer": "helixvm-eng-1",
+   "runs": 167
+  },
+  {
+   "engineer": "integrations-eng-1",
+   "runs": 167
+  },
+  {
+   "engineer": "marketplace-eng-2",
+   "runs": 164
+  }
+ ],
+ "recent": [
+  {
+   "ts": 1797685911.414759,
+   "skill": "log-analyze",
+   "engineer": "helixvm-eng-3",
+   "jira_key": "HVM-1201",
+   "outcome": "completed",
+   "team": "helixvm",
+   "minutes_saved": 33.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797671064.104027,
+   "skill": "review-pr",
+   "engineer": "integrations-eng-1",
+   "jira_key": "INT-1314",
+   "outcome": "completed",
+   "team": "integrations",
+   "minutes_saved": 27.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797639877.143435,
+   "skill": "ci-triage",
+   "engineer": "integrations-eng-1",
+   "jira_key": "INT-1307",
+   "outcome": "completed",
+   "team": "integrations",
+   "minutes_saved": 45.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797634882.248301,
+   "skill": "review-pr",
+   "engineer": "marketplace-eng-1",
+   "jira_key": "MKT-1133",
+   "outcome": "completed",
+   "team": "marketplace",
+   "minutes_saved": 27.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797631905.423932,
+   "skill": "jira-groom",
+   "engineer": "platform-eng-1",
+   "jira_key": "PLT-1302",
+   "outcome": "completed",
+   "team": "platform",
+   "minutes_saved": 45.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797596896.501377,
+   "skill": "write-tests",
+   "engineer": "marketplace-eng-1",
+   "jira_key": "MKT-1098",
+   "outcome": "completed",
+   "team": "marketplace",
+   "minutes_saved": 65.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797592319.299227,
+   "skill": "new-integration",
+   "engineer": "helixvm-eng-1",
+   "jira_key": "HVM-1210",
+   "outcome": "completed",
+   "team": "helixvm",
+   "minutes_saved": 340.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797563396.734728,
+   "skill": "write-tests",
+   "engineer": "platform-eng-2",
+   "jira_key": "PLT-1088",
+   "outcome": "completed",
+   "team": "platform",
+   "minutes_saved": 65.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797548425.255198,
+   "skill": "review-pr",
+   "engineer": "doctor-eng-1",
+   "jira_key": "DOC-1201",
+   "outcome": "completed",
+   "team": "doctor",
+   "minutes_saved": 27.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797548203.662194,
+   "skill": "ci-triage",
+   "engineer": "helixvm-eng-2",
+   "jira_key": "HVM-1345",
+   "outcome": "completed",
+   "team": "helixvm",
+   "minutes_saved": 45.0,
+   "backfill": true
+  }
+ ]
+}

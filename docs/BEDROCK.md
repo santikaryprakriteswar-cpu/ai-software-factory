@@ -20,7 +20,7 @@ stage of the agent lifecycle.
    `infra/aws/bedrock-invoke-policy.json`).
 3. Recommended: one **application inference profile per workload** (e.g. `devpulse-dev`,
    `devpulse-ci`, `devpulse-runtime`) so cost shows up per lifecycle stage in Cost Explorer.
-   That AI cost feeds the "AI cost" input on the Business Value screen.
+   That AI cost is what `ai_spend_per_active_engineer_month_usd` in `config/business_metrics.toml` should hold.
 
 ## 1. Build: Claude Code in VS Code on Bedrock
 Easiest: run `claude` → **3rd-party platform → Amazon Bedrock** (or `/setup-bedrock`). The

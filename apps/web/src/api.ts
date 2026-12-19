@@ -30,22 +30,6 @@ export interface Appointment {
   status: string;
 }
 
-export interface Trial {
-  id: number;
-  code: string;
-  title: string;
-  min_age: number;
-  max_age: number;
-  target_enrollment: number;
-}
-
-export interface TrialProgress {
-  trial_id: number;
-  enrolled: number;
-  target: number;
-  percent: number;
-}
-
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -83,9 +67,6 @@ export const api = {
 
   listProviders: () => request<Provider[]>("/telehealth/providers"),
   listAppointments: () => request<Appointment[]>("/telehealth/appointments"),
-
-  listTrials: () => request<Trial[]>("/trials"),
-  trialProgress: (id: number) => request<TrialProgress>(`/trials/${id}/progress`),
 };
 
 // ---------------- Ops / DevOps / Business value ----------------
@@ -208,38 +189,223 @@ export type Period = Dora & {
   ai_assisted_share: number | null;
 };
 
-export interface Outcomes {
-  adoption_date: string;
-  window_days: number;
-  assumptions: { engineers: number; hourly_rate_usd: number; hours_per_week: number };
-  before: Period;
-  after: Period;
+export interface DeliveryMonth {
+  month: string;
+  label: string;
+  in_range: boolean;
+  deployment_frequency_per_week: number;
+  lead_time_hours: number | null;
+  change_fail_rate: number | null;
+  recovery_time_hours: number | null;
+  throughput_per_week: number;
+  bug_turnaround_hours: number | null;
+  feature_lead_days: number | null;
+  onboarding_cycle_days: number | null;
+  ai_assisted_share: number | null;
+  cost_per_item_usd: number | null;
+  overall_tier: Tier | null;
+}
+
+export interface Delivery {
+  range: { key: string; from: string; to: string };
+  team: string | null;
+  baseline: Period;
+  current: Period;
   kpis: KpiRow[];
+  months: DeliveryMonth[];
   benchmarks: Record<Tier, Record<string, string>>;
-  contains_sample_data: boolean;
+}
+
+export interface Milestone {
+  month: string;
+  kind: "measure" | "dip" | "training" | "launch";
+  title: string;
+  detail: string;
+  training_hours?: number;
+}
+
+export interface ValueMonth {
+  month: string;
+  label: string;
+  runs: number;
+  active_engineers: number;
+  adoption: number;
+  hours_saved: number;
+  gross_value: number;
+  business_uplift: number;
+  ai_spend: number;
+  training_cost: number;
+  net_value: number;
+  cumulative_net: number;
+  in_range: boolean;
+  partial: boolean;
+}
+
+export interface ValueRow {
+  name: string;
+  runs: number;
+  hours_saved: number;
+  value_usd: number;
 }
 
 export interface ValueReport {
-  tasks_completed: number;
-  hours_saved: number;
-  fte_equivalent: number;
-  gross_value_usd: number;
-  ai_cost_usd: number;
-  net_value_usd: number;
-  roi_multiple: number | null;
-  categories: {
-    category: string;
-    tasks: number;
+  range: { key: string; from: string };
+  lens: "engineering" | "business";
+  milestones: Milestone[];
+  engineers: number;
+  hourly_rate_usd: number;
+  months: ValueMonth[];
+  payback_month: string | null;
+  trough: { month: string; cumulative_net: number } | null;
+  totals: {
+    runs: number;
     hours_saved: number;
-    value_usd: number;
-    speedup: number | null;
-  }[];
-  contains_sample_data: boolean;
+    hours_per_engineer_week: number;
+    fte_equivalent: number;
+    gross_value_usd: number;
+    business_uplift_usd: number;
+    ai_spend_usd: number;
+    training_cost_usd: number;
+    net_value_usd: number;
+    roi_multiple: number | null;
+    adoption_latest: number;
+    run_rate_net_annual_usd: number;
+    run_rate_month: string | null;
+    run_rate_roi: number | null;
+  };
+  categories: ValueRow[];
+  teams: ValueRow[];
 }
 
-const qs = (params: Record<string, string | number | boolean | undefined>) => {
+// ---------------- Business insights ----------------
+export type KpiUnit = "count" | "usd" | "pct" | "hours" | "minutes" | "days" | "rating" | "number";
+
+export interface Kpi {
+  id: string;
+  label: string;
+  unit: KpiUnit;
+  value: number;
+  baseline: number;
+  change: number | null;
+  better: "up" | "down";
+  improved: boolean | null;
+  spark: number[];
+  hint: string;
+}
+
+export interface Option {
+  id: string;
+  name: string;
+}
+
+export interface Meta {
+  organization: {
+    company: string;
+    b2c_brand: string;
+    environment: string;
+    cloud_region: string;
+    headquarters: string;
+    states_covered: number;
+  };
+  measurement: { from: string; to: string; months: number };
+  ranges: Option[];
+  default_range: string;
+  regions: Option[];
+  segments: Option[];
+  visit_types: Option[];
+  payers: Option[];
+  conditions: Option[];
+  channels: Option[];
+  teams: Option[];
+  milestones: Milestone[];
+}
+
+export interface Stage {
+  stage: string;
+  baseline: number;
+  current: number;
+}
+
+export interface TrendPoint {
+  period: string;
+  label: string;
+  days: number;
+  [k: string]: number | string;
+}
+
+export interface RangeInfo {
+  key: string;
+  from: string;
+  to: string;
+}
+
+export interface B2B {
+  range: RangeInfo;
+  partners_live: number;
+  new_partners: number;
+  kpis: Kpi[];
+  trend: TrendPoint[];
+  funnel: Stage[];
+  segments: {
+    id: string;
+    name: string;
+    partners: number;
+    orders_per_month: number;
+    first_pass: number;
+    turnaround_h: number;
+    onboarding_days: number;
+    revenue: number;
+  }[];
+  regions: { id: string; name: string; orders_per_month: number }[];
+}
+
+export interface MixRow {
+  id: string;
+  name: string;
+  visits_per_month: number;
+  ttt_min: number;
+}
+
+export interface B2C {
+  range: RangeInfo;
+  kpis: Kpi[];
+  trend: TrendPoint[];
+  funnel: Stage[];
+  conditions: MixRow[];
+  channels: MixRow[];
+  visit_types: MixRow[];
+  payers: MixRow[];
+}
+
+export interface Providers {
+  range: RangeInfo;
+  physicians: number;
+  states_covered: number | null;
+  kpis: Kpi[];
+  trend: TrendPoint[];
+}
+
+export interface Overview {
+  range: RangeInfo;
+  business: Kpi[];
+  delivery: { kpis: KpiRow[]; tier_before: Tier | null; tier_now: Tier | null };
+  ai: {
+    totals: ValueReport["totals"];
+    payback_month: string | null;
+    trough: ValueReport["trough"];
+    months: ValueMonth[];
+  };
+  milestones: Milestone[];
+  partners_live: number;
+  physicians: number;
+}
+
+export type Params = Record<string, string | number | boolean | undefined | null>;
+
+const qs = (params: Params) => {
   const p = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== "") p.set(k, String(v));
+  for (const [k, v] of Object.entries(params))
+    if (v !== undefined && v !== null && v !== "" && v !== "all") p.set(k, String(v));
   const s = p.toString();
   return s ? `?${s}` : "";
 };
@@ -255,19 +421,117 @@ export const ops = {
   setChaos: (body: { enabled: boolean; latency_ms: number; error_rate: number }) =>
     request("/ops/chaos", { method: "POST", body: JSON.stringify(body) }),
   devops: () => request<DevOpsOverview>("/ops/devops"),
-  dora: (days = 30) => request<Dora & { benchmarks: Outcomes["benchmarks"] }>(`/ops/dora${qs({ days })}`),
-  outcomes: (a: { days?: number; engineers?: number; hourly_rate?: number }) =>
-    request<Outcomes>(`/ops/outcomes${qs(a)}`),
-  loadSample: (days = 90) =>
-    Promise.all([
-      request(`/ops/outcomes/sample${qs({ days })}`, { method: "POST" }),
-      request(`/ops/value/sample`, { method: "POST" }),
-    ]),
-  clearSample: () =>
-    Promise.all([
-      request(`/ops/outcomes/sample`, { method: "DELETE" }),
-      request(`/ops/value/sample`, { method: "DELETE" }),
-    ]),
-  value: (a: { days?: number; hourly_rate?: number }) =>
-    request<ValueReport>(`/ops/value${qs(a)}`),
+  delivery: (p: Params) => request<Delivery>(`/ops/delivery${qs(p)}`),
+  value: (p: Params) =>
+    request<ValueReport>(`/ops/value${qs(p)}`),
+};
+
+export const insights = {
+  meta: () => request<Meta>("/insights/meta"),
+  overview: (p: Params) => request<Overview>(`/insights/overview${qs(p)}`),
+  b2b: (p: Params) => request<B2B>(`/insights/b2b${qs(p)}`),
+  b2c: (p: Params) => request<B2C>(`/insights/b2c${qs(p)}`),
+  providers: (p: Params) => request<Providers>(`/insights/providers${qs(p)}`),
+};
+
+// ---------------- Agent factory (LangGraph + MCP) ----------------
+export type RunStatus = "queued" | "running" | "succeeded" | "failed";
+export type SpanKind = "node" | "llm" | "tool" | "message" | "eval";
+
+export interface AgentInfo {
+  id: string;
+  role: string;
+  model: string;
+  tools: string[];
+}
+
+export interface Mission {
+  id: string;
+  title: string;
+  area: string;
+  goal: string;
+  agents: string[];
+  rubric: string[];
+  tags: string[];
+}
+
+export interface MissionCatalog {
+  provider: string;
+  ready: string | null;
+  settings: { max_iterations: number; eval_threshold: number; max_tool_steps: number };
+  agents: AgentInfo[];
+  missions: Mission[];
+}
+
+export interface AgentRun {
+  id: number;
+  mission: string;
+  title: string;
+  goal: string;
+  status: RunStatus;
+  provider: string;
+  iterations: number;
+  eval_score: number | null;
+  goal_met: boolean;
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number;
+  llm_calls: number;
+  tool_calls: number;
+  result: string;
+  error: string;
+  started_at: string;
+  finished_at: string | null;
+  duration_s: number | null;
+}
+
+export interface AgentSpan {
+  seq: number;
+  iteration: number;
+  kind: SpanKind;
+  agent: string;
+  target: string;
+  name: string;
+  status: string;
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number;
+  started_ms: number;
+  duration_ms: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  content: any;
+}
+
+export interface AgentRunDetail extends AgentRun {
+  spans: AgentSpan[];
+  models: string[];
+  edges: { from: string; to: string; count: number }[];
+}
+
+export interface AgentStats {
+  runs: number;
+  finished: number;
+  goal_met: number;
+  success_rate: number | null;
+  avg_eval_score: number | null;
+  avg_iterations: number | null;
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number;
+  avg_cost_usd: number | null;
+  by_model: { model: string; calls: number; tokens_in: number; tokens_out: number; cost_usd: number }[];
+  by_agent: { agent: string; llm_calls: number; tool_calls: number; tokens: number; cost_usd: number }[];
+  tools: { tool: string; calls: number }[];
+}
+
+export const agents = {
+  missions: () => request<MissionCatalog>("/agents/missions"),
+  runs: () => request<AgentRun[]>("/agents/runs"),
+  run: (id: number) => request<AgentRunDetail>(`/agents/runs/${id}`),
+  start: (mission: string) =>
+    request<{ id: number; status: RunStatus }>("/agents/runs", {
+      method: "POST",
+      body: JSON.stringify({ mission }),
+    }),
+  stats: () => request<AgentStats>("/agents/stats"),
 };

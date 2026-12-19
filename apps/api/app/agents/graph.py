@@ -1,0 +1,365 @@
+"""The LangGraph software factory.
+
+    START -> supervisor --(Send, in parallel)--> developer / qa / devops --> evaluator
+                ^                                                              |
+                |----------- goal not met: reason again with feedback ---------|
+                                                                               v
+                                                         goal met / budget spent -> report -> END
+
+* supervisor (reason): plans and delegates with structured output.
+* specialists (act): ReAct loops over MCP tools from the DevPulse MCP server (least privilege).
+* evaluator (eval): LLM-as-judge against the mission rubric; decides whether the goal is met.
+"""
+
+import json
+import operator
+import time
+from typing import Annotated, Literal, TypedDict
+
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.runnables import RunnableConfig
+from langchain_core.tools import BaseTool
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Send
+from pydantic import BaseModel, Field
+
+from app.agents import llm as L
+from app.agents.missions import AGENT_ROLES, AGENT_TOOLS, Mission
+from app.agents.tracing import TraceCallbacks, Tracer
+from app.insights import catalog
+
+Specialist = Literal["developer", "qa", "devops"]
+
+
+# ------------------------------------------------------------------ structured outputs
+class Assignment(BaseModel):
+    agent: Specialist
+    instruction: str = Field(
+        description="Concrete task for this agent, with what to check and return"
+    )
+
+
+class Plan(BaseModel):
+    reasoning: str = Field(
+        description="Short reasoning: what is known, what is missing, why these tasks"
+    )
+    assignments: list[Assignment] = Field(description="1 to 3 tasks for specialist agents")
+
+
+class CriterionScore(BaseModel):
+    criterion: str
+    score: float = Field(ge=0, le=1)
+    reason: str
+
+
+class Evaluation(BaseModel):
+    scores: list[CriterionScore]
+    goal_met: bool
+    feedback: str = Field(
+        description="What is missing or wrong, as instructions for the next cycle"
+    )
+
+
+class FinalReport(BaseModel):
+    summary: str = Field(description="Final answer for the human, in Markdown, with evidence")
+    next_steps: list[str]
+
+
+# ------------------------------------------------------------------ state
+class Work(TypedDict):
+    agent: str
+    iteration: int
+    instruction: str
+    output: str
+
+
+class FactoryState(TypedDict, total=False):
+    goal: str
+    iteration: int
+    plan: list[dict]
+    work: Annotated[list[Work], operator.add]
+    evaluations: Annotated[list[dict], operator.add]
+    done: bool
+    report: str
+
+
+class AgentTask(TypedDict):
+    agent: str
+    instruction: str
+    iteration: int
+    goal: str
+    history: str
+
+
+def _structured(model: BaseChatModel, schema: type[BaseModel]):
+    from langchain_anthropic import ChatAnthropic
+
+    if isinstance(model, ChatAnthropic):
+        return model.with_structured_output(schema, method="json_schema")
+    return model.with_structured_output(schema)
+
+
+def _text(msg: BaseMessage) -> str:
+    if isinstance(msg.content, str):
+        return msg.content
+    return "".join(b.get("text", "") for b in msg.content if isinstance(b, dict))
+
+
+def _history(work: list[Work], evaluations: list[dict]) -> str:
+    parts = []
+    for w in work:
+        parts.append(
+            f"### Iteration {w['iteration']} · {w['agent']}\n"
+            f"Task: {w['instruction']}\n\n{w['output']}"
+        )
+    for e in evaluations:
+        parts.append(
+            f"### Evaluation after iteration {e['iteration']}: score {e['score']:.2f}, "
+            f"goal met: {e['goal_met']}\nFeedback: {e['feedback']}"
+        )
+    return "\n\n".join(parts) or "(nothing yet)"
+
+
+def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer):
+    cfg = catalog.load().get("agents", {})
+    max_iter = int(cfg.get("max_iterations", 3))
+    threshold = float(cfg.get("eval_threshold", 0.8))
+    max_steps = int(cfg.get("max_tool_steps", 8))
+    by_name = {t.name: t for t in tools}
+    rubric = "\n".join(f"{i + 1}. {r}" for i, r in enumerate(mission.rubric))
+    roster = "\n".join(f"- {a}: {AGENT_ROLES[a]}" for a in mission.agents)
+
+    def run_cfg(agent: str) -> RunnableConfig:
+        return {"callbacks": [TraceCallbacks(tracer, agent)], "metadata": {"agent": agent}}
+
+    # ---------------------------------------------------------------- supervisor (reason)
+    async def supervisor(state: FactoryState) -> dict:
+        it = state.get("iteration", 0) + 1
+        tracer.iteration = it
+        t0 = tracer.now_ms()
+        prompt = [
+            SystemMessage(
+                "You are the supervisor of an AI software factory at Cirventis (B2B medical-order "
+                "marketplace) and HelixVM (B2C virtual care). You reason about the goal, then "
+                f"delegate concrete tasks to these specialist agents:\n{roster}\n"
+                "Specialists use MCP tools against the live platform and repository. Assign only "
+                "the work still missing. Each instruction must say what evidence to return."
+            ),
+            HumanMessage(
+                f"Goal:\n{state['goal']}\n\nEvaluation rubric:\n{rubric}\n\n"
+                f"This is cycle {it} of at most {max_iter}.\n\nWork so far:\n"
+                f"{_history(state.get('work', []), state.get('evaluations', []))}"
+            ),
+        ]
+        plan: Plan = await _structured(L.chat_model("supervisor"), Plan).ainvoke(
+            prompt, config=run_cfg("supervisor")
+        )
+        assignments = [a for a in plan.assignments if a.agent in mission.agents][:3] or [
+            Assignment(agent=mission.agents[0], instruction=state["goal"])  # type: ignore[arg-type]
+        ]
+        tracer.span(
+            "node",
+            "supervisor",
+            name="reason",
+            started_ms=t0,
+            duration_ms=tracer.now_ms() - t0,
+            content={
+                "reasoning": plan.reasoning,
+                "assignments": [a.model_dump() for a in assignments],
+            },
+        )
+        for a in assignments:
+            tracer.message("supervisor", a.agent, a.instruction)
+        return {"iteration": it, "plan": [a.model_dump() for a in assignments]}
+
+    def fan_out(state: FactoryState) -> list[Send]:
+        hist = _history(state.get("work", []), state.get("evaluations", []))
+        return [
+            Send(
+                a["agent"],
+                AgentTask(
+                    agent=a["agent"],
+                    instruction=a["instruction"],
+                    iteration=state["iteration"],
+                    goal=state["goal"],
+                    history=hist,
+                ),
+            )
+            for a in state["plan"]
+        ]
+
+    # ---------------------------------------------------------------- specialists (act)
+    def specialist(name: str):
+        allowed = [by_name[t] for t in AGENT_TOOLS[name] if t in by_name]
+
+        async def act(task: AgentTask) -> dict:
+            t0 = tracer.now_ms()
+            model = L.chat_model(name).bind_tools(allowed)
+            msgs: list[BaseMessage] = [
+                SystemMessage(
+                    f"You are the {name} agent in the Cirventis software factory. "
+                    f"{AGENT_ROLES[name]} Use the tools to gather real evidence before you answer; "
+                    "never invent numbers, file contents or test results. You cannot edit files: "
+                    "propose patches and tests as code blocks. Finish with a concise report for "
+                    "the supervisor that cites the tool evidence."
+                ),
+                HumanMessage(
+                    f"Mission goal:\n{task['goal']}\n\nYour task from the supervisor:\n"
+                    f"{task['instruction']}\n\nContext from earlier cycles:\n{task['history']}"
+                ),
+            ]
+            final = ""
+            for _ in range(max_steps):
+                ai: AIMessage = await model.ainvoke(msgs, config=run_cfg(name))
+                msgs.append(ai)
+                if not ai.tool_calls:
+                    final = _text(ai)
+                    break
+                for call in ai.tool_calls:
+                    tool = by_name.get(call["name"])
+                    s0 = time.perf_counter()
+                    start_ms = tracer.now_ms()
+                    status = "ok"
+                    try:
+                        if tool is None or tool not in allowed:
+                            raise PermissionError(f"tool {call['name']} is not allowed for {name}")
+                        result = await tool.ainvoke(call["args"])
+                    except Exception as exc:  # the agent sees the error and can recover
+                        result, status = f"ERROR: {exc}", "error"
+                    text = result if isinstance(result, str) else json.dumps(result, default=str)
+                    if isinstance(result, list):  # MCP content blocks
+                        text = "\n".join(
+                            b.get("text", json.dumps(b)) if isinstance(b, dict) else str(b)
+                            for b in result
+                        )
+                    tracer.span(
+                        "tool",
+                        name,
+                        target="devpulse-mcp",
+                        name=call["name"],
+                        status=status,
+                        started_ms=start_ms,
+                        duration_ms=int((time.perf_counter() - s0) * 1000),
+                        content={"args": call["args"], "result": text[:4000]},
+                    )
+                    msgs.append(ToolMessage(content=text[:12000], tool_call_id=call["id"]))
+            else:
+                final = (
+                    _text(msgs[-1]) or "Stopped: tool-step budget reached before a final answer."
+                )
+            tracer.span(
+                "node",
+                name,
+                name="act",
+                started_ms=t0,
+                duration_ms=tracer.now_ms() - t0,
+                content={"instruction": task["instruction"], "report": final[:4000]},
+            )
+            tracer.message(name, "supervisor", final[:1500])
+            return {
+                "work": [
+                    Work(
+                        agent=name,
+                        iteration=task["iteration"],
+                        instruction=task["instruction"],
+                        output=final,
+                    )
+                ]
+            }
+
+        return act
+
+    # ---------------------------------------------------------------- evaluator (eval)
+    async def evaluator(state: FactoryState) -> dict:
+        t0 = tracer.now_ms()
+        it = state["iteration"]
+        ev: Evaluation = await _structured(L.chat_model("evaluator"), Evaluation).ainvoke(
+            [
+                SystemMessage(
+                    "You are a strict evaluator (LLM-as-judge). Score each rubric criterion from 0 "
+                    "to 1 using only the evidence in the agents' reports; claims without tool "
+                    "evidence score low. goal_met is true only if every criterion is satisfied."
+                ),
+                HumanMessage(
+                    f"Goal:\n{state['goal']}\n\nRubric:\n{rubric}\n\nAgent reports:\n"
+                    f"{_history(state.get('work', []), [])}"
+                ),
+            ],
+            config=run_cfg("evaluator"),
+        )
+        score = sum(s.score for s in ev.scores) / max(len(ev.scores), 1)
+        met = ev.goal_met and score >= threshold
+        done = met or it >= max_iter
+        tracer.span(
+            "eval",
+            "evaluator",
+            name=f"score {score:.2f}",
+            status="pass" if met else "retry",
+            started_ms=t0,
+            duration_ms=tracer.now_ms() - t0,
+            content={
+                "scores": [s.model_dump() for s in ev.scores],
+                "score": score,
+                "goal_met": met,
+                "feedback": ev.feedback,
+                "threshold": threshold,
+            },
+        )
+        tracer.message(
+            "evaluator",
+            "supervisor",
+            "Goal met." if met else f"Not yet ({score:.2f} < {threshold}). {ev.feedback}",
+        )
+        tracer.update_run(eval_score=round(score, 3), goal_met=met)
+        return {
+            "evaluations": [
+                {"iteration": it, "score": score, "goal_met": met, "feedback": ev.feedback}
+            ],
+            "done": done,
+        }
+
+    def after_eval(state: FactoryState) -> str:
+        return "report" if state.get("done") else "supervisor"
+
+    # ---------------------------------------------------------------- final report
+    async def report(state: FactoryState) -> dict:
+        t0 = tracer.now_ms()
+        final: FinalReport = await _structured(L.chat_model("supervisor"), FinalReport).ainvoke(
+            [
+                SystemMessage(
+                    "You are the supervisor. Write the final answer for the human "
+                    "engineering leader: lead with the outcome, cite evidence, be concise."
+                ),
+                HumanMessage(
+                    f"Goal:\n{state['goal']}\n\nAll work and evaluations:\n"
+                    f"{_history(state.get('work', []), state.get('evaluations', []))}"
+                ),
+            ],
+            config=run_cfg("supervisor"),
+        )
+        text = (
+            final.summary + "\n\n**Next steps**\n" + "\n".join(f"- {s}" for s in final.next_steps)
+        )
+        tracer.span(
+            "node",
+            "supervisor",
+            name="report",
+            started_ms=t0,
+            duration_ms=tracer.now_ms() - t0,
+            content={"report": text},
+        )
+        return {"report": text}
+
+    g = StateGraph(FactoryState)
+    g.add_node("supervisor", supervisor)
+    for name in ("developer", "qa", "devops"):
+        g.add_node(name, specialist(name))
+        g.add_edge(name, "evaluator")
+    g.add_node("evaluator", evaluator)
+    g.add_node("report", report)
+    g.add_edge(START, "supervisor")
+    g.add_conditional_edges("supervisor", fan_out, ["developer", "qa", "devops"])
+    g.add_conditional_edges("evaluator", after_eval, ["supervisor", "report"])
+    g.add_edge("report", END)
+    return g.compile()

@@ -3,47 +3,57 @@
   "epics": [
     {
       "key": "E1",
-      "summary": "Telehealth scheduling",
-      "description": "Provider/patient scheduling for virtual visits.",
+      "summary": "HelixVM visit scheduling",
+      "description": "Physician and patient scheduling for HelixVM virtual visits (synthetic data only).",
       "children": [
         {
           "type": "Bug",
-          "summary": "Back-to-back appointments are rejected as conflicts",
-          "labels": ["demo-bug-fix"],
+          "summary": "Back-to-back HelixVM visits are rejected as conflicts",
+          "labels": [
+            "demo-bug-fix"
+          ],
           "priority": "High",
           "description": "Steps: book provider 1 09:00-09:30, then 09:30-10:00.\n\nExpected: second booking succeeds (appointments touch but do not overlap).\n\nActual: 409 provider already booked.\n\nDemo: /fix-bug <this key>"
         },
         {
           "type": "Story",
           "summary": "Reschedule an appointment",
-          "labels": ["demo-feature"],
+          "labels": [
+            "demo-feature"
+          ],
           "description": "As a care coordinator I can move an appointment to a new time so that patients are not cancelled and rebooked.\n\nAcceptance: POST /telehealth/appointments/{id}/reschedule with new start/end; conflict rules apply excluding the appointment itself; cancelled appointments cannot be rescheduled; UI shows the new time.\n\nDemo: /implement-ticket <this key>"
         },
         {
           "type": "Story",
           "summary": "Provider daily schedule endpoint",
-          "labels": ["demo-feature"],
+          "labels": [
+            "demo-feature"
+          ],
           "description": "GET /telehealth/providers/{id}/schedule?date=YYYY-MM-DD returns that day's non-cancelled appointments ordered by start, plus free 30-minute slots between 08:00 and 17:00."
         }
       ]
     },
     {
       "key": "E2",
-      "summary": "Clinical trial enrollment",
-      "description": "Eligibility and enrollment tracking for trials (synthetic data only).",
+      "summary": "HelixVM treatment eligibility",
+      "description": "Age and condition rules that decide whether HelixVM can treat a patient (synthetic data only).",
       "children": [
         {
           "type": "Bug",
-          "summary": "Eligibility age is off by one before the subject's birthday",
-          "labels": ["demo-bug-fix"],
+          "summary": "Weight-loss eligibility accepts a patient the day before their 18th birthday",
+          "labels": [
+            "demo-bug-fix"
+          ],
           "priority": "Highest",
-          "description": "A subject born 2009-06-15 enrolling on 2027-06-14 is 17 but is accepted into an 18+ trial.\n\nCompliance risk: protocol deviation.\n\nDemo: /fix-bug <this key>"
+          "description": "POST /telehealth/eligibility with condition=weight, date_of_birth=2009-06-15, on=2027-06-14 returns eligible, but the patient is 17.\n\nCompliance risk: treating a minor without the required consent.\n\nDemo: /fix-bug <this key>"
         },
         {
           "type": "Story",
-          "summary": "Withdraw a subject from a trial",
-          "labels": ["demo-feature"],
-          "description": "Coordinators can withdraw a subject with a reason; withdrawn subjects do not count toward enrollment progress but remain in the audit history."
+          "summary": "Explain eligibility decisions to the patient",
+          "labels": [
+            "demo-feature"
+          ],
+          "description": "When a patient is not eligible, return a reason code and a patient-friendly message (e.g. 'You must be 18 or older for weight-loss care') and show it on the check-in screen."
         }
       ]
     },
@@ -53,16 +63,11 @@
       "description": "Internal task board synced with Jira.",
       "children": [
         {
-          "type": "Bug",
-          "summary": "Task list page 1 skips the first results",
-          "labels": ["demo-bug-fix"],
-          "priority": "Medium",
-          "description": "GET /tasks?page=1&size=2 with 3 tasks returns only the third task.\n\nDemo: /fix-bug <this key>"
-        },
-        {
           "type": "Task",
           "summary": "Raise API test coverage on services/ to 100%",
-          "labels": ["demo-testing"],
+          "labels": [
+            "demo-testing"
+          ],
           "description": "Demo: /write-tests apps/api/app/services"
         }
       ]
@@ -75,7 +80,10 @@
         {
           "type": "Story",
           "summary": "Inbound EHR appointment webhook for new clinic customer",
-          "labels": ["onboarding", "demo-onboarding"],
+          "labels": [
+            "onboarding",
+            "demo-onboarding"
+          ],
           "description": "Customer clinic sends appointment events (created/updated/cancelled) as JSON with an HMAC-SHA256 signature header. Map to Appointment, idempotent by external id.\n\nDemo: /new-integration ehr-appointments inbound"
         }
       ]
@@ -88,25 +96,36 @@
         {
           "type": "Task",
           "summary": "Incident drill: API error budget burn",
-          "labels": ["sre", "demo-sre"],
+          "labels": [
+            "sre",
+            "demo-sre"
+          ],
           "description": "Run make chaos, then /incident-triage API error rate spiking, then /postmortem."
         },
         {
           "type": "Task",
           "summary": "Record production deployments for DORA metrics",
-          "labels": ["ops", "demo-devops"],
+          "labels": [
+            "ops",
+            "demo-devops"
+          ],
           "description": "After the deploy job succeeds, POST /ops/deployments with version, sha and first commit time so deployment frequency and lead time are measured."
         },
         {
           "type": "Task",
           "summary": "Weekly dependency upgrade (patch level)",
-          "labels": ["sustaining", "demo-sustaining"],
+          "labels": [
+            "sustaining",
+            "demo-sustaining"
+          ],
           "description": "Demo: /dependency-upgrade all-patch"
         },
         {
           "type": "Task",
           "summary": "Groom the DP backlog for next sprint",
-          "labels": ["demo-planning"],
+          "labels": [
+            "demo-planning"
+          ],
           "description": "Demo: /jira-groom project = DP AND status = \"To Do\""
         }
       ]

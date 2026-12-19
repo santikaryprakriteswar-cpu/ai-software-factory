@@ -1,41 +1,122 @@
-import { useState } from "react";
-import { DevOpsPage } from "./pages/DevOpsPage";
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
+import { insights, type Meta } from "./api";
+import { DEFAULT_FILTERS, FilterContext, type FilterKey, type Filters } from "./components/filters";
+import { AgentTracePage } from "./pages/AgentTracePage";
+import { B2BPage } from "./pages/B2BPage";
+import { B2CPage } from "./pages/B2CPage";
+import { DeliveryPage } from "./pages/DeliveryPage";
 import { LogAnalyzerPage } from "./pages/LogAnalyzerPage";
 import { OperationsPage } from "./pages/OperationsPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { ProvidersPage } from "./pages/ProvidersPage";
 import { TasksPage } from "./pages/TasksPage";
-import { TelehealthPage } from "./pages/TelehealthPage";
-import { TrialsPage } from "./pages/TrialsPage";
 import { ValuePage } from "./pages/ValuePage";
 
-const TABS = {
-  value: { label: "Business Value", Page: ValuePage },
-  devops: { label: "DevOps", Page: DevOpsPage },
-  operations: { label: "Operations", Page: OperationsPage },
-  logs: { label: "Log Analyzer", Page: LogAnalyzerPage },
-  tasks: { label: "Tasks", Page: TasksPage },
-  telehealth: { label: "Telehealth", Page: TelehealthPage },
-  trials: { label: "Trials", Page: TrialsPage },
-} as const;
-type TabKey = keyof typeof TABS;
+interface Screen {
+  label: string;
+  Page: ComponentType;
+  icon: string;
+}
+
+const NAV: { group: string; items: Record<string, Screen> }[] = [
+  {
+    group: "Value",
+    items: {
+      value: { label: "Business Value", Page: ValuePage, icon: "◆" },
+      overview: { label: "Executive Overview", Page: OverviewPage, icon: "▦" },
+    },
+  },
+  {
+    group: "Business",
+    items: {
+      b2b: { label: "Marketplace (B2B)", Page: B2BPage, icon: "⇄" },
+      b2c: { label: "HelixVM (B2C)", Page: B2CPage, icon: "♥" },
+      providers: { label: "Provider Network", Page: ProvidersPage, icon: "✚" },
+    },
+  },
+  {
+    group: "Software factory",
+    items: {
+      agents: { label: "Agent Trace", Page: AgentTracePage, icon: "⟲" },
+      delivery: { label: "Delivery (DORA)", Page: DeliveryPage, icon: "⇡" },
+      reliability: { label: "Reliability (SRE)", Page: OperationsPage, icon: "◎" },
+      logs: { label: "Log Analyzer", Page: LogAnalyzerPage, icon: "≣" },
+      backlog: { label: "Engineering Backlog", Page: TasksPage, icon: "☰" },
+    },
+  },
+];
+const SCREENS: Record<string, Screen> = Object.assign({}, ...NAV.map((g) => g.items));
+const HOME = "value";
+
+const fromHash = () => {
+  const k = window.location.hash.replace(/^#\/?/, "");
+  return k in SCREENS ? k : HOME;
+};
 
 export default function App() {
-  const [tab, setTab] = useState<TabKey>("value");
-  const { Page } = TABS[tab];
+  const [screen, setScreen] = useState(fromHash);
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [meta, setMeta] = useState<Meta | null>(null);
+
+  useEffect(() => {
+    const onHash = () => setScreen(fromHash());
+    window.addEventListener("hashchange", onHash);
+    insights.meta().then(setMeta, () => setMeta(null));
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const setFilter = useCallback((k: FilterKey, v: string) => setFilters((f) => ({ ...f, [k]: v })), []);
+  const ctx = useMemo(() => ({ filters, setFilter, meta }), [filters, setFilter, meta]);
+  const go = (k: string) => {
+    setScreen(k);
+    window.history.replaceState(null, "", `#/${k}`);
+  };
+  const { Page } = SCREENS[screen];
+  const org = meta?.organization;
+
   return (
-    <div className="app">
-      <header>
-        <h1>DevPulse</h1>
-        <nav role="tablist">
-          {(Object.keys(TABS) as TabKey[]).map((k) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
-              {TABS[k].label}
-            </button>
-          ))}
-        </nav>
-      </header>
-      <main>
-        <Page />
-      </main>
-    </div>
+    <FilterContext.Provider value={ctx}>
+      <div className="shell">
+        <aside className="sidebar">
+          <div className="brand">
+            <div className="brand-mark" aria-hidden>C</div>
+            <div>
+              <div className="brand-name">{org?.company ?? "Cirventis"}</div>
+              <div className="brand-sub">DevPulse · Engineering Intelligence</div>
+            </div>
+          </div>
+          <nav role="tablist" aria-label="Screens" aria-orientation="vertical">
+            {NAV.map((g) => (
+              <div className="nav-group" key={g.group}>
+                <div className="nav-title">{g.group}</div>
+                {Object.entries(g.items).map(([k, s]) => (
+                  <button key={k} role="tab" aria-selected={screen === k} onClick={() => go(k)}>
+                    <span className="nav-icon" aria-hidden>{s.icon}</span>
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </nav>
+          <div className="sidebar-foot">
+            <span className="env-dot" aria-hidden /> {org?.environment ?? "Production"} · {org?.cloud_region ?? "AWS"}
+          </div>
+        </aside>
+        <div className="content">
+          <header className="topbar">
+            <div className="crumbs">
+              {org?.company ?? "Cirventis"} <span aria-hidden>/</span> <b>{SCREENS[screen].label}</b>
+            </div>
+            <div className="topbar-right">
+              <span className="pill live">● Live</span>
+              <span className="muted">{org?.b2c_brand ?? "HelixVM"} · {org?.headquarters ?? ""}</span>
+            </div>
+          </header>
+          <main>
+            <Page />
+          </main>
+        </div>
+      </div>
+    </FilterContext.Provider>
   );
 }

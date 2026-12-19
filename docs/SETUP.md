@@ -52,7 +52,8 @@ token, change `anthropic_api_key:` to `claude_code_oauth_token:` in the four Cla
 ## 6. Optional API integrations (`.env`)
 - `ANTHROPIC_API_KEY` → Claude read-outs on the Log Analyzer screen
 - `GITHUB_TOKEN` + `GITHUB_REPOSITORY` → live pipelines on the DevOps screen
-- `AI_ADOPTION_DATE` → splits Business Value before/after on your real data
+- `config/business_metrics.toml` → every business and engineering number, the storyline and the agent settings ([METRICS_CONFIG.md](METRICS_CONFIG.md))
+- `ANTHROPIC_API_KEY` → the Log Analyzer read-out and the agent factory ([AGENT_FACTORY.md](AGENT_FACTORY.md))
 
 ## 7. Recording real DORA data
 - **Deployments**: after each production deploy, call

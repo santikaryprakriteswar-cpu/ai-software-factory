@@ -1,12 +1,15 @@
 # DevPulse — guide for Claude
 
-DevPulse is a demo platform showing AI-assisted engineering end to end. It has three
-product domains, plus DevOps, SRE and business-value tooling around them.
+DevPulse is the engineering intelligence platform for Cirventis (B2B medical-order
+Marketplace, Cirventis Doctor) and HelixVM (B2C virtual care): AI-assisted engineering end to
+end, measured in business terms, plus a LangGraph agent factory.
 
 ## Layout
-- `apps/api` — FastAPI + SQLAlchemy 2 (Python 3.11+). Domains: `routers/telehealth.py`,
-  `routers/trials.py`, `routers/tasks.py`. Business rules live in `services/`.
-  Ops / SRE / value: `app/ops/` (log buffer, analyzer, DORA, outcomes, GitHub pipelines).
+- `apps/api` — FastAPI + SQLAlchemy 2 (Python 3.11+). Domains: `routers/telehealth.py`
+  (visits, treatment eligibility), `routers/tasks.py`. Business rules live in `services/`.
+  Ops / SRE / value: `app/ops/` (log buffer, analyzer, DORA, delivery, AI value, pipelines).
+  Business KPIs: `app/insights/` (reads `config/business_metrics.toml`, the one metrics file).
+  Agent factory: `app/agents/` (LangGraph graph, missions, MCP runner, tracing).
   Jira inbound webhook: `app/integrations/jira_webhook.py`.
 - `apps/web` — React 19 + TypeScript + Vite. Screens in `src/pages/`, typed client `src/api.ts`.
 - `mcp-server/devpulse_server.py` — custom MCP server exposing ops data to Claude.
@@ -30,11 +33,15 @@ product domains, plus DevOps, SRE and business-value tooling around them.
 - API changes: update `schemas.py` and `apps/web/src/api.ts` types together.
 - Python: ruff (line length 100), type hints everywhere, `mypy app` must pass.
 - TypeScript: strict mode, no `any`, accessible markup (labels, roles) so tests can query by role.
-- Small PRs. Branch name and PR title must contain the Jira key, e.g. `DP-12-fix-pagination`.
-- Commit style: `DP-12: fix task list pagination offset` (imperative, Jira key first).
+- Small PRs. Branch name and PR title must contain the Jira key, e.g. `HVM-1412-fix-back-to-back`.
+- Commit style: `HVM-1412: allow back-to-back visits` (imperative, Jira key first).
+- Metrics: never hard-code a business or productivity number in code; add it to
+  `config/business_metrics.toml` with a source tag and list it in docs/METRICS_CONFIG.md.
+- Agents: specialists get least-privilege MCP tools (`app/agents/missions.py`) and never
+  edit files; tests use `llm.MODEL_OVERRIDE` and `runner.TOOLS_OVERRIDE`, never the network.
 
 ## Data & safety
-- All patient / subject data is **synthetic**. Never add real PHI, names or MRNs to code,
+- All patient data is **synthetic**. Never add real PHI, names or MRNs to code,
   tests, fixtures, logs or prompts.
 - Never commit secrets. Config comes from env vars (`apps/api/app/config.py`, `.env.example`).
 - Chaos controls (`/ops/chaos`) are for demos only and are refused when ENVIRONMENT=production.

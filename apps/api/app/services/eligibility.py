@@ -1,8 +1,14 @@
-"""Clinical trial eligibility rules."""
+"""HelixVM treatment eligibility rules (minimum patient age per treatment line)."""
 
 from datetime import date
 
-from app.models import Trial
+# Treatment lines with an age floor. Anything else is open to all ages (with a guardian).
+MIN_AGE: dict[str, int] = {
+    "weight": 18,  # weight loss & metabolic (GLP-1)
+    "mens": 18,  # men's health
+    "mental": 18,  # anxiety & depression (adult protocol)
+    "birth_control": 16,
+}
 
 
 def age_on(dob: date, on: date) -> int:
@@ -10,10 +16,11 @@ def age_on(dob: date, on: date) -> int:
     return on.year - dob.year
 
 
-def is_eligible(trial: Trial, dob: date, on: date) -> tuple[bool, str]:
+def check(condition: str, dob: date, on: date) -> tuple[bool, str]:
+    minimum = MIN_AGE.get(condition)
+    if minimum is None:
+        return True, "eligible"
     age = age_on(dob, on)
-    if age < trial.min_age:
-        return False, f"subject age {age} is below minimum {trial.min_age}"
-    if age > trial.max_age:
-        return False, f"subject age {age} is above maximum {trial.max_age}"
+    if age < minimum:
+        return False, f"patient age {age} is below the minimum {minimum} for this treatment"
     return True, "eligible"

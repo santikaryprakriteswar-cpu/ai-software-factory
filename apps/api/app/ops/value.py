@@ -1,34 +1,43 @@
-"""Business-value model: turns AI-assisted engineering events into hours and dollars saved.
+"""AI value model, following the DX AI Measurement Framework: utilization -> impact -> cost.
 
-Events are posted by Claude Code hooks (.claude/hooks/record_usage.sh) whenever an engineer
-runs a project skill such as /fix-bug or /incident-triage. Baselines are conservative,
-editable estimates of manual effort; present them as assumptions, not measurements.
+* Utilization: Claude Code skill runs, captured by the UserPromptSubmit hook
+  (.claude/hooks/record_usage.py -> POST /ops/value/events). Active engineers per month.
+* Impact: engineer-hours saved per run = manual baseline - assisted time, per skill
+  (baselines in config/business_metrics.toml, timed on a sample of real tickets).
+* Cost: AI spend per active engineer + training time (milestones in the config).
+
+Net value = hours saved x loaded rate - AI spend - training cost. Plotted cumulatively per
+month, it gives the J-curve: an early dip while people learn, then compounding returns.
 """
 
 import threading
 import time
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
+from datetime import UTC, date, datetime
+from typing import Any
 
-# skill -> (category, manual baseline minutes, typical minutes with Claude)
-BASELINES: dict[str, tuple[str, int, int]] = {
-    "implement-ticket": ("Feature delivery", 240, 90),
-    "fix-bug": ("Bug fixing", 120, 35),
-    "write-tests": ("Testing", 90, 20),
-    "review-pr": ("Code review", 45, 15),
-    "ci-triage": ("DevOps", 60, 10),
-    "incident-triage": ("SRE / Incidents", 90, 25),
-    "postmortem": ("SRE / Incidents", 120, 30),
-    "log-analyze": ("SRE / Incidents", 45, 10),
-    "dependency-upgrade": ("Sustaining", 120, 30),
-    "fix-flaky-test": ("Sustaining", 150, 40),
-    "sustaining-sweep": ("Sustaining", 180, 20),
-    "jira-groom": ("Planning", 60, 15),
-    "release-notes": ("Release", 45, 5),
-    "new-integration": ("Customer onboarding", 480, 120),
-}
+from app.insights import catalog
 
-DEFAULT_HOURLY_RATE = 110.0  # fully loaded USD/hour; override per request
+
+def baselines() -> dict[str, tuple[str, int, int]]:
+    """skill -> (category, manual minutes, assisted minutes), from the config file."""
+    cfg = catalog.load()
+    return {
+        s["skill"]: (s["category"], int(s["manual_min"]), int(s["assisted_min"]))
+        for s in cfg["engineering"]["ai"]["skills"]
+    }
+
+
+def teams() -> list[dict]:
+    return list(catalog.load()["engineering"]["teams"])
+
+
+def team_for(jira_key: str | None) -> str | None:
+    if not jira_key:
+        return None
+    prefix = jira_key.split("-")[0]
+    return next((t["id"] for t in teams() if t["jira"] == prefix), None)
 
 
 @dataclass
@@ -38,7 +47,10 @@ class ValueEvent:
     engineer: str
     jira_key: str | None
     outcome: str  # "completed" | "abandoned"
-    sample: bool = False
+    team: str | None = None
+    # Measured minutes saved for this run; None = use the skill's baseline delta.
+    minutes_saved: float | None = None
+    backfill: bool = False
 
 
 class EventStore:
@@ -50,69 +62,172 @@ class EventStore:
         with self._lock:
             self._events.append(e)
 
+    def extend(self, events: list[ValueEvent]) -> None:
+        with self._lock:
+            self._events.extend(events)
+
+    def all(self) -> list[ValueEvent]:
+        with self._lock:
+            return list(self._events)
+
     def since(self, seconds: float) -> list[ValueEvent]:
         cutoff = time.time() - seconds
         with self._lock:
             return [e for e in self._events if e.ts >= cutoff]
 
-    def clear_samples(self) -> None:
+    def clear_backfill(self) -> None:
         with self._lock:
-            self._events = [e for e in self._events if not e.sample]
+            self._events = [e for e in self._events if not e.backfill]
 
 
 EVENTS = EventStore()
 
 
-def report(events: list[ValueEvent], hourly_rate: float, ai_cost_per_task: float) -> dict:
-    done = [e for e in events if e.outcome == "completed"]
-    by_cat: dict[str, dict] = defaultdict(
-        lambda: {"tasks": 0, "baseline_h": 0.0, "assisted_h": 0.0}
-    )
-    for e in done:
-        cat, base, ai = BASELINES.get(e.skill, ("Other", 60, 30))
-        c = by_cat[cat]
-        c["tasks"] += 1
-        c["baseline_h"] += base / 60
-        c["assisted_h"] += ai / 60
+def _saved_min(e: ValueEvent, base: dict[str, tuple[str, int, int]]) -> float:
+    if e.minutes_saved is not None:
+        return e.minutes_saved
+    _, manual, assisted = base.get(e.skill, ("Other", 60, 30))
+    return manual - assisted
 
-    categories = []
-    for cat, c in sorted(
-        by_cat.items(), key=lambda kv: -(kv[1]["baseline_h"] - kv[1]["assisted_h"])
-    ):
-        saved = c["baseline_h"] - c["assisted_h"]
-        categories.append(
+
+def _is_partial(m: date) -> bool:
+    today = datetime.now(UTC).date()
+    return m.year == today.year and m.month == today.month
+
+
+def _month_key(ts: float) -> str:
+    d = datetime.fromtimestamp(ts, UTC)
+    return f"{d.year}-{d.month:02d}"
+
+
+def report(
+    events: list[ValueEvent],
+    *,
+    hourly_rate: float,
+    spend_per_active_engineer: float,
+    months: list[date],
+    range_start: date,
+    team: str | None = None,
+    business_uplift: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """Monthly J-curve over the whole measured period + totals for the selected range."""
+    cfg = catalog.load()
+    base = baselines()
+    team_list = teams()
+    if team:
+        events = [e for e in events if e.team == team]
+    engineers_total = sum(t["engineers"] for t in team_list if not team or t["id"] == team)
+    done = [e for e in events if e.outcome == "completed"]
+    training = {m["month"]: float(m.get("training_hours", 0)) for m in cfg["curves"]["milestones"]}
+
+    by_month: dict[str, list[ValueEvent]] = defaultdict(list)
+    for e in done:
+        by_month[_month_key(e.ts)].append(e)
+
+    first_in_range = date(range_start.year, range_start.month, 1)
+    series: list[dict[str, Any]] = []
+    cumulative, payback = 0.0, None
+    for m in months:
+        key = f"{m.year}-{m.month:02d}"
+        evs = by_month.get(key, [])
+        active = len({e.engineer for e in evs})
+        hours = sum(_saved_min(e, base) for e in evs) / 60
+        gross = hours * hourly_rate
+        spend = active * spend_per_active_engineer
+        train = training.get(key, 0.0) * engineers_total * hourly_rate
+        uplift = (business_uplift or {}).get(key, 0.0)
+        net = gross + uplift - spend - train
+        prev = cumulative
+        cumulative += net
+        if payback is None and prev < 0 <= cumulative:
+            payback = key
+        series.append(
             {
-                "category": cat,
-                "tasks": c["tasks"],
-                "hours_saved": round(saved, 1),
-                "value_usd": round(saved * hourly_rate),
-                "speedup": round(c["baseline_h"] / c["assisted_h"], 1) if c["assisted_h"] else None,
+                "month": key,
+                "label": m.strftime("%b"),
+                "runs": len(evs),
+                "active_engineers": active,
+                "adoption": round(active / engineers_total, 3) if engineers_total else 0,
+                "hours_saved": round(hours, 1),
+                "gross_value": round(gross),
+                "business_uplift": round(uplift),
+                "ai_spend": round(spend),
+                "training_cost": round(train),
+                "net_value": round(net),
+                "cumulative_net": round(cumulative),
+                "in_range": m >= first_in_range,
+                "partial": _is_partial(m),
             }
         )
+    trough = min(series, key=lambda s: s["cumulative_net"]) if series else None
 
-    hours_saved = sum(c["hours_saved"] for c in categories)
-    gross = hours_saved * hourly_rate
-    ai_cost = len(done) * ai_cost_per_task
-    engineers = Counter(e.engineer for e in done)
+    in_range = [e for e in done if datetime.fromtimestamp(e.ts, UTC).date() >= range_start]
+    rng = [s for s in series if s["in_range"]]
+    by_cat: dict[str, list[float]] = defaultdict(lambda: [0, 0.0])
+    by_team: dict[str, list[float]] = defaultdict(lambda: [0, 0.0])
+    for e in in_range:
+        saved = _saved_min(e, base) / 60
+        for bucket, k in (
+            (by_cat, base.get(e.skill, ("Other", 0, 0))[0]),
+            (by_team, e.team or "unassigned"),
+        ):
+            bucket[k][0] += 1
+            bucket[k][1] += saved
+
+    gross = sum(s["gross_value"] for s in rng)
+    uplift = sum(s["business_uplift"] for s in rng)
+    spend = sum(s["ai_spend"] for s in rng)
+    train = sum(s["training_cost"] for s in rng)
+    hours = sum(s["hours_saved"] for s in rng)
+    n_months = max(len(rng), 1)
+    full = [s for s in series if not s["partial"]]
+    latest = full[-1] if full else (series[-1] if series else None)
+    team_names = {t["id"]: t["name"] for t in team_list}
+
+    def rows(d: dict[str, list[float]], names: dict[str, str] | None = None) -> list[dict]:
+        return [
+            {
+                "name": (names or {}).get(k, k),
+                "runs": int(v[0]),
+                "hours_saved": round(v[1], 1),
+                "value_usd": round(v[1] * hourly_rate),
+            }
+            for k, v in sorted(d.items(), key=lambda kv: -kv[1][1])
+        ]
+
     return {
-        "assumptions": {
-            "hourly_rate_usd": hourly_rate,
-            "ai_cost_per_task_usd": ai_cost_per_task,
-            "baselines": {
-                k: {"category": v[0], "manual_min": v[1], "assisted_min": v[2]}
-                for k, v in BASELINES.items()
-            },
+        "engineers": engineers_total,
+        "hourly_rate_usd": hourly_rate,
+        "months": series,
+        "payback_month": payback,
+        "trough": {"month": trough["month"], "cumulative_net": trough["cumulative_net"]}
+        if trough
+        else None,
+        "totals": {
+            "runs": len(in_range),
+            "hours_saved": round(hours, 1),
+            "hours_per_engineer_week": round(hours / engineers_total / (n_months * 4.345), 2)
+            if engineers_total
+            else 0,
+            "fte_equivalent": round(hours / n_months / 160, 2),
+            "gross_value_usd": round(gross),
+            "business_uplift_usd": round(uplift),
+            "ai_spend_usd": round(spend),
+            "training_cost_usd": round(train),
+            "net_value_usd": round(gross + uplift - spend - train),
+            "roi_multiple": round((gross + uplift) / (spend + train), 1) if spend + train else None,
+            "adoption_latest": latest["adoption"] if latest else 0,
+            "run_rate_net_annual_usd": round(latest["net_value"] * 12) if latest else 0,
+            "run_rate_month": latest["month"] if latest else None,
+            "run_rate_roi": round(latest["gross_value"] / latest["ai_spend"], 1)
+            if latest and latest["ai_spend"]
+            else None,
         },
-        "tasks_completed": len(done),
-        "tasks_abandoned": sum(1 for e in events if e.outcome != "completed"),
-        "hours_saved": round(hours_saved, 1),
-        "fte_equivalent": round(hours_saved / 160, 2),  # ~160 working hours/month
-        "gross_value_usd": round(gross),
-        "ai_cost_usd": round(ai_cost),
-        "net_value_usd": round(gross - ai_cost),
-        "roi_multiple": round(gross / ai_cost, 1) if ai_cost else None,
-        "categories": categories,
-        "engineers": [{"engineer": k, "tasks": v} for k, v in engineers.most_common()],
-        "contains_sample_data": any(e.sample for e in events),
-        "recent": [asdict(e) for e in sorted(events, key=lambda e: -e.ts)[:20]],
+        "categories": rows(by_cat),
+        "teams": rows(by_team, team_names),
+        "top_engineers": [
+            {"engineer": k, "runs": v}
+            for k, v in Counter(e.engineer for e in in_range).most_common(5)
+        ],
+        "recent": [asdict(e) for e in sorted(in_range, key=lambda e: -e.ts)[:10]],
     }

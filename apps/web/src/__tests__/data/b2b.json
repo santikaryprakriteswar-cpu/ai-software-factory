@@ -1,0 +1,409 @@
+{
+ "range": {
+  "key": "12m",
+  "from": "2026-01-01",
+  "to": "2026-12-19"
+ },
+ "partners_live": 85,
+ "new_partners": 41.6,
+ "kpis": [
+  {
+   "id": "orders",
+   "label": "Claim-ready orders / month",
+   "unit": "count",
+   "value": 6305.3293,
+   "baseline": 4728.5904,
+   "change": 0.3334,
+   "better": "up",
+   "improved": true,
+   "spark": [
+    4728.5904,
+    5197.9395,
+    4789.4892,
+    5152.8893,
+    5143.3346,
+    6175.0808,
+    6384.4945,
+    6526.8792,
+    7670.8213,
+    7668.3284,
+    8493.3251,
+    8578.992
+   ],
+   "hint": ""
+  },
+  {
+   "id": "first_pass",
+   "label": "First-pass payer approval",
+   "unit": "pct",
+   "value": 0.897,
+   "baseline": 0.8496,
+   "change": 0.0557,
+   "better": "up",
+   "improved": true,
+   "spark": [
+    0.8496,
+    0.8478,
+    0.8504,
+    0.8569,
+    0.8681,
+    0.8811,
+    0.8951,
+    0.908,
+    0.9199,
+    0.9309,
+    0.9408,
+    0.9481
+   ],
+   "hint": ""
+  },
+  {
+   "id": "turnaround",
+   "label": "Referral \u2192 signed order",
+   "unit": "hours",
+   "value": 13.1246,
+   "baseline": 19.8378,
+   "change": -0.3384,
+   "better": "down",
+   "improved": true,
+   "spark": [
+    19.8378,
+    20.3162,
+    19.972,
+    18.7756,
+    17.3229,
+    15.2714,
+    13.2789,
+    11.6,
+    9.8603,
+    8.1922,
+    6.9015,
+    5.758
+   ],
+   "hint": "median"
+  },
+  {
+   "id": "onboarding",
+   "label": "Partner go-live time",
+   "unit": "days",
+   "value": 26.4713,
+   "baseline": 36.0899,
+   "change": -0.2665,
+   "better": "down",
+   "improved": true,
+   "spark": [
+    36.0899,
+    36.54,
+    35.9101,
+    34.38,
+    31.65,
+    28.53,
+    25.23,
+    22.11,
+    19.23,
+    16.59,
+    14.19,
+    12.4401
+   ],
+   "hint": "contract \u2192 first order"
+  },
+  {
+   "id": "rework",
+   "label": "Documentation rework",
+   "unit": "pct",
+   "value": 0.0777,
+   "baseline": 0.1203,
+   "change": -0.354,
+   "better": "down",
+   "improved": true,
+   "spark": [
+    0.1203,
+    0.122,
+    0.1197,
+    0.1138,
+    0.1037,
+    0.092,
+    0.0794,
+    0.0678,
+    0.0571,
+    0.0472,
+    0.0383,
+    0.0317
+   ],
+   "hint": ""
+  },
+  {
+   "id": "revenue",
+   "label": "Platform revenue / month",
+   "unit": "usd",
+   "value": 239602.515,
+   "baseline": 179686.4354,
+   "change": 0.3334,
+   "better": "up",
+   "improved": true,
+   "spark": [
+    179686.4355,
+    197521.7019,
+    182000.5911,
+    195809.7947,
+    195446.7146,
+    234653.0728,
+    242610.7922,
+    248021.4098,
+    291491.2064,
+    291396.48,
+    322746.3522,
+    326001.6981
+   ],
+   "hint": ""
+  }
+ ],
+ "trend": [
+  {
+   "period": "2026-01",
+   "label": "Jan",
+   "days": 31,
+   "orders": 4815.5816,
+   "referrals": 6883.4976,
+   "first_pass": 0.8496,
+   "turnaround_h": 19.8378,
+   "revenue": 182992.0992
+  },
+  {
+   "period": "2026-02",
+   "label": "Feb",
+   "days": 28,
+   "orders": 4781.2847,
+   "referrals": 6854.6297,
+   "first_pass": 0.8478,
+   "turnaround_h": 20.3162,
+   "revenue": 181688.8191
+  },
+  {
+   "period": "2026-03",
+   "label": "Mar",
+   "days": 31,
+   "orders": 4877.6007,
+   "referrals": 6964.026,
+   "first_pass": 0.8504,
+   "turnaround_h": 19.972,
+   "revenue": 185348.828
+  },
+  {
+   "period": "2026-04",
+   "label": "Apr",
+   "days": 30,
+   "orders": 5078.406,
+   "referrals": 7177.3912,
+   "first_pass": 0.8569,
+   "turnaround_h": 18.7756,
+   "revenue": 192979.4297
+  },
+  {
+   "period": "2026-05",
+   "label": "May",
+   "days": 31,
+   "orders": 5237.9557,
+   "referrals": 7275.8273,
+   "first_pass": 0.8681,
+   "turnaround_h": 17.3229,
+   "revenue": 199042.3178
+  },
+  {
+   "period": "2026-06",
+   "label": "Jun",
+   "days": 30,
+   "orders": 6085.8221,
+   "referrals": 8289.5856,
+   "first_pass": 0.8811,
+   "turnaround_h": 15.2714,
+   "revenue": 231261.2413
+  },
+  {
+   "period": "2026-07",
+   "label": "Jul",
+   "days": 31,
+   "orders": 6501.9491,
+   "referrals": 8674.6268,
+   "first_pass": 0.8951,
+   "turnaround_h": 13.2789,
+   "revenue": 247074.0656
+  },
+  {
+   "period": "2026-08",
+   "label": "Aug",
+   "days": 31,
+   "orders": 6646.9532,
+   "referrals": 8702.3883,
+   "first_pass": 0.908,
+   "turnaround_h": 11.6,
+   "revenue": 252584.2215
+  },
+  {
+   "period": "2026-09",
+   "label": "Sep",
+   "days": 30,
+   "orders": 7559.9421,
+   "referrals": 9730.7214,
+   "first_pass": 0.9199,
+   "turnaround_h": 9.8603,
+   "revenue": 287277.7987
+  },
+  {
+   "period": "2026-10",
+   "label": "Oct",
+   "days": 31,
+   "orders": 7809.4015,
+   "referrals": 9897.7509,
+   "first_pass": 0.9309,
+   "turnaround_h": 8.1922,
+   "revenue": 296757.2562
+  },
+  {
+   "period": "2026-11",
+   "label": "Nov",
+   "days": 30,
+   "orders": 8370.5569,
+   "referrals": 10464.4938,
+   "first_pass": 0.9408,
+   "turnaround_h": 6.9015,
+   "revenue": 318081.1618
+  },
+  {
+   "period": "2026-12",
+   "label": "Dec",
+   "days": 19,
+   "orders": 5354.8242,
+   "referrals": 6627.6534,
+   "first_pass": 0.9481,
+   "turnaround_h": 5.758,
+   "revenue": 203483.3201
+  }
+ ],
+ "funnel": [
+  {
+   "stage": "Referral received",
+   "baseline": 1.0,
+   "current": 1.0
+  },
+  {
+   "stage": "Intake completed",
+   "baseline": 0.8697,
+   "current": 0.9016
+  },
+  {
+   "stage": "Insurance verified",
+   "baseline": 0.7896,
+   "current": 0.8351
+  },
+  {
+   "stage": "Provider reviewed",
+   "baseline": 0.7396,
+   "current": 0.7896
+  },
+  {
+   "stage": "Order signed (claim-ready)",
+   "baseline": 0.6996,
+   "current": 0.7496
+  }
+ ],
+ "segments": [
+  {
+   "id": "dme",
+   "name": "DME suppliers",
+   "partners": 31,
+   "orders_per_month": 2362,
+   "first_pass": 0.8798,
+   "turnaround_h": 14.0,
+   "onboarding_days": 22.3,
+   "revenue": 1041021
+  },
+  {
+   "id": "pharmacy",
+   "name": "Pharmacies",
+   "partners": 19,
+   "orders_per_month": 1468,
+   "first_pass": 0.8787,
+   "turnaround_h": 11.1,
+   "onboarding_days": 25.1,
+   "revenue": 646866
+  },
+  {
+   "id": "dhb",
+   "name": "Digital health brands",
+   "partners": 9,
+   "orders_per_month": 1120,
+   "first_pass": 0.8817,
+   "turnaround_h": 15.2,
+   "onboarding_days": 22.9,
+   "revenue": 493541
+  },
+  {
+   "id": "sleep",
+   "name": "Sleep centers",
+   "partners": 7,
+   "orders_per_month": 502,
+   "first_pass": 0.8883,
+   "turnaround_h": 12.4,
+   "onboarding_days": 27.1,
+   "revenue": 221007
+  },
+  {
+   "id": "oandp",
+   "name": "Orthotics & prosthetics",
+   "partners": 6,
+   "orders_per_month": 325,
+   "first_pass": 0.8751,
+   "turnaround_h": 15.4,
+   "onboarding_days": 22.6,
+   "revenue": 143294
+  },
+  {
+   "id": "employer",
+   "name": "Employers & workers' comp",
+   "partners": 5,
+   "orders_per_month": 322,
+   "first_pass": 0.8896,
+   "turnaround_h": 11.1,
+   "onboarding_days": 26.4,
+   "revenue": 141849
+  },
+  {
+   "id": "labs",
+   "name": "Labs & diagnostics",
+   "partners": 8,
+   "orders_per_month": 308,
+   "first_pass": 0.9181,
+   "turnaround_h": 15.4,
+   "onboarding_days": 29.1,
+   "revenue": 135613
+  }
+ ],
+ "regions": [
+  {
+   "id": "northeast",
+   "name": "Northeast",
+   "orders_per_month": 1436
+  },
+  {
+   "id": "southeast",
+   "name": "Southeast",
+   "orders_per_month": 1893
+  },
+  {
+   "id": "midwest",
+   "name": "Midwest",
+   "orders_per_month": 1066
+  },
+  {
+   "id": "southwest",
+   "name": "Southwest",
+   "orders_per_month": 1045
+  },
+  {
+   "id": "west",
+   "name": "West",
+   "orders_per_month": 949
+  }
+ ]
+}

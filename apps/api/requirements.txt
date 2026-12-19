@@ -22,4 +22,12 @@ pytest==9.2.0               # test runner
 pytest-cov==7.1.0           # test coverage report
 ruff==0.17.8                # linter + formatter
 mypy==2.5.0                 # type checker
-mcp==2.4.0                  # SDK for mcp-server/devpulse_server.py (Claude Code tools)
+mcp==1.30.0                 # MCP SDK for mcp-server/devpulse_server.py (1.x: langchain-mcp-adapters needs mcp<2)
+
+
+# ---- Agent factory: multi-agent software factory (Agent trace tab) ----
+langgraph==1.3.5               # agent graph: supervisor -> specialists -> evaluator loop
+langchain-core==1.9.5          # messages, tools, callbacks used for tracing
+langchain-anthropic==1.9.1     # Claude models via the Anthropic API (ANTHROPIC_API_KEY in .env)
+langchain-aws==1.10.4          # Claude models via Amazon Bedrock (AI_PROVIDER=bedrock)
+langchain-mcp-adapters==0.3.2  # loads the DevPulse MCP server's tools into LangChain

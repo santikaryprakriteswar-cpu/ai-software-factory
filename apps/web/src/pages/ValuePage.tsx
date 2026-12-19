@@ -1,160 +1,124 @@
-import { useState } from "react";
 import { ops } from "../api";
+import { BarList, DataTable, JCurve } from "../components/charts";
+import { FilterBar, pick, useFilters, type FilterKey } from "../components/filters";
+import { Loading, PageHeader, Panel, Stat, monthName, pct, usd, usdShort } from "../components/ui";
 import { useAsync } from "../components/useAsync";
-import { CompareBars, SampleBanner, Stat, TierBadge, fmtUnit, usd } from "../components/ui";
 
-const HEADLINE_KPIS = [
-  "onboarding_cycle_days",
-  "features_per_week",
-  "cost_per_item_usd",
-  "bug_turnaround_hours",
-];
+const KEYS: FilterKey[] = ["range", "team", "lens"];
+const short = (key: string | null | undefined) => monthName(key).split(" ")[0];
 
 export function ValuePage() {
-  const [engineers, setEngineers] = useState(8);
-  const [rate, setRate] = useState(110);
-  const [days, setDays] = useState(90);
-  const [busy, setBusy] = useState(false);
-
-  const outcomes = useAsync(
-    () => ops.outcomes({ days, engineers, hourly_rate: rate }),
-    [days, engineers, rate],
-  );
-  const value = useAsync(() => ops.value({ days: 30, hourly_rate: rate }), [rate]);
-
-  async function sample(load: boolean) {
-    setBusy(true);
-    try {
-      await (load ? ops.loadSample(days) : ops.clearSample());
-      await Promise.all([outcomes.reload(), value.reload()]);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const o = outcomes.data;
+  const { filters } = useFilters();
+  const params = pick(filters, KEYS);
+  const value = useAsync(() => ops.value(params), [params.range, params.team, params.lens]);
   const v = value.data;
-  const byKey = Object.fromEntries((o?.kpis ?? []).map((k) => [k.kpi, k]));
-  const annualized = v ? v.net_value_usd * 12 : 0;
+  const t = v?.totals;
 
   return (
     <section>
-      <div className="title-row">
-        <h2>Business value of AI-assisted engineering</h2>
-        <div className="row">
-          <button onClick={() => sample(true)} disabled={busy}>
-            Load sample data
-          </button>
-          <button onClick={() => sample(false)} disabled={busy}>
-            Clear sample
-          </button>
-        </div>
-      </div>
-      {(o?.contains_sample_data || v?.contains_sample_data) && <SampleBanner />}
-      {(outcomes.error || value.error) && (
-        <p role="alert">Could not load value data: {outcomes.error ?? value.error}</p>
-      )}
-
-      <div className="assumptions row">
-        <label>
-          Engineers{" "}
-          <input type="number" min={1} value={engineers}
-            onChange={(e) => setEngineers(Number(e.target.value) || 1)} />
-        </label>
-        <label>
-          Loaded $/hour{" "}
-          <input type="number" min={1} value={rate}
-            onChange={(e) => setRate(Number(e.target.value) || 1)} />
-        </label>
-        <label>
-          Window (days){" "}
-          <select value={days} onChange={(e) => setDays(Number(e.target.value))}>
-            {[30, 60, 90, 180].map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
-        </label>
-        {o && <small>AI adoption: {new Date(o.adoption_date).toLocaleDateString()}</small>}
-      </div>
-
-      <h3>Headline outcomes (before vs. with AI)</h3>
-      <div className="kpi-grid">
-        {HEADLINE_KPIS.map((key) => {
-          const k = byKey[key];
-          if (!k) return null;
-          return (
-            <div key={key} className={`kpi ${k.improved ? "good" : k.improved === false ? "bad" : ""}`}>
-              <div className="kpi-label">{k.label}</div>
-              <div className="kpi-headline">{k.headline ?? "—"}</div>
-              <CompareBars before={k.before} after={k.after} format={(n) => fmtUnit(n, k.unit)} />
-            </div>
-          );
-        })}
-      </div>
-
-      <h3>ROI from Claude Code usage (last 30 days)</h3>
-      {v && (
-        <div className="stats">
-          <Stat label="AI-assisted tasks" value={v.tasks_completed} />
-          <Stat label="Engineering hours saved" value={v.hours_saved.toLocaleString()}
-            sub={`≈ ${v.fte_equivalent} FTE`} />
-          <Stat label="Net value / month" value={usd(v.net_value_usd)} tone="good"
-            sub={`AI cost ${usd(v.ai_cost_usd)}`} />
-          <Stat label="Annualized" value={usd(annualized)} tone="good" />
-          <Stat label="ROI" value={v.roi_multiple ? `${v.roi_multiple}×` : "–"} />
-        </div>
-      )}
-      {v && v.categories.length > 0 && (
-        <table>
-          <thead>
-            <tr><th>Use case</th><th>Tasks</th><th>Hours saved</th><th>Value</th><th>Speed-up</th></tr>
-          </thead>
-          <tbody>
-            {v.categories.map((c) => (
-              <tr key={c.category}>
-                <td>{c.category}</td>
-                <td>{c.tasks}</td>
-                <td>{c.hours_saved}</td>
-                <td>{usd(c.value_usd)}</td>
-                <td>{c.speedup ? `${c.speedup}×` : "–"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      {o && (
+      <PageHeader
+        title="Business value of AI-assisted engineering"
+        sub="12 months of Claude Code across Cirventis engineering: what it cost, what it returned, and when it paid back."
+      />
+      <FilterBar keys={KEYS} />
+      {value.error && <p role="alert">Could not load value data: {value.error}</p>}
+      {!v && !value.error && <Loading what="value data" />}
+      {v && t && (
         <>
-          <h3>
-            DORA performance: <TierBadge tier={o.before.overall_tier} /> →{" "}
-            <TierBadge tier={o.after.overall_tier} />
-          </h3>
-          <table>
-            <thead>
-              <tr><th>Metric</th><th>Before</th><th>With AI</th><th>Change</th><th>Tier now</th></tr>
-            </thead>
-            <tbody>
-              {o.kpis.map((k) => (
-                <tr key={k.kpi}>
-                  <td>{k.label}</td>
-                  <td>{k.before == null ? "–" : fmtUnit(k.before, k.unit)}</td>
-                  <td>{k.after == null ? "–" : fmtUnit(k.after, k.unit)}</td>
-                  <td className={k.improved ? "good-text" : k.improved === false ? "bad-text" : ""}>
-                    {k.headline ?? "–"}
-                  </td>
-                  <td>
-                    {k.kpi === "deployment_frequency_per_week" && <TierBadge tier={o.after.tiers.deployment_frequency} />}
-                    {k.kpi === "lead_time_hours" && <TierBadge tier={o.after.tiers.lead_time} />}
-                    {k.kpi === "change_fail_rate" && <TierBadge tier={o.after.tiers.change_fail_rate} />}
-                    {k.kpi === "recovery_time_hours" && <TierBadge tier={o.after.tiers.recovery_time} />}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="hero-stats">
+            <Stat
+              label="Cumulative net value"
+              value={usdShort(v.months[v.months.length - 1]?.cumulative_net ?? 0)}
+              tone="good"
+              sub={`since ${monthName(v.months[0]?.month)}`}
+            />
+            <Stat
+              label="Payback"
+              value={v.payback_month ? short(v.payback_month) : "Not yet"}
+              sub={v.trough ? `after a ${usdShort(v.trough.cumulative_net)} trough in ${short(v.trough.month)}` : ""}
+            />
+            <Stat
+              label="Run-rate net value / year"
+              value={usdShort(t.run_rate_net_annual_usd)}
+              tone="good"
+              sub={t.run_rate_roi ? `${t.run_rate_roi}× return on AI spend in ${short(t.run_rate_month)}` : ""}
+            />
+            <Stat label="Weekly active on Claude Code" value={pct(t.adoption_latest, 0)} sub={`${v.engineers} engineers`} />
+          </div>
+
+          <Panel
+            className="hero"
+            title="The J-curve: cumulative net value of AI-assisted engineering"
+            sub={
+              v.lens === "business"
+                ? "Engineer time saved plus the attributed share of B2B and HelixVM revenue growth, minus AI spend and training."
+                : "Engineer time saved at the loaded hourly rate, minus AI spend and training time. Business growth not included."
+            }
+          >
+            <JCurve months={v.months} milestones={v.milestones} payback={v.payback_month} format={usdShort} />
+            <DataTable
+              head={["Month", "Active", "Skill runs", "Hours saved", "Time value", "Business", "AI spend", "Training", "Net", "Cumulative"]}
+              rows={v.months.map((m) => [
+                m.label, m.active_engineers, m.runs, m.hours_saved, usd(m.gross_value), usd(m.business_uplift),
+                usd(m.ai_spend), usd(m.training_cost), usd(m.net_value), usd(m.cumulative_net),
+              ])}
+            />
+          </Panel>
+
+          <div className="grid-3">
+            <Panel title="Utilization" sub="Is the team using it?">
+              <dl className="facts">
+                <dt>Skill runs</dt>
+                <dd>{t.runs.toLocaleString()}</dd>
+                <dt>Weekly active engineers</dt>
+                <dd>{pct(t.adoption_latest, 0)}</dd>
+                <dt>Most-used workflow</dt>
+                <dd>{v.categories[0]?.name ?? "–"}</dd>
+              </dl>
+            </Panel>
+            <Panel title="Impact" sub="What did it change?">
+              <dl className="facts">
+                <dt>Engineer hours saved</dt>
+                <dd>{t.hours_saved.toLocaleString()}</dd>
+                <dt>Per engineer per week</dt>
+                <dd>{t.hours_per_engineer_week} h</dd>
+                <dt>Capacity added</dt>
+                <dd>{t.fte_equivalent} FTE</dd>
+              </dl>
+            </Panel>
+            <Panel title="Cost & return" sub="Was it worth it?">
+              <dl className="facts">
+                <dt>AI spend</dt>
+                <dd>{usd(t.ai_spend_usd)}</dd>
+                <dt>Training time</dt>
+                <dd>{usd(t.training_cost_usd)}</dd>
+                <dt>Net value in range</dt>
+                <dd className="good-text" data-testid="net-value">{usd(t.net_value_usd)}</dd>
+                <dt>Return on total cost</dt>
+                <dd>{t.roi_multiple ? `${t.roi_multiple}×` : "–"}</dd>
+              </dl>
+            </Panel>
+          </div>
+
+          <div className="grid-2">
+            <Panel title="Value by workflow" sub="Engineer hours saved, by Claude Code skill category">
+              <BarList
+                rows={v.categories.map((c) => ({ name: c.name, value: c.value_usd, note: `${c.hours_saved.toLocaleString()} h · ${c.runs} runs` }))}
+                format={usdShort}
+              />
+            </Panel>
+            <Panel title="Value by team" sub="Where the time went back into the roadmap">
+              <BarList
+                rows={v.teams.map((c) => ({ name: c.name, value: c.value_usd, note: `${c.hours_saved.toLocaleString()} h · ${c.runs} runs` }))}
+                format={usdShort}
+                color={3}
+              />
+            </Panel>
+          </div>
           <p className="footnote">
-            DORA tiers per the 2024 Accelerate State of DevOps report. Overall tier = weakest of the
-            four keys. Cost per item = team cost ({o.assumptions.engineers} engineers ×{" "}
-            {usd(o.assumptions.hourly_rate_usd)}/h × {o.assumptions.hours_per_week} h/week) ÷ items
-            delivered per week.
+            Measured with the DX AI Measurement Framework (utilization → impact → cost). Hours saved per run =
+            timed manual baseline − assisted time for that workflow, scaled by the impact realized that month.
+            Loaded rate {usd(v.hourly_rate_usd)}/h. Reported per team, never per individual.
           </p>
         </>
       )}

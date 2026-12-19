@@ -24,10 +24,11 @@ def list_tasks(
     size: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    q = select(models.Task).order_by(models.Task.id)
+    # Backlog board: live work only (history rows feed the delivery metrics, not the board).
+    q = select(models.Task).where(models.Task.is_backfill.is_(False)).order_by(models.Task.id)
     if status_:
         q = q.where(models.Task.status == status_)
-    offset = page * size
+    offset = (page - 1) * size
     return db.scalars(q.offset(offset).limit(size)).all()
 
 

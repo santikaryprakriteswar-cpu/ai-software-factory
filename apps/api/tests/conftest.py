@@ -4,12 +4,13 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app import db as dbmod
 from app.db import Base, get_db
 from app.main import create_app
 
 
 @pytest.fixture()
-def client():
+def client(monkeypatch):
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
@@ -23,6 +24,8 @@ def client():
         finally:
             db.close()
 
+    # Background workers (agent runs) open their own sessions: point them at the test DB.
+    monkeypatch.setattr(dbmod, "SessionLocal", TestSession)
     app = create_app()
     app.dependency_overrides[get_db] = override_db
     with TestClient(app) as c:

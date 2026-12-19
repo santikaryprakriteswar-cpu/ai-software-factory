@@ -43,7 +43,7 @@ chaos:         ## Incident drill: 800ms latency + 20% errors
 calm:          ## End incident drill
 	CHAOS_ENABLED=false docker compose up -d api
 
-seed:          ## Load synthetic demo data + sample value data into the running API
+seed:          ## Load the Cirventis workspace + 12 months of engineering history into the running API
 	python3 scripts/demo/seed_demo.py
 
 traffic:       ## Generate 2 minutes of API traffic for Operations / Log Analyzer

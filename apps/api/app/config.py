@@ -43,7 +43,11 @@ class Settings(BaseSettings):
     github_repository: str = ""  # "owner/repo"
     deploy_workflow_name: str = "CI"
 
-    # Business Value screen: when the team adopted Claude Code (ISO date). Splits before/after.
+    # Every business and productivity number (and the 12-month storyline) lives in this file.
+    business_metrics_file: str = str(REPO_ROOT / "config" / "business_metrics.toml")
+
+    # Optional override for when AI tooling went live; defaults to measurement_start in the
+    # business metrics file.
     ai_adoption_date: datetime | None = None
 
     @field_validator("ai_adoption_date", mode="before")

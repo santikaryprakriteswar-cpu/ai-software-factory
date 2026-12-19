@@ -1,0 +1,23 @@
+[
+ {
+  "id": 1,
+  "mission": "fix-scheduling-bug",
+  "title": "Fix: back-to-back HelixVM visits rejected",
+  "goal": "Physicians report that booking a visit that starts exactly when the previous one ends (09:00-09:30 then 09:30-10:00) is rejected as a conflict. Find the root cause in the code, propose a minimal patch as a unified diff, and propose a regression test. Confirm the current test suite status. Do not claim the fix is applied: a human reviews and merges it.",
+  "status": "succeeded",
+  "provider": "anthropic",
+  "iterations": 2,
+  "eval_score": 0.9,
+  "goal_met": true,
+  "tokens_in": 9000,
+  "tokens_out": 1800,
+  "cost_usd": 0.048,
+  "llm_calls": 9,
+  "tool_calls": 2,
+  "result": "Root cause found in scheduling.overlaps.\n\n**Next steps**\n- Review",
+  "error": "",
+  "started_at": "2026-12-19T14:12:29.703918Z",
+  "finished_at": "2026-12-19T14:12:31.141427Z",
+  "duration_s": 1.4
+ }
+]

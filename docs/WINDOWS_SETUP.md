@@ -50,6 +50,11 @@ Copy-Item .env.example .env             # optional settings; the demo works with
 
 The rest of this guide calls this folder the **repo root** (`...\devpulse`).
 
+> **Updating from an earlier zip?** Unzip the new one over a fresh folder, or in the old one
+> delete `apps\api\devpulse.db` (a clean database) and run
+> `pip install -r requirements.txt` again in Step 4: this version adds the LangGraph agent
+> packages.
+
 ## Step 4. Create the `.venv` and install the Python packages
 
 **PowerShell window 1:**
@@ -94,34 +99,37 @@ npm run dev
 
 Open http://localhost:5173. This is the DevPulse dashboard.
 
-## Step 7. Load the demo data and live traffic
+## Step 7. Load the Cirventis workspace and live traffic
 
 **PowerShell window 3**, from the repo root, with the API from Step 5 still running:
 
 ```powershell
 .\apps\api\.venv\Scripts\Activate.ps1
-python scripts\demo\seed_demo.py                         # synthetic data + sample before/after numbers
-python scripts\demo\traffic.py --seconds 120 --rps 5     # 2 minutes of traffic for Operations / Log Analyzer
+python scripts\demo\seed_demo.py                         # physicians, visits, backlog + 12 months of history
+python scripts\demo\traffic.py --seconds 120 --rps 5     # 2 minutes of traffic for Reliability / Log Analyzer
 ```
 
 The seed script prints a progress line for each step with the elapsed time, and finishes in a
 few seconds. Example:
 
 ```
-[  0.0s] Seeding demo data into http://127.0.0.1:8000
-[  0.0s] Telehealth: providers and patients
-[  0.1s] Telehealth: appointments
-[  0.1s] Clinical trials: 3 trials and 89 enrolled subjects (the slowest step)
-...
-[  0.9s] Done.
+[  0.0s] Loading the Cirventis workspace into http://127.0.0.1:8000
+[  0.0s] Provider network: physicians
+[  0.1s] HelixVM: patients and today's visits
+[  0.1s] Engineering backlog (Jira)
+[  0.2s] 12 months of delivery history: deploys, incidents, Jira items, Claude Code runs
+[  0.4s]   359 deploys, 40 incidents, 1114 work items, 2009 skill runs (2026-01-01 to 2026-12-19)
+[  0.4s] Done. Open http://127.0.0.1:5173
 ```
 
 > The scripts talk to the API at **`127.0.0.1`**, not `localhost`. On Windows, `localhost`
 > tries IPv6 first and waits about 2 seconds per request before falling back, because the API
 > listens on IPv4 only. Keep `127.0.0.1` if you ever set `DEVPULSE_API` yourself.
 
-Refresh http://localhost:5173. The Business Value, DevOps, Operations and Log Analyzer screens
-now have data. (The before/after numbers are **sample data** and are labeled that way.)
+Refresh http://localhost:5173. Every screen now has data. All business and engineering
+numbers come from **`config\business_metrics.toml`**: edit that one file to put in Cirventis
+actuals, restart the API (Step 5) and run `seed_demo.py` again. The checklist of values to
+replace or confirm is in [METRICS_CONFIG.md](METRICS_CONFIG.md).
 
 ## Step 8. Open it in VS Code with Claude Code
 
@@ -144,6 +152,30 @@ now have data. (The before/after numbers are **sample data** and are labeled tha
 The VS Code tasks (**Terminal → Run Task…**) also work on Windows without `make`:
 *API*, *Web*, *Seed demo data*, *Generate traffic*, *Test all*, *Lint all*, *Incident drill*.
 
+## Step 9. Run the agent factory (Agent Trace tab)
+
+The Agent Trace tab runs a real LangGraph multi-agent system against the live API through the
+DevPulse MCP server, and records every model call, MCP call, token and dollar.
+
+1. Your key goes in the **`.env` file at the repo root** (not in `apps\api`):
+   ```
+   ANTHROPIC_API_KEY=sk-ant-...
+   ```
+   (For Amazon Bedrock instead: `AI_PROVIDER=bedrock`, `AWS_REGION`, `BEDROCK_MODEL_ID` and
+   your usual AWS credentials. See [BEDROCK.md](BEDROCK.md).)
+2. Restart the API (window 1: **Ctrl+C**, then the `uvicorn` command from Step 5 again).
+3. Open **Agent Trace** in the sidebar and press **Run mission** on any card. The run appears
+   in *Run history* and updates every 1.5 seconds: the agent graph, the evaluation loop, and
+   the step-by-step trace. A mission takes about 1 to 4 minutes and typically costs well under
+   a dollar; the exact cost is shown on the run.
+4. Or from window 3: `python scripts\demo\seed_demo.py --agents` runs one mission and prints
+   progress.
+
+If the tab says *Agents are offline*, the API did not find the key: check the `.env` location
+and restart the API. Settings (model per agent, max cycles, pass threshold) are in the
+`[agents]` section of `config\business_metrics.toml`. How it works:
+[AGENT_FACTORY.md](AGENT_FACTORY.md).
+
 ---
 
 ## Everyday commands (cheat sheet)
@@ -156,7 +188,8 @@ The VS Code tasks (**Terminal → Run Task…**) also work on Windows without `m
 | API tests | `apps\api` (venv active) | `python -m pytest` |
 | Web tests | `apps\web` | `npm test` |
 | Lint the API | `apps\api` (venv active) | `ruff check .` |
-| Seed demo data | repo root (venv active) | `python scripts\demo\seed_demo.py` |
+| Load workspace + history | repo root (venv active) | `python scripts\demo\seed_demo.py` |
+| Run one agent mission | repo root (venv active) | `python scripts\demo\seed_demo.py --agents` |
 | Generate traffic | repo root (venv active) | `python scripts\demo\traffic.py --seconds 120 --rps 5` |
 | Start incident drill | any | `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ops/chaos -ContentType 'application/json' -Body '{"enabled":true,"latency_ms":800,"error_rate":0.2}'` |
 | Stop incident drill | any | `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ops/chaos -ContentType 'application/json' -Body '{"enabled":false}'` |
@@ -189,5 +222,8 @@ pip install -r requirements.txt
 | Port 8000 or 5173 already in use | Close the other window running it, or use `--port 8001` (then set `$env:API_URL="http://127.0.0.1:8001"` before `npm run dev`). |
 | Seeding or traffic is slow (about 2 s per request) | Something is pointing at `localhost` instead of `127.0.0.1`. Check `$env:DEVPULSE_API` (`Remove-Item Env:DEVPULSE_API` to clear it). |
 | Web screens are empty | The API (Step 5) is not running, or Step 7 has not been run yet. |
+| Numbers didn't change after editing the config | Restart the API and run `seed_demo.py` again (it reloads the 12-month history). |
+| Agent Trace says *Agents are offline* | Put `ANTHROPIC_API_KEY=...` in `.env` at the repo root and restart the API. |
+| An agent run fails with `ModuleNotFoundError: langgraph` | Run `pip install -r requirements.txt` again with the venv active. |
 | `devpulse` shows *failed* in `/mcp` | Do the `.mcp.json` edit in Step 8.4 and make sure the API is running. |
 | Claude Code hook errors mention `python` | Python is not on PATH. Re-run the Python installer and tick *Add python.exe to PATH*. |

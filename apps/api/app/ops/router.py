@@ -1,6 +1,5 @@
 """Backs the DevOps, Operations and Log Analyzer screens."""
 
-import random
 import time
 
 from fastapi import APIRouter, HTTPException, Query
@@ -8,10 +7,12 @@ from pydantic import BaseModel, Field
 
 from app import __version__
 from app.config import get_settings
+from app.insights import business, catalog
+from app.insights import engine as E
 from app.ops.analysis import ai_summary, analyze, summarize
 from app.ops.github import pipeline_overview
 from app.ops.logbuffer import LOGS
-from app.ops.value import BASELINES, DEFAULT_HOURLY_RATE, EVENTS, ValueEvent, report
+from app.ops.value import EVENTS, ValueEvent, report, team_for
 
 router = APIRouter(prefix="/ops", tags=["ops"])
 
@@ -96,51 +97,80 @@ async def devops():
     return await pipeline_overview()
 
 
-# ---------------- Business value ----------------
+# ---------------- AI value (DX AI Measurement Framework) ----------------
 class ValueEventIn(BaseModel):
     skill: str = Field(min_length=1, max_length=60)
     engineer: str = Field(default="unknown", max_length=120)
     jira_key: str | None = Field(default=None, max_length=40)
     outcome: str = Field(default="completed", pattern="^(completed|abandoned)$")
+    minutes_saved: float | None = Field(default=None, ge=-600, le=2400)
 
 
 @router.post("/value/events", status_code=201)
 def record_value_event(body: ValueEventIn):
-    EVENTS.add(ValueEvent(ts=time.time(), **body.model_dump()))
+    """Called by the Claude Code UserPromptSubmit hook each time a project skill runs."""
+    EVENTS.add(ValueEvent(ts=time.time(), team=team_for(body.jira_key), **body.model_dump()))
     return {"recorded": True}
+
+
+def _business_uplift(share: float) -> dict[str, float]:
+    """Monthly B2B + HelixVM revenue above the baseline month, times the attribution share."""
+    if share <= 0:
+        return {}
+    b2b_m = {t["period"]: t["revenue"] for t in business.b2b("12m")["trend"]}
+    b2c_m = {t["period"]: t["revenue"] for t in business.b2c("12m")["trend"]}
+    keys = sorted(b2b_m)
+    if not keys:
+        return {}
+    base = b2b_m[keys[0]] + b2c_m.get(keys[0], 0)
+    days0 = business.b2b("12m")["trend"][0]["days"]
+    out = {}
+    for t in business.b2b("12m")["trend"]:
+        k = t["period"]
+        rev = b2b_m[k] + b2c_m.get(k, 0)
+        expected = base / days0 * t["days"]
+        out[k] = max(rev - expected, 0) * share
+    return out
 
 
 @router.get("/value")
 def value_report(
-    days: int = Query(default=30, ge=1, le=365),
-    hourly_rate: float = Query(default=DEFAULT_HOURLY_RATE, gt=0, le=1000),
-    ai_cost_per_task: float = Query(default=2.0, ge=0, le=500),
+    range: str = Query(default=E.DEFAULT_RANGE),  # noqa: A002
+    team: str | None = None,
+    lens: str = Query(default="engineering", pattern="^(engineering|business)$"),
 ):
-    return report(EVENTS.since(days * 86400), hourly_rate, ai_cost_per_task)
+    """J-curve of cumulative AI net value + utilization, impact and cost for the range.
 
-
-@router.post("/value/sample")
-def load_sample_value_data(engineers: int = Query(default=6, ge=1, le=50)):
-    """Load clearly-flagged SAMPLE events for a demo before real usage accumulates."""
-    rng = random.Random(42)
-    skills = list(BASELINES)
-    weights = [10, 14, 9, 18, 8, 3, 1, 4, 3, 2, 1, 4, 2, 3]
-    now = time.time()
-    for i in range(engineers * 25):
-        EVENTS.add(
-            ValueEvent(
-                ts=now - rng.uniform(0, 29 * 86400),
-                skill=rng.choices(skills, weights)[0],
-                engineer=f"engineer-{(i % engineers) + 1}",
-                jira_key=f"DP-{rng.randint(1, 60)}",
-                outcome="completed" if rng.random() > 0.08 else "abandoned",
-                sample=True,
-            )
+    lens=engineering: engineer time saved only (conservative).
+    lens=business: also credits a share of revenue growth (engineering.ai.ai_attribution_share).
+    """
+    cfg = catalog.load()
+    eng = cfg["engineering"]
+    tl = catalog.timeline(cfg)
+    start, _ = E.range_bounds(range, tl)
+    if team == "all":
+        team = None
+    uplift = (
+        _business_uplift(float(eng["ai"].get("ai_attribution_share", 0)))
+        if lens == "business"
+        else None
+    )
+    if uplift and team:
+        share = next((t["engineers"] for t in eng["teams"] if t["id"] == team), 0) / sum(
+            t["engineers"] for t in eng["teams"]
         )
-    return {"loaded": engineers * 25, "sample": True}
-
-
-@router.delete("/value/sample")
-def clear_sample_value_data():
-    EVENTS.clear_samples()
-    return {"cleared": True}
+        uplift = {k: v * share for k, v in uplift.items()}
+    return {
+        "range": {"key": range, "from": start.isoformat()},
+        "lens": lens,
+        "milestones": cfg["curves"]["milestones"],
+        **report(
+            EVENTS.all(),
+            hourly_rate=float(eng["loaded_hourly_rate_usd"]),
+            spend_per_active_engineer=float(eng["ai_spend_per_active_engineer_month_usd"]),
+            months=tl.month_starts,
+            range_start=start,
+            team=team,
+            business_uplift=uplift,
+        ),
+    }

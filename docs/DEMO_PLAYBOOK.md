@@ -4,33 +4,57 @@ Each use case lists **the exact prompt**, **what to show**, and **the business m
 moves**. Times are typical for this repo; rehearse once. Jira keys below are placeholders:
 use the keys printed by `make jira-seed`.
 
-**Before the demo:** `make api` · `make web` · `make seed` · `make traffic` (keep it running)
+**Before the demo:** API · web · `python scripts/demo/seed_demo.py` · traffic (keep it running)
+· `ANTHROPIC_API_KEY` in `.env` and one agent run done as a warm-up
 · VS Code open on the repo with the Claude panel · `/mcp` shows devpulse + atlassian connected
 · browser tabs: DevPulse UI, Jira board, GitHub repo.
 
-**Suggested 30-minute run for an executive audience:** 0 → 1 → 3 → 6 → 7 → 0 (close).
+**Suggested 30-minute run for an executive audience:** 0 → 0b → 1 → 3 → 7 → 0 (close).
 Keep the rest as backup or for an engineering deep-dive.
 
 ---
 
-## 0. Open and close on business value (3 min)
-**Screen:** Business Value tab.
-**Say:** "These are the outcomes a CEO or operating partner cares about: how fast a new customer
-goes live, how much we ship, what each delivered item costs, how fast bugs get fixed."
-**Show:** the four headline cards (onboarding −45%, features/week 1.8×, cost per item −48%,
-bug turnaround −56% on the sample profile), then the ROI row and the DORA tier movement
-Medium → High. Change *Engineers* and *$/hour* live to show the model is transparent.
-**Be explicit:** the banner says SAMPLE DATA; the same screen computes from Jira and deploy
-events once connected (Setup §7). That's the measurement plan, not a promise.
+## 0. The storyline: one year of AI-assisted engineering at Cirventis (5 min)
+**Screen:** Business Value (home), range *Last 12 months*.
+**Say:** "We started measuring in January, before anyone was trained. Here is what happened."
+**Walk the J-curve left to right:**
+1. **January, baseline.** Pilot with two engineers. DORA *medium*.
+2. **February–March, the learning dip.** Throughput dips while people learn, change fail rate
+   climbs (DORA 2025 found the same: AI raises speed and instability together). We paid for
+   training. Cumulative net goes negative.
+3. **March, Wave 1 + guardrails.** CLAUDE.md rules, test-first fixes, Claude PR review in CI.
+   Change fail rate turns around; DORA moves to *high*.
+4. **May, Wave 2: skills, hooks, MCP.** Time saved per engineer climbs toward the DX benchmark.
+5. **July, payback.** The curve crosses zero, the same month the partner-onboarding kit ships.
+6. **September onward.** Agents in the pipeline on Bedrock; run-rate ROI around 9×.
+**Then:** switch *Value lens* to *+ attributed business growth* ("Finance agreed a 15% share")
+and show the curve steepen. Switch *Team* to show it per team. Open **Executive Overview** for
+the chain adoption → engineering speed → partner onboarding and time to treatment.
+**If asked how it's measured:** utilization / impact / cost from the DX framework, DORA from
+CI and incidents, business KPIs from the order DB and HelixVM analytics. All inputs live in
+one file; [METRICS_CONFIG.md](METRICS_CONFIG.md) has the method for each.
+**Bridge to Cytel:** "Same playbook: baseline first, train in waves with guardrails, expect a
+dip, measure payback in months, then put agents in the pipeline."
+
+## 0b. The agent factory, live (6 min) · *Lead time, recovery time, change fail rate*
+**Screen:** Agent Trace. **Before:** Reliability → start a drill (800 ms / 0.2).
+**Do:** run *Incident triage* (DevOps agent) or *Fix: back-to-back HelixVM visits rejected*
+(Developer + QA).
+**Point at, while it runs:** the supervisor's plan and the handoffs in the graph; MCP calls
+(`service_health`, `analyze_logs`, `read_source`, `run_tests`) in the trace with arguments
+and results; the model on every step, tokens and cost; the evaluator's rubric scores and the
+dashed *reason again* loop when a cycle falls short. **Close:** the final answer, the cost of
+the run (cents), and "agents propose, humans merge".
+Details: [AGENT_FACTORY.md](AGENT_FACTORY.md).
 
 ## 1. Bug fix, test-first: compliance bug (5 min) · *Bug turnaround*
-**Jira:** "Eligibility age is off by one before the subject's birthday" (Highest).
-**Prompt:** `/fix-bug DP-6`
+**Jira:** "Weight-loss eligibility accepts a patient the day before their 18th birthday" (Highest, HVM-1418).
+**Prompt:** `/fix-bug HVM-1418`
 **Watch Claude:** read the ticket via Atlassian MCP → write a failing test in
-`tests/test_trials.py` → find `services/eligibility.age_on` (year subtraction ignores the
-birthday) → fix → edge-case tests (birthday today, Feb 29) → `make lint test` green → commit →
+`tests/test_eligibility.py` → find `services/eligibility.age_on` (year subtraction ignores the
+birthday) → fix → edge-case tests (birthday today, Feb 29) → lint and tests green → commit →
 comment root cause on Jira → move to In Review.
-**Point at:** the red→green test, the Jira comment, the PR. "A protocol-deviation risk closed
+**Point at:** the red→green test, the Jira comment, the PR. "A consent-compliance risk closed
 in minutes, with a regression test so it can't come back."
 
 ## 2. Bug fix: scheduling (3 min) · *Bug turnaround*
@@ -50,7 +74,8 @@ automatically. Reply `@claude address the review comments` to show the loop clos
 ## 4. Test coverage on demand (3 min) · *Change fail rate*
 **Prompt:** `/write-tests apps/api/app/services`
 Claude measures coverage, lists untested behaviors, writes them, re-measures. If it finds the
-pagination bug, it **stops and reports it** instead of encoding it. Then `/fix-bug` it.
+eligibility age bug, it **stops and reports it** instead of encoding it. Then `/fix-bug` it.
+(The *QA automation* agent mission does the same thing autonomously.)
 
 ## 5. Code review with a subagent (3 min) · *Change fail rate, review wait time*
 **Prompt:** `/review-pr` (on the branch from #3)
@@ -104,16 +129,14 @@ and Jira summaries.
 
 ## How usage turns into the ROI numbers
 Every skill run is captured by the `UserPromptSubmit` hook (`.claude/hooks/record_usage.py`)
-→ `POST /ops/value/events` → Business Value "ROI from Claude Code usage". Baselines (manual vs
-assisted minutes per use case) are in `apps/api/app/ops/value.py`. Present them as
-**assumptions to calibrate**, then replace them with measured cycle times from Jira after
-4–6 weeks.
+→ `POST /ops/value/events` → the Business Value J-curve. Baselines (manual vs assisted minutes
+per skill), hourly rate and AI spend are in `config/business_metrics.toml`. Time them on a
+sample of real tickets and replace the `[est]` values (see METRICS_CONFIG.md).
 
 ## Planted bugs (for rehearsal)
 | Area | Location | Symptom |
 |---|---|---|
-| Telehealth | `services/scheduling.py::overlaps` | back-to-back bookings return 409 |
-| Trials | `services/eligibility.py::age_on` | age off by one before birthday |
-| Tasks | `routers/tasks.py::list_tasks` | `page=1` skips the first `size` results |
+| HelixVM visits | `services/scheduling.py::overlaps` | back-to-back bookings return 409 (HVM-1412) |
+| HelixVM eligibility | `services/eligibility.py::age_on` | age off by one before the birthday (HVM-1418) |
 
 Reset between rehearsals: `git stash` / `git checkout .` and restart the API.

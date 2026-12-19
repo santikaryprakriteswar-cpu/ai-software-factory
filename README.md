@@ -1,33 +1,45 @@
-# DevPulse: AI-assisted engineering, measured
+# DevPulse: engineering intelligence for Cirventis and HelixVM
 
-DevPulse is a working reference platform that shows **how Claude Code raises engineering
-productivity and how to prove it in business terms**. It covers feature work, bug fixing,
-testing, code review, DevOps, SRE/incident response, sustaining engineering and Jira, and it
-measures the result with **DORA metrics** and **business outcomes** (onboarding time, delivery
-speed, cost per item, bug turnaround).
+DevPulse shows **how AI-assisted engineering raises productivity and how to prove it in
+business terms**, running across Cirventis (the B2B medical-order Marketplace and the
+Cirventis Doctor physician network) and HelixVM (B2C virtual urgent and primary care). It
+covers feature work, bug fixing, testing, code review, DevOps, SRE and Jira, measures the
+result with **DORA** and the **DX AI Measurement Framework**, connects it to **B2B and B2C
+business KPIs**, and runs a **LangGraph multi-agent software factory** with full tracing.
 
 | Screen | What it proves |
 |---|---|
-| **Business Value** | Before-vs-after-AI outcomes: onboarding time, features/week, cost per delivered item, bug turnaround. ROI from Claude usage. DORA tier movement. |
-| **DevOps** | DORA five keys with 2024 Elite/High/Medium/Low tiers + live GitHub Actions pipelines |
-| **Operations** | Live SLOs (99.5% availability, p95 < 500 ms), error-budget burn, one-click incident drill |
-| **Log Analyzer** | Filter/search structured logs, automatic error clustering, and a Claude incident read-out |
-| Tasks · Telehealth · Trials | The product: three domains the engineers build, fix and ship during the demo |
+| **Business Value** | 12-month J-curve of cumulative AI net value with the training waves on it: learning dip, payback month, run-rate ROI. Utilization → impact → cost (DX framework), value by workflow and team |
+| **Executive Overview** | The value chain from AI adoption to engineering speed to business outcomes, on one page |
+| **Marketplace (B2B)** | Claim-ready orders, first-pass approval, referral-to-order time, partner onboarding, by segment and region |
+| **HelixVM (B2C)** | Visits, time to treatment, completion, CSAT, repeat patients, by condition, channel, visit type and payer |
+| **Provider Network** | Physician throughput, chart prep, SOAP-note readiness, admin load, live visit schedule |
+| **Agent Trace** | LangGraph supervisor → developer / QA / DevOps agents → evaluator loop over MCP tools: every model call, MCP call, token and dollar |
+| **Delivery (DORA)** | The four keys month by month against the DORA clusters, plus live GitHub Actions pipelines |
+| **Reliability (SRE)** · **Log Analyzer** | Live SLOs, error-budget burn, incident drill, log clustering and a Claude read-out |
+| **Engineering Backlog** | Jira-synced board the engineers and agents work from |
+
+Every filter (time range, region, partner segment, condition, channel, payer, team, value
+lens) changes the numbers underneath. Every business and productivity number comes from
+**one file, `config/business_metrics.toml`**; [docs/METRICS_CONFIG.md](docs/METRICS_CONFIG.md)
+lists which values to replace with actuals and how each is measured.
 
 ## What's inside
 
 ```
-apps/api        FastAPI + SQLAlchemy · domains, Jira webhook, ops/DORA/value engine, Prometheus
-apps/web        React 19 + TypeScript + Vite · 7 screens · Vitest
-mcp-server/     Custom MCP server: Claude queries live health, logs, DORA, outcomes, incidents
+apps/api        FastAPI + SQLAlchemy · domains, insights, DORA/value engine, agent factory, Prometheus
+apps/web        React 19 + TypeScript + Vite · 10 screens · Vitest
+config/         business_metrics.toml: every number, the 12-month storyline, agent settings
+mcp-server/     Custom MCP server (14 tools): health, logs, DORA, delivery, AI value, backlog,
+                code search, test runs, eligibility, incidents
 .claude/        14 skills · 4 subagents · hooks (usage capture, file protection, auto-format)
 CLAUDE.md       Project memory: architecture, commands, rules, definition of done
 .mcp.json       devpulse (custom) + Atlassian (Jira) + GitHub MCP servers
 .github/        CI · Claude @mentions · Claude PR review · CI failure triage · weekly
                 sustaining sweep · Jira sync · engineering metrics · Dependabot
 infra/          Prometheus scrape config + SLO burn-rate alerts
-scripts/        Jira backlog seeding + PR sync · GitHub productivity report · demo data/traffic
-docs/           Executive brief · demo playbook · setup · SLOs · runbooks · postmortem template
+scripts/        Jira backlog seeding + PR sync · GitHub productivity report · workspace loader/traffic
+docs/           Executive brief · playbook · metrics config · agent factory · setup · SLOs · runbooks
 ```
 
 ## Quick start (10 minutes)
@@ -48,15 +60,15 @@ cd apps/api
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 2. Run the API (terminal 1, stays running) -> http://localhost:8000/docs
+# 2. Run the API (terminal 1, stays running) -> http://127.0.0.1:8000/docs
 uvicorn app.main:app --reload --port 8000
 
 # 3. Run the web app (terminal 2, stays running) -> http://localhost:5173
 cd apps/web && npm ci && npm run dev
 
-# 4. Demo data + live traffic (terminal 3, from the repo root)
+# 4. Workspace + 12 months of history + live traffic (terminal 3, from the repo root)
 source apps/api/.venv/bin/activate
-python scripts/demo/seed_demo.py
+python scripts/demo/seed_demo.py              # add --agents to run one agent mission
 python scripts/demo/traffic.py --seconds 120 --rps 5
 ```
 
@@ -73,8 +85,12 @@ Full stack with Postgres + Prometheus: `make up` (web on :8080, Prometheus on :9
 
 - **[docs/EXECUTIVE_BRIEF.md](docs/EXECUTIVE_BRIEF.md)**: the value-creation story for
   leadership/investors, KPI definitions and measurement method.
-- **[docs/DEMO_PLAYBOOK.md](docs/DEMO_PLAYBOOK.md)**: 12 scripted use cases with the exact
-  prompts, what to point at, and the business metric each one moves.
+- **[docs/DEMO_PLAYBOOK.md](docs/DEMO_PLAYBOOK.md)**: the storyline walk-through plus 12
+  scripted use cases with the exact prompts and the business metric each one moves.
+- **[docs/METRICS_CONFIG.md](docs/METRICS_CONFIG.md)**: the one metrics file, the values to
+  confirm, and how each number is measured.
+- **[docs/AGENT_FACTORY.md](docs/AGENT_FACTORY.md)**: the LangGraph multi-agent system,
+  its reason → act → evaluate loop, MCP tools and tracing.
 - **[docs/BEDROCK.md](docs/BEDROCK.md)**: running the whole agent lifecycle on Amazon Bedrock
   (Claude Code in VS Code, CI agents via OIDC, in-app agents, AgentCore Runtime, governance).
 
@@ -83,6 +99,6 @@ Full stack with Postgres + Prometheus: `make up` (web on :8080, Prometheus on :9
 `make lint test`: ruff, mypy, pytest (API) · ESLint, tsc strict, Vitest (web). CI also builds
 both containers and smoke-tests the stack.
 
-> All patient and subject data in this repo is synthetic. "Sample data" on the Business Value
-> screen is an illustrative profile and is labeled as such in the UI. Connect Jira, CI deploy
-> events and incident tooling to measure your own numbers.
+> All patient data in this repo is synthetic. Values tagged `[est]` in
+> `config/business_metrics.toml` are planning estimates: replace them with actuals before
+> presenting them as measured (checklist in docs/METRICS_CONFIG.md).

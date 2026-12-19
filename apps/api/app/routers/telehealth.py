@@ -1,9 +1,12 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import models, schemas
 from app.db import get_db
+from app.services.eligibility import check
 from app.services.scheduling import find_conflict
 
 router = APIRouter(prefix="/telehealth", tags=["telehealth"])
@@ -73,3 +76,10 @@ def cancel_appointment(appt_id: int, db: Session = Depends(get_db)):
     appt.status = "cancelled"
     db.commit()
     return appt
+
+
+@router.post("/eligibility", response_model=schemas.EligibilityOut)
+def treatment_eligibility(body: schemas.EligibilityIn):
+    """Can this patient be treated for this condition on HelixVM (age rules per treatment)?"""
+    ok, reason = check(body.condition, body.date_of_birth, body.on or date.today())
+    return {"condition": body.condition, "eligible": ok, "reason": reason}

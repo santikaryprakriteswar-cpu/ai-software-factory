@@ -1,8 +1,8 @@
-"""ORM models for the three domains. All data is synthetic; never load real PHI."""
+"""ORM models. Never store real PHI in this repository's databases or fixtures."""
 
 from datetime import UTC, date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -42,30 +42,6 @@ class Appointment(Base):
     provider: Mapped[Provider] = relationship(back_populates="appointments")
 
 
-# ---------- Clinical trials ----------
-class Trial(Base):
-    __tablename__ = "trials"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(String(40), unique=True)
-    title: Mapped[str] = mapped_column(String(200))
-    min_age: Mapped[int] = mapped_column(Integer)
-    max_age: Mapped[int] = mapped_column(Integer)
-    target_enrollment: Mapped[int] = mapped_column(Integer)
-    subjects: Mapped[list["Subject"]] = relationship(back_populates="trial")
-
-
-class Subject(Base):
-    __tablename__ = "subjects"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    trial_id: Mapped[int] = mapped_column(ForeignKey("trials.id"))
-    subject_code: Mapped[str] = mapped_column(String(40))
-    date_of_birth: Mapped[date] = mapped_column(Date)
-    enrolled_on: Mapped[date] = mapped_column(Date)
-    trial: Mapped[Trial] = relationship(back_populates="subjects")
-
-
 # ---------- Task tracker ----------
 class Task(Base):
     __tablename__ = "tasks"
@@ -80,7 +56,8 @@ class Task(Base):
     # feature | bug | onboarding | ops  (drives business-outcome KPIs)
     kind: Mapped[str] = mapped_column(String(20), default="feature")
     ai_assisted: Mapped[bool] = mapped_column(Boolean, default=False)
-    is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Rows loaded from history (seed script). Column keeps its original name for old databases.
+    is_backfill: Mapped[bool] = mapped_column("is_sample", Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
@@ -98,7 +75,8 @@ class Deployment(Base):
     deployed_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     caused_failure: Mapped[bool] = mapped_column(Boolean, default=False)
     unplanned: Mapped[bool] = mapped_column(Boolean, default=False)  # hotfix/rollback = rework
-    is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Rows loaded from history (seed script). Column keeps its original name for old databases.
+    is_backfill: Mapped[bool] = mapped_column("is_sample", Boolean, default=False)
 
 
 class Incident(Base):
@@ -110,4 +88,52 @@ class Incident(Base):
     deployment_id: Mapped[int | None] = mapped_column(ForeignKey("deployments.id"), nullable=True)
     opened_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Rows loaded from history (seed script). Column keeps its original name for old databases.
+    is_backfill: Mapped[bool] = mapped_column("is_sample", Boolean, default=False)
+
+
+# ---------- Software factory (LangGraph agents) ----------
+class AgentRun(Base):
+    __tablename__ = "agent_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    mission: Mapped[str] = mapped_column(String(60))
+    title: Mapped[str] = mapped_column(String(200))
+    goal: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(
+        String(20), default="queued"
+    )  # queued|running|succeeded|failed
+    provider: Mapped[str] = mapped_column(String(20), default="anthropic")
+    iterations: Mapped[int] = mapped_column(Integer, default=0)
+    eval_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    goal_met: Mapped[bool] = mapped_column(Boolean, default=False)
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    llm_calls: Mapped[int] = mapped_column(Integer, default=0)
+    tool_calls: Mapped[int] = mapped_column(Integer, default=0)
+    result: Mapped[str] = mapped_column(Text, default="")
+    error: Mapped[str] = mapped_column(Text, default="")
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class AgentSpan(Base):
+    __tablename__ = "agent_spans"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("agent_runs.id"), index=True)
+    seq: Mapped[int] = mapped_column(Integer)
+    iteration: Mapped[int] = mapped_column(Integer, default=0)
+    # node | llm | tool | message | eval
+    kind: Mapped[str] = mapped_column(String(12))
+    agent: Mapped[str] = mapped_column(String(30))
+    target: Mapped[str] = mapped_column(String(60), default="")  # receiving agent / MCP server
+    name: Mapped[str] = mapped_column(String(120), default="")  # model id or tool name
+    status: Mapped[str] = mapped_column(String(12), default="ok")
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    started_ms: Mapped[int] = mapped_column(Integer, default=0)  # offset from run start
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    content: Mapped[str] = mapped_column(Text, default="")  # JSON payload

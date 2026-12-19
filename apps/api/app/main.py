@@ -9,8 +9,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
+from app.agents.router import router as agents_router
 from app.config import get_settings
 from app.db import Base, engine
+from app.insights.router import router as insights_router
 from app.integrations import jira_webhook
 from app.observability import (
     LATENCY,
@@ -22,13 +24,13 @@ from app.observability import (
 from app.ops.dora_router import router as dora_router
 from app.ops.logbuffer import LOGS, LogRecord
 from app.ops.router import router as ops_router
-from app.routers import health, tasks, telehealth, trials
+from app.routers import health, tasks, telehealth
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("devpulse")
 
 # Paths polled by dashboards/probes; kept out of the log buffer to avoid noise.
-QUIET_PREFIXES = ("/metrics", "/ops/", "/health", "/ready")
+QUIET_PREFIXES = ("/metrics", "/ops/", "/insights/", "/agents/", "/health", "/ready")
 
 
 @asynccontextmanager
@@ -95,11 +97,12 @@ def create_app() -> FastAPI:
     for r in (
         health.router,
         telehealth.router,
-        trials.router,
         tasks.router,
         jira_webhook.router,
         ops_router,
         dora_router,
+        insights_router,
+        agents_router,
     ):
         app.include_router(r)
     return app

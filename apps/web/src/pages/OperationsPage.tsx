@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ops } from "../api";
 import { useAsync } from "../components/useAsync";
-import { Stat, pct } from "../components/ui";
+import { PageHeader, Panel, Stat, pct } from "../components/ui";
 
 export function OperationsPage() {
   const [tick, setTick] = useState(0);
@@ -23,11 +23,11 @@ export function OperationsPage() {
 
   return (
     <section>
-      <h2>Operations: live service health (5-min window)</h2>
+      <PageHeader title="Reliability (SRE)" sub="Live SLOs for the production API over the last 5 minutes. Refreshes every 5 seconds." />
       {summary.error && <p role="alert">Could not load health: {summary.error}</p>}
       {s && (
         <>
-          <div className="stats">
+          <div className="hero-stats">
             <Stat label="Availability SLO (99.5%)" value={pct(1 - s.error_rate, 2)}
               tone={s.slo.availability_ok ? "good" : "bad"}
               sub={s.slo.availability_ok ? "within budget" : `burning ${s.slo.burn_rate}× budget`} />
@@ -56,8 +56,8 @@ export function OperationsPage() {
             </small>
           </div>
 
-          <h3>Routes</h3>
-          <table>
+          <Panel title="Routes" sub="Requests, server errors and latency per endpoint">
+          <table className="compact">
             <thead>
               <tr><th>Route</th><th>Requests</th><th>5xx</th><th>p50 ms</th><th>p95 ms</th></tr>
             </thead>
@@ -71,10 +71,11 @@ export function OperationsPage() {
                 </tr>
               ))}
               {s.routes.length === 0 && (
-                <tr><td colSpan={5}>No traffic yet. Run <code>make traffic</code> to generate load.</td></tr>
+                <tr><td colSpan={5} className="muted">No requests in the last 5 minutes.</td></tr>
               )}
             </tbody>
           </table>
+          </Panel>
         </>
       )}
     </section>

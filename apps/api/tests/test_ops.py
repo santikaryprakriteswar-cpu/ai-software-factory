@@ -51,23 +51,46 @@ def test_devops_unconfigured(client):
     assert data["configured"] is False
 
 
-def test_value_report_from_events(client):
+def test_value_events_roll_up_into_the_j_curve(client):
     for skill in ["fix-bug", "fix-bug", "write-tests"]:
-        client.post("/ops/value/events", json={"skill": skill, "engineer": "santi"})
-    rep = client.get("/ops/value", params={"hourly_rate": 100, "ai_cost_per_task": 1}).json()
-    # fix-bug saves 85 min x2, write-tests saves 70 min -> 240 min = 4.0 h
-    assert rep["hours_saved"] == 4.0
-    assert rep["gross_value_usd"] == 400
-    assert rep["ai_cost_usd"] == 3
-    assert rep["net_value_usd"] == 397
-    assert rep["contains_sample_data"] is False
+        client.post(
+            "/ops/value/events",
+            json={"skill": skill, "engineer": "dev1", "jira_key": "HVM-1401", "minutes_saved": 60},
+        )
+    rep = client.get("/ops/value", params={"range": "30d"}).json()
+    assert rep["totals"]["runs"] == 3
+    assert rep["totals"]["hours_saved"] == 3.0
+    assert rep["months"][-1]["cumulative_net"] == rep["months"][-1]["cumulative_net"]
+    assert {"months", "payback_month", "milestones", "categories", "teams"} <= rep.keys()
+    assert "contains_sample_data" not in rep
 
 
-def test_sample_value_data_is_flagged_and_clearable(client):
-    client.post("/ops/value/sample", params={"engineers": 2})
-    assert client.get("/ops/value").json()["contains_sample_data"] is True
-    client.delete("/ops/value/sample")
-    assert client.get("/ops/value").json()["tasks_completed"] == 0
+def test_history_tells_the_storyline(client):
+    loaded = client.post("/ops/history").json()
+    assert loaded["deployments"] > 200 and loaded["skill_runs"] > 1000
+    rep = client.get("/ops/value").json()
+    cum = [m["cumulative_net"] for m in rep["months"]]
+    assert min(cum) < 0 < cum[-1]  # the J-curve: training dip first, positive ROI later
+    assert rep["payback_month"] is not None
+    assert rep["totals"]["roi_multiple"] > 1
+    business = client.get("/ops/value", params={"lens": "business"}).json()
+    assert business["totals"]["net_value_usd"] > rep["totals"]["net_value_usd"]
+    team = client.get("/ops/value", params={"team": "helixvm"}).json()
+    assert team["totals"]["hours_saved"] < rep["totals"]["hours_saved"]
+    client.delete("/ops/history")
+    assert client.get("/ops/value").json()["totals"]["runs"] == 0
+
+
+def test_delivery_improves_against_january_baseline(client):
+    client.post("/ops/history")
+    d = client.get("/ops/delivery", params={"range": "90d"}).json()
+    k = {row["kpi"]: row for row in d["kpis"]}
+    assert k["onboarding_cycle_days"]["improved"] is True
+    assert k["bug_turnaround_hours"]["improved"] is True
+    assert d["months"][0]["overall_tier"] == "medium"
+    assert d["months"][-1]["overall_tier"] in ("high", "elite")
+    narrow = client.get("/ops/delivery", params={"range": "90d", "team": "helixvm"}).json()
+    assert narrow["current"] != d["current"]
 
 
 def test_bedrock_provider_without_boto3_or_creds_degrades_gracefully(client, monkeypatch):

@@ -31,17 +31,3 @@ def test_record_deploy_incident_and_dora(client):
     assert d["lead_time_hours"] == 6.0
     assert d["tiers"]["lead_time"] == "elite"
     assert d["overall_tier"] == "low"  # weakest link: 50% change fail rate
-
-
-def test_sample_outcomes_show_before_after_gains(client):
-    client.post("/ops/outcomes/sample", params={"days": 60})
-    out = client.get("/ops/outcomes", params={"days": 60}).json()
-    assert out["contains_sample_data"] is True
-    k = {row["kpi"]: row for row in out["kpis"]}
-    assert k["onboarding_cycle_days"]["improved"] is True
-    assert k["bug_turnaround_hours"]["improved"] is True
-    assert k["features_per_week"]["after"] > k["features_per_week"]["before"]
-    assert k["cost_per_item_usd"]["after"] < k["cost_per_item_usd"]["before"]
-    assert out["after"]["overall_tier"] in ("elite", "high")
-    client.delete("/ops/outcomes/sample")
-    assert client.get("/ops/outcomes").json()["contains_sample_data"] is False

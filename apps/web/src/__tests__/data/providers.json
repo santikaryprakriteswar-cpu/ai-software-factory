@@ -1,0 +1,259 @@
+{
+ "range": {
+  "key": "12m",
+  "from": "2026-01-01",
+  "to": "2026-12-19"
+ },
+ "physicians": 127,
+ "states_covered": 50,
+ "kpis": [
+  {
+   "id": "encounters",
+   "label": "Encounters / month",
+   "unit": "count",
+   "value": 14627.927,
+   "baseline": 10659.7078,
+   "change": 0.3723,
+   "better": "up",
+   "improved": true,
+   "spark": [
+    10659.7078,
+    11706.2451,
+    10822.1375,
+    11726.9058,
+    11923.2645,
+    13951.7663,
+    14808.2054,
+    15639.3705,
+    17878.7502,
+    18249.4761,
+    19948.0931,
+    20292.151
+   ],
+   "hint": "B2B orders + HelixVM visits"
+  },
+  {
+   "id": "throughput",
+   "label": "Encounters per physician-hour",
+   "unit": "number",
+   "value": 4.5752,
+   "baseline": 3.0885,
+   "change": 0.4814,
+   "better": "up",
+   "improved": true,
+   "spark": [
+    3.0885,
+    3.0304,
+    3.1115,
+    3.3127,
+    3.6636,
+    4.0653,
+    4.4952,
+    4.8975,
+    5.2688,
+    5.6081,
+    5.917,
+    6.1432
+   ],
+   "hint": ""
+  },
+  {
+   "id": "chart_prep",
+   "label": "Chart prep per encounter",
+   "unit": "minutes",
+   "value": 5.9067,
+   "baseline": 9.0242,
+   "change": -0.3455,
+   "better": "down",
+   "improved": true,
+   "spark": [
+    9.0242,
+    9.146,
+    8.9759,
+    8.554,
+    7.8182,
+    6.9761,
+    6.0745,
+    5.231,
+    4.4525,
+    3.7411,
+    3.0934,
+    2.619
+   ],
+   "hint": "pre-drafted SOAP note"
+  },
+  {
+   "id": "admin",
+   "label": "Admin staff per 1k encounters",
+   "unit": "number",
+   "value": 1.8289,
+   "baseline": 2.4045,
+   "change": -0.2394,
+   "better": "down",
+   "improved": true,
+   "spark": [
+    2.4045,
+    2.427,
+    2.3955,
+    2.3177,
+    2.1818,
+    2.0264,
+    1.8599,
+    1.7042,
+    1.5605,
+    1.4291,
+    1.3096,
+    1.222
+   ],
+   "hint": ""
+  },
+  {
+   "id": "soap",
+   "label": "SOAP note ready before visit",
+   "unit": "pct",
+   "value": 0.7656,
+   "baseline": 0.5785,
+   "change": 0.3233,
+   "better": "up",
+   "improved": true,
+   "spark": [
+    0.5785,
+    0.5712,
+    0.5814,
+    0.6068,
+    0.6509,
+    0.7014,
+    0.7555,
+    0.8061,
+    0.8529,
+    0.8955,
+    0.9344,
+    0.9629
+   ],
+   "hint": ""
+  },
+  {
+   "id": "after_hours",
+   "label": "After-hours encounters",
+   "unit": "pct",
+   "value": 0.3886,
+   "baseline": 0.3598,
+   "change": 0.08,
+   "better": "up",
+   "improved": true,
+   "spark": [
+    0.3598,
+    0.3587,
+    0.3602,
+    0.3641,
+    0.3709,
+    0.3787,
+    0.387,
+    0.3948,
+    0.402,
+    0.4085,
+    0.4145,
+    0.4189
+   ],
+   "hint": "outside 8am\u20136pm"
+  }
+ ],
+ "trend": [
+  {
+   "period": "2026-01",
+   "label": "Jan",
+   "days": 31,
+   "encounters": 10855.8128,
+   "throughput": 3.0885,
+   "chart_prep": 9.0242
+  },
+  {
+   "period": "2026-02",
+   "label": "Feb",
+   "days": 28,
+   "encounters": 10767.8996,
+   "throughput": 3.0304,
+   "chart_prep": 9.146
+  },
+  {
+   "period": "2026-03",
+   "label": "Mar",
+   "days": 31,
+   "encounters": 11021.2307,
+   "throughput": 3.1115,
+   "chart_prep": 8.9759
+  },
+  {
+   "period": "2026-04",
+   "label": "Apr",
+   "days": 30,
+   "encounters": 11557.3973,
+   "throughput": 3.3127,
+   "chart_prep": 8.554
+  },
+  {
+   "period": "2026-05",
+   "label": "May",
+   "days": 31,
+   "encounters": 12142.615,
+   "throughput": 3.6636,
+   "chart_prep": 7.8182
+  },
+  {
+   "period": "2026-06",
+   "label": "Jun",
+   "days": 30,
+   "encounters": 13750.0982,
+   "throughput": 4.0653,
+   "chart_prep": 6.9761
+  },
+  {
+   "period": "2026-07",
+   "label": "Jul",
+   "days": 31,
+   "encounters": 15080.6297,
+   "throughput": 4.4952,
+   "chart_prep": 6.0745
+  },
+  {
+   "period": "2026-08",
+   "label": "Aug",
+   "days": 31,
+   "encounters": 15927.0856,
+   "throughput": 4.8975,
+   "chart_prep": 5.231
+  },
+  {
+   "period": "2026-09",
+   "label": "Sep",
+   "days": 30,
+   "encounters": 17620.3189,
+   "throughput": 5.2688,
+   "chart_prep": 4.4525
+  },
+  {
+   "period": "2026-10",
+   "label": "Oct",
+   "days": 31,
+   "encounters": 18585.2089,
+   "throughput": 5.6081,
+   "chart_prep": 3.7411
+  },
+  {
+   "period": "2026-11",
+   "label": "Nov",
+   "days": 30,
+   "encounters": 19659.7501,
+   "throughput": 5.917,
+   "chart_prep": 3.0934
+  },
+  {
+   "period": "2026-12",
+   "label": "Dec",
+   "days": 19,
+   "encounters": 12665.9287,
+   "throughput": 6.1432,
+   "chart_prep": 2.619
+  }
+ ]
+}

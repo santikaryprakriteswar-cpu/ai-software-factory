@@ -147,10 +147,10 @@ def _days(hours: float | None) -> float | None:
 
 # KPI -> (label, higher_is_better, unit)
 KPI_META = {
-    "onboarding_cycle_days": ("Customer onboarding time", False, "days"),
+    "onboarding_cycle_days": ("Partner onboarding (go-live)", False, "days"),
     "feature_lead_days": ("Feature lead time (idea → done)", False, "days"),
     "bug_turnaround_hours": ("Bug turnaround", False, "hours"),
-    "features_per_week": ("Features delivered / week", True, "per week"),
+    "features_per_week": ("Features & integrations / week", True, "per week"),
     "cost_per_item_usd": ("Engineering cost per delivered item", False, "USD"),
     "deployment_frequency_per_week": ("Deployment frequency", True, "per week"),
     "lead_time_hours": ("Change lead time (commit → prod)", False, "hours"),

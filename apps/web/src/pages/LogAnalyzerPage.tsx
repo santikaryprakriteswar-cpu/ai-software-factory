@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ops, type LogAnalysis } from "../api";
+import { PageHeader } from "../components/ui";
 import { useAsync } from "../components/useAsync";
 
 export function LogAnalyzerPage() {
@@ -25,12 +26,11 @@ export function LogAnalyzerPage() {
 
   return (
     <section>
-      <div className="title-row">
-        <h2>Log analyzer</h2>
-        <button onClick={analyze} disabled={analyzing}>
+      <PageHeader title="Log analyzer" sub="Structured request logs, automatic error clustering and a Claude incident read-out.">
+        <button className="primary" onClick={analyze} disabled={analyzing}>
           {analyzing ? "Analyzing…" : "Analyze with AI"}
         </button>
-      </div>
+      </PageHeader>
       {err && <p role="alert">Analysis failed: {err}</p>}
 
       {analysis && (
@@ -57,7 +57,7 @@ export function LogAnalyzerPage() {
         </div>
       )}
 
-      <div className="row">
+      <div className="filter-bar">
         <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value)}>
           <option value="">All levels</option>
           <option value="error">Errors</option>
@@ -76,7 +76,7 @@ export function LogAnalyzerPage() {
       </div>
       {logs.error && <p role="alert">Could not load logs: {logs.error}</p>}
       <p className="muted">{logs.data?.count ?? 0} matching entries (showing latest 100)</p>
-      <table className="logs">
+      <table className="logs compact">
         <thead>
           <tr><th>Time (UTC)</th><th>Level</th><th>Request</th><th>Status</th><th>ms</th><th>Detail</th></tr>
         </thead>

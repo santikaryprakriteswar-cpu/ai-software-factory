@@ -1,0 +1,212 @@
+# =============================================================================================
+#  Cirventis / HelixVM: every business and engineering number shown in DevPulse
+# =============================================================================================
+#  This is the ONE file to edit. After a change: restart the API, run the seed script again,
+#  refresh the browser.
+#
+#  Source tag on each value:
+#    [site]  published on cirventis.com / helixvm.com
+#    [ind]   industry benchmark (DORA 2024/2025, DX AI Measurement Framework), see docs
+#    [est]   planning estimate. REPLACE OR CONFIRM with Cirventis actuals before presenting.
+#  The checklist of values to confirm, and how each one is measured, is in
+#  docs/METRICS_CONFIG.md.
+#
+#  How the numbers move over time
+#    start = the first month of measurement (the baseline month).
+#    end   = the latest month.
+#    Each month sits between start and end according to a curve in [curves] below.
+#    0.0 = start value, 1.0 = end value, below 0.0 = worse than the start (the J-curve dip).
+# =============================================================================================
+
+[organization]
+company = "Cirventis"                 # [site]
+b2c_brand = "HelixVM"                 # [site]
+headquarters = "Jupiter, FL"          # [site]
+environment = "Production"
+cloud_region = "AWS us-east-1"        # [est]
+states_covered = 50                   # [site] "50-state provider network"
+measurement_start = "2026-01-01"      # [est] first month we measured (baseline month)
+months = 12                           # months of history
+
+# Regions split every volume. Shares add up to 1.0.
+regions = [
+  { id = "northeast", name = "Northeast", share = 0.22 },   # [est]
+  { id = "southeast", name = "Southeast", share = 0.30 },   # [est]
+  { id = "midwest",   name = "Midwest",   share = 0.17 },   # [est]
+  { id = "southwest", name = "Southwest", share = 0.16 },   # [est]
+  { id = "west",      name = "West",      share = 0.15 },   # [est]
+]
+
+# ---------------------------------------------------------------------------------------------
+#  The storyline: one value per month, January -> December.               ALL [est]
+#  Line these up with what actually happened at Cirventis.
+# ---------------------------------------------------------------------------------------------
+[curves]
+#                     Jan    Feb    Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+ai_adoption       = [0.12,  0.21,  0.50, 0.64, 0.76, 0.82, 0.86, 0.88, 0.90, 0.91, 0.92, 0.93]  # share of engineers using Claude Code weekly
+engineering_impact = [0.00, -0.12, -0.02, 0.16, 0.34, 0.50, 0.62, 0.72, 0.81, 0.88, 0.95, 1.00]  # delivery speed & time saved
+business_impact   = [0.00, -0.03,  0.00, 0.06, 0.18, 0.31, 0.45, 0.58, 0.70, 0.81, 0.91, 1.00]  # lags engineering by ~1-2 months
+# Change fail rate gets worse first (DORA 2025: AI raises throughput AND instability),
+# then improves once guardrails land in March.
+change_fail_rate  = [0.17,  0.21,  0.23, 0.18, 0.14, 0.12, 0.11, 0.10, 0.09, 0.09, 0.08, 0.08]
+
+# Milestones shown on the J-curve. training_hours = hours per engineer spent that month (cost).
+milestones = [
+  { month = "2026-01", kind = "measure",  title = "Baseline", detail = "Started measuring DORA, DX-style AI utilization and business KPIs. Pilot with 2 engineers." },
+  { month = "2026-02", kind = "dip",      title = "Learning dip", detail = "Throughput dips while engineers learn; change fail rate climbs as AI-written code outpaces review.", training_hours = 4 },
+  { month = "2026-03", kind = "training", title = "Wave 1: Claude Code for all", detail = "Fundamentals for every engineer. Guardrails: CLAUDE.md rules, test-first bug fixes, Claude PR review in CI.", training_hours = 12 },
+  { month = "2026-05", kind = "training", title = "Wave 2: skills, hooks & MCP", detail = "Team skills (/implement-ticket, /fix-bug, /new-integration), Jira + GitHub MCP, usage capture.", training_hours = 8 },
+  { month = "2026-07", kind = "launch",   title = "Partner onboarding kit", detail = "/new-integration skill cuts Marketplace partner go-live from weeks to days." },
+  { month = "2026-09", kind = "training", title = "Wave 3: agents in the pipeline", detail = "CI triage, weekly sustaining sweep and incident triage agents, run on Amazon Bedrock.", training_hours = 6 },
+  { month = "2026-11", kind = "launch",   title = "AI-native SDLC", detail = "Every Jira item flows through Claude Code skills; 9 in 10 items are AI-assisted." },
+]
+
+# ---------------------------------------------------------------------------------------------
+#  B2B: Cirventis Marketplace (fulfillment organizations get claim-ready medical orders)
+# ---------------------------------------------------------------------------------------------
+[b2b]
+referrals_per_month     = { start = 6900, end = 10800 }   # [est] referrals entering intake
+first_pass_approval     = { start = 0.85, end = 0.95 }    # [est] payer approves with no rework
+documentation_rework    = { start = 0.12, end = 0.03 }    # [est] orders sent back for documentation
+referral_to_order_hours = { start = 20.0, end = 5.5 }     # [est] median referral -> signed order
+partner_onboarding_days = { start = 36,   end = 12 }      # [est] contract -> go-live
+new_partners_per_month  = { start = 2,    end = 6 }       # [est]
+revenue_per_order_usd   = 38                              # [est] platform fee per signed order
+# Funnel stages as a share of referrals received. [est]
+funnel = [
+  { stage = "Referral received",          start = 1.00, end = 1.00 },
+  { stage = "Intake completed",           start = 0.87, end = 0.94 },
+  { stage = "Insurance verified",         start = 0.79, end = 0.89 },
+  { stage = "Provider reviewed",          start = 0.74, end = 0.85 },
+  { stage = "Order signed (claim-ready)", start = 0.70, end = 0.81 },
+]
+# Partner segments: names [site], shares and partner counts [est].
+segments = [
+  { id = "dme",      name = "DME suppliers",             share = 0.36, partners = 31 },
+  { id = "pharmacy", name = "Pharmacies",                share = 0.24, partners = 19 },
+  { id = "dhb",      name = "Digital health brands",     share = 0.17, partners = 9 },
+  { id = "sleep",    name = "Sleep centers",             share = 0.08, partners = 7 },
+  { id = "oandp",    name = "Orthotics & prosthetics",   share = 0.05, partners = 6 },
+  { id = "employer", name = "Employers & workers' comp", share = 0.05, partners = 5 },
+  { id = "labs",     name = "Labs & diagnostics",        share = 0.05, partners = 8 },
+]
+
+# ---------------------------------------------------------------------------------------------
+#  Provider network: Cirventis Doctor (clinical workspace for the 24/7 physician network)
+# ---------------------------------------------------------------------------------------------
+[providers]
+active_physicians             = { start = 116,  end = 144 }   # [est]
+encounters_per_physician_hour = { start = 3.1,  end = 6.2 }   # [site] "100% more patient throughput"
+admin_staff_per_1k_encounters = { start = 2.4,  end = 1.2 }   # [site] "50% less administrative staffing"
+chart_prep_minutes            = { start = 9.0,  end = 2.5 }   # [est] pre-drafted SOAP note vs manual
+soap_note_ready_rate          = { start = 0.58, end = 0.97 }  # [est] notes pre-drafted before the visit
+after_hours_share             = { start = 0.36, end = 0.42 }  # [est] encounters outside 8am-6pm
+
+# ---------------------------------------------------------------------------------------------
+#  B2C: HelixVM (direct-to-patient virtual urgent and primary care)
+# ---------------------------------------------------------------------------------------------
+[b2c]
+checkins_per_month    = { start = 9400, end = 15200 }   # [est] check-ins started
+time_to_treatment_min = { start = 78,   end = 29 }      # [est] check-in -> care plan sent
+csat                  = { start = 4.4,  end = 4.8 }     # [est] post-visit rating out of 5
+repeat_patient_rate   = { start = 0.26, end = 0.36 }    # [est] patients returning within 90 days
+revenue_per_visit_usd = 49                              # [est] blended insurance + self-pay
+funnel = [                                              # [est] share of check-ins started
+  { stage = "Check-in started",        start = 1.00, end = 1.00 },
+  { stage = "Medical questions done",  start = 0.80, end = 0.89 },
+  { stage = "Payment / insurance set", start = 0.71, end = 0.83 },
+  { stage = "Physician review",        start = 0.68, end = 0.81 },
+  { stage = "Rx / care plan sent",     start = 0.65, end = 0.79 },
+]
+visit_types = [                                         # names [site], shares [est]
+  { id = "fasttrack", name = "FastTrack (no video)", share = 0.66 },
+  { id = "video",     name = "Video visit",          share = 0.34 },
+]
+payers = [                                              # [site] "most major insurances"; shares [est]
+  { id = "insured", name = "Insurance", share = 0.58 },
+  { id = "selfpay", name = "Self-pay",  share = 0.42 },
+]
+conditions = [                                          # names [site] helixvm.com/what-we-treat; shares [est]
+  { id = "refills", name = "Prescription refills",       share = 0.19 },
+  { id = "uri",     name = "Cold, flu, sinus & URI",     share = 0.16 },
+  { id = "weight",  name = "Weight loss & metabolic",    share = 0.12 },
+  { id = "uti",     name = "Urinary tract infection",    share = 0.11 },
+  { id = "mens",    name = "Men's health",               share = 0.08 },
+  { id = "derm",    name = "Dermatology, acne & rashes", share = 0.08 },
+  { id = "chronic", name = "Diabetes, BP & thyroid",     share = 0.07 },
+  { id = "mental",  name = "Anxiety & depression",       share = 0.06 },
+  { id = "orders",  name = "DME, lab & sleep orders",    share = 0.06 },
+  { id = "other",   name = "Other conditions",           share = 0.07 },
+]
+channels = [                                            # [est] partner = referred by a B2B partner
+  { id = "organic",  name = "Organic & direct",     share = 0.41 },
+  { id = "paid",     name = "Paid search & social", share = 0.27 },
+  { id = "partner",  name = "B2B partner referral", share = 0.22 },
+  { id = "employer", name = "Employer benefit",     share = 0.10 },
+]
+
+# ---------------------------------------------------------------------------------------------
+#  Engineering: teams, cost, delivery (DORA) and AI usage (DX AI Measurement Framework)
+# ---------------------------------------------------------------------------------------------
+[engineering]
+loaded_hourly_rate_usd = 95               # [est] fully loaded cost per engineer-hour
+hours_per_week = 40
+ai_spend_per_active_engineer_month_usd = 200   # [est] Claude seats + API usage
+teams = [                                 # [est] service = deploy target, jira = project key
+  { id = "marketplace",  name = "Marketplace & Partner APIs", service = "marketplace-api",  jira = "MKT", engineers = 4 },
+  { id = "doctor",       name = "Cirventis Doctor",           service = "doctor-workspace", jira = "DOC", engineers = 3 },
+  { id = "helixvm",      name = "HelixVM Patient Experience", service = "helixvm-web",      jira = "HVM", engineers = 3 },
+  { id = "integrations", name = "Integrations & Fulfillment", service = "integrations-hub", jira = "INT", engineers = 2 },
+  { id = "platform",     name = "Platform, Data & SRE",       service = "platform",         jira = "PLT", engineers = 2 },
+]
+
+[engineering.delivery]                    # whole org; split across teams by headcount. [est]
+deploys_per_week     = { start = 3.0, end = 12.0 }   # DORA 2024: weekly = high, daily+ = elite
+lead_time_hours      = { start = 190, end = 20 }     # commit -> production, median (190 h ~ 8 days = DORA medium)
+recovery_hours       = { start = 15,  end = 2.2 }    # failed deployment recovery, median
+work_items_per_week  = { start = 17,  end = 30 }     # Jira items resolved
+feature_lead_days    = { start = 16,  end = 6.5 }    # Story created -> done, median
+bug_turnaround_hours = { start = 70,  end = 19 }     # Bug created -> done, median
+item_mix = { feature = 0.44, bug = 0.36, onboarding = 0.12, ops = 0.08 }
+# change fail rate comes from curves.change_fail_rate
+
+[engineering.ai]
+skill_runs_per_active_engineer_month = 18   # [est] tuned to DX benchmark ~4.7 h/week saved
+ai_assisted_items_end = 0.90                # [est] share of Jira items with an AI-assisted PR
+# "Business lens" on the J-curve: share of the B2B + HelixVM revenue growth since the baseline
+# month that is credited to AI-assisted engineering. Conservative default; 0 turns it off.
+ai_attribution_share = 0.15                 # [est] agree this with Finance before showing it
+# Claude Code skill -> category, manual minutes, minutes with Claude, relative frequency. [est]
+# Time the baselines on a sample of real tickets (see docs/METRICS_CONFIG.md).
+skills = [
+  { skill = "implement-ticket",   category = "Feature delivery",   manual_min = 240, assisted_min = 95,  weight = 14 },
+  { skill = "fix-bug",            category = "Bug fixing",         manual_min = 120, assisted_min = 40,  weight = 16 },
+  { skill = "write-tests",        category = "Testing",            manual_min = 90,  assisted_min = 25,  weight = 10 },
+  { skill = "review-pr",          category = "Code review",        manual_min = 45,  assisted_min = 18,  weight = 18 },
+  { skill = "ci-triage",          category = "DevOps",             manual_min = 60,  assisted_min = 15,  weight = 7 },
+  { skill = "incident-triage",    category = "SRE & incidents",    manual_min = 90,  assisted_min = 30,  weight = 3 },
+  { skill = "postmortem",         category = "SRE & incidents",    manual_min = 120, assisted_min = 35,  weight = 1 },
+  { skill = "log-analyze",        category = "SRE & incidents",    manual_min = 45,  assisted_min = 12,  weight = 4 },
+  { skill = "dependency-upgrade", category = "Sustaining",         manual_min = 120, assisted_min = 35,  weight = 3 },
+  { skill = "fix-flaky-test",     category = "Sustaining",         manual_min = 150, assisted_min = 45,  weight = 2 },
+  { skill = "sustaining-sweep",   category = "Sustaining",         manual_min = 180, assisted_min = 30,  weight = 1 },
+  { skill = "jira-groom",         category = "Planning",           manual_min = 60,  assisted_min = 15,  weight = 4 },
+  { skill = "release-notes",      category = "Release",            manual_min = 45,  assisted_min = 8,   weight = 2 },
+  { skill = "new-integration",    category = "Partner onboarding", manual_min = 480, assisted_min = 140, weight = 3 },
+]
+
+# ---------------------------------------------------------------------------------------------
+#  Software factory: LangGraph multi-agent system (Agent Trace screen)
+# ---------------------------------------------------------------------------------------------
+[agents]
+max_iterations = 3          # reason -> act -> eval cycles before the supervisor must report
+eval_threshold = 0.8        # average rubric score (0-1) the evaluator needs to call the goal met
+max_tool_steps = 8          # tool calls per specialist turn (ReAct inner loop)
+# Model per role (Anthropic API). On Bedrock, BEDROCK_MODEL_ID from .env is used for every role.
+models = { supervisor = "claude-opus-5-5", developer = "claude-sonnet-5-5", qa = "claude-sonnet-5-5", devops = "claude-sonnet-5-5", evaluator = "claude-sonnet-5-5" }
+# USD per million tokens. [ind] Anthropic list prices; check https://claude.com/pricing
+prices = [
+  { model = "claude-opus-5-5",   input = 4.00, output = 20.00, cache_read = 0.20 },
+  { model = "claude-sonnet-5-5", input = 2.00, output = 10.00, cache_read = 0.10 },
+  { model = "claude-haiku-5-5",  input = 0.10, output = 0.50,  cache_read = 0.01 },
+]

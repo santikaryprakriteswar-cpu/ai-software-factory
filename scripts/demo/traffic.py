@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate steady API traffic so Operations / Log Analyzer have data (make traffic).
+"""Generate steady API traffic so Reliability / Log Analyzer have live data (make traffic).
 
   python3 scripts/demo/traffic.py --seconds 120 --rps 5
 """
@@ -13,7 +13,7 @@ import os
 
 API = os.environ.get("DEVPULSE_API", "http://127.0.0.1:8000")
 PATHS = ["/tasks", "/tasks?status=todo", "/telehealth/providers", "/telehealth/appointments",
-         "/trials", "/trials/1/progress", "/tasks/999999"]
+         "/telehealth/patients", "/tasks/1", "/tasks/999999"]
 
 
 def main() -> None:
