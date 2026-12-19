@@ -5,6 +5,7 @@ import { AgentTracePage } from "./pages/AgentTracePage";
 import { B2BPage } from "./pages/B2BPage";
 import { B2CPage } from "./pages/B2CPage";
 import { DeliveryPage } from "./pages/DeliveryPage";
+import { EvaluationPage } from "./pages/EvaluationPage";
 import { LogAnalyzerPage } from "./pages/LogAnalyzerPage";
 import { OperationsPage } from "./pages/OperationsPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -38,6 +39,7 @@ const NAV: { group: string; items: Record<string, Screen> }[] = [
     group: "Software factory",
     items: {
       agents: { label: "Agent Trace", Page: AgentTracePage, icon: "⟲" },
+      evaluation: { label: "Evaluation", Page: EvaluationPage, icon: "✓" },
       delivery: { label: "Delivery (DORA)", Page: DeliveryPage, icon: "⇡" },
       reliability: { label: "Reliability (SRE)", Page: OperationsPage, icon: "◎" },
       logs: { label: "Log Analyzer", Page: LogAnalyzerPage, icon: "≣" },

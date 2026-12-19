@@ -6,6 +6,11 @@ import b2bDme from "./data/b2b_dme.json";
 import b2c from "./data/b2c.json";
 import compare from "./data/compare.json";
 import delivery from "./data/delivery.json";
+import evalDataset from "./data/eval_dataset.json";
+import evalDatasets from "./data/eval_datasets.json";
+import evalLeaderboard from "./data/eval_leaderboard.json";
+import evalRun from "./data/eval_run.json";
+import evalRuns from "./data/eval_runs.json";
 import meta from "./data/meta.json";
 import missions from "./data/missions.json";
 import overview from "./data/overview.json";
@@ -16,7 +21,7 @@ import runs from "./data/runs.json";
 import value12m from "./data/value_12m.json";
 import value30d from "./data/value_30d.json";
 
-export { b2b, b2bDme, meta, providerListing, run, value12m, value30d };
+export { b2b, b2bDme, evalDataset, evalDatasets, evalLeaderboard, evalRun, evalRuns, meta, providerListing, run, value12m, value30d };
 
 const dora = {
   deployments: 40, deployment_frequency_per_week: 9, lead_time_hours: 20,
@@ -50,6 +55,11 @@ const routes: [RegExp, unknown][] = [
   [/\/insights\/b2b/, b2b],
   [/\/insights\/b2c/, b2c],
   [/\/insights\/providers/, providers],
+  [/\/evals\/datasets\/[\w-]+/, evalDataset],
+  [/\/evals\/datasets/, evalDatasets],
+  [/\/evals\/runs\/\d+/, evalRun],
+  [/\/evals\/runs/, evalRuns],
+  [/\/evals\/leaderboard/, evalLeaderboard],
   [/\/agents\/missions/, missions],
   [/\/agents\/providers/, providerListing],
   [/\/agents\/compare/, compare],
@@ -72,6 +82,8 @@ const routes: [RegExp, unknown][] = [
 export function mockApi(overrides: [RegExp, unknown][] = []) {
   return vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
     const url = String(input);
+    if (init?.method === "POST" && /\/evals\/runs$/.test(url))
+      return Promise.resolve(new Response(JSON.stringify({ runs: [evalRun.id] }), { status: 202 }));
     if (init?.method === "POST" && /\/agents\/runs$/.test(url))
       return Promise.resolve(new Response(JSON.stringify({ id: run.id, status: "queued" }), { status: 202 }));
     const body = [...overrides, ...routes].find(([re]) => re.test(url))![1];

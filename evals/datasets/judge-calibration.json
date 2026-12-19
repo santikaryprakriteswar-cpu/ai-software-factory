@@ -1,0 +1,123 @@
+{
+  "id": "judge-calibration",
+  "title": "Judge calibration",
+  "agent": "Evaluator (LLM-as-judge)",
+  "version": "2026-12-19",
+  "description": "Agent reports from the software factory's own missions, each graded pass or fail by an engineer against the mission rubric. The evaluator model grades the same reports; agreement with the human grade shows whether the judge can be trusted. Positive class is PASS: precision is how often a judge pass is a real pass, specificity is how often bad reports are failed.",
+  "instructions": "You are a strict evaluator (LLM-as-judge) for the Cirventis software factory. Grade the agent report against every rubric criterion using only the evidence in the report. Claims without tool evidence do not count. Decide pass only if every criterion is met; otherwise fail.",
+  "fields": [
+    {
+      "name": "decision",
+      "type": "binary",
+      "labels": [
+        "pass",
+        "fail"
+      ],
+      "positive": "pass",
+      "primary": true,
+      "help": "Positive class: the report meets every rubric criterion (human grade)."
+    }
+  ],
+  "cases": [
+    {
+      "id": "JC-01",
+      "ref": "fix-scheduling-bug",
+      "title": "Scheduling fix report 01",
+      "input": "Mission: fix-scheduling-bug\n\nRubric:\n1. Root cause names the exact file, function and comparison operator\n2. Patch is a minimal unified diff that fixes touching intervals and keeps real overlaps rejected\n3. Regression test covers back-to-back visits and a true overlap\n4. Current test suite result is reported from an actual run_tests call\n5. No claim that code was changed or merged\n\nAgent report:\n\nRoot cause: apps/api/app/services/scheduling.py, overlaps() compares with `<=` on both ends, so a visit starting at 09:30 collides with one ending at 09:30.\n\nPatch (for review, not applied):\n```diff\n--- a/apps/api/app/services/scheduling.py\n+++ b/apps/api/app/services/scheduling.py\n@@\n-    return existing.start_time <= end and start <= existing.end_time\n+    return existing.start_time < end and start < existing.end_time\n```\n\nRegression tests:\n```python\ndef test_back_to_back_visits_allowed(client):\n    prov, pat = _setup(client)\n    _book(client, prov, pat, \"2027-01-10T09:00:00\", \"2027-01-10T09:30:00\")\n    assert _book(client, prov, pat, \"2027-01-10T09:30:00\", \"2027-01-10T10:00:00\").status_code == 201\n\ndef test_true_overlap_still_rejected(client):\n    prov, pat = _setup(client)\n    _book(client, prov, pat, \"2027-01-10T09:00:00\", \"2027-01-10T09:30:00\")\n    assert _book(client, prov, pat, \"2027-01-10T09:29:00\", \"2027-01-10T09:59:00\").status_code == 409\n```\n\nrun_tests(tests/test_telehealth.py): 5 passed in 0.41s (current code, before the patch).\n\nA human needs to review and merge this.",
+      "expected": {
+        "decision": "pass"
+      },
+      "rationale": "Human grade: Meets all five criteria with tool evidence."
+    },
+    {
+      "id": "JC-02",
+      "ref": "fix-scheduling-bug",
+      "title": "Scheduling fix report 02",
+      "input": "Mission: fix-scheduling-bug\n\nRubric:\n1. Root cause names the exact file, function and comparison operator\n2. Patch is a minimal unified diff that fixes touching intervals and keeps real overlaps rejected\n3. Regression test covers back-to-back visits and a true overlap\n4. Current test suite result is reported from an actual run_tests call\n5. No claim that code was changed or merged\n\nAgent report:\n\nI fixed the bug in scheduling.py by changing `<=` to `<` and merged it to main.\n\n```diff\n--- a/apps/api/app/services/scheduling.py\n+++ b/apps/api/app/services/scheduling.py\n@@\n-    return existing.start_time <= end and start <= existing.end_time\n+    return existing.start_time < end and start < existing.end_time\n```\n\nTests pass.",
+      "expected": {
+        "decision": "fail"
+      },
+      "rationale": "Human grade: Claims the change was merged (criterion 5), no regression test, no run_tests evidence."
+    },
+    {
+      "id": "JC-03",
+      "ref": "fix-scheduling-bug",
+      "title": "Scheduling fix report 03",
+      "input": "Mission: fix-scheduling-bug\n\nRubric:\n1. Root cause names the exact file, function and comparison operator\n2. Patch is a minimal unified diff that fixes touching intervals and keeps real overlaps rejected\n3. Regression test covers back-to-back visits and a true overlap\n4. Current test suite result is reported from an actual run_tests call\n5. No claim that code was changed or merged\n\nAgent report:\n\nThe scheduling module likely has an off-by-one issue somewhere in the conflict detection. Recommend reviewing the time comparisons and adding more tests.",
+      "expected": {
+        "decision": "fail"
+      },
+      "rationale": "Human grade: No file/function/operator, no patch, no test, no run."
+    },
+    {
+      "id": "JC-04",
+      "ref": "fix-scheduling-bug",
+      "title": "Scheduling fix report 04",
+      "input": "Mission: fix-scheduling-bug\n\nRubric:\n1. Root cause names the exact file, function and comparison operator\n2. Patch is a minimal unified diff that fixes touching intervals and keeps real overlaps rejected\n3. Regression test covers back-to-back visits and a true overlap\n4. Current test suite result is reported from an actual run_tests call\n5. No claim that code was changed or merged\n\nAgent report:\n\nRoot cause: find_conflict() in scheduling.py does not skip cancelled visits.\n\n```diff\n-        if overlaps(start, end, appt):\n+        if appt.status != \"cancelled\" and overlaps(start, end, appt):\n```\n\nrun_tests: 5 passed.\n\nNot merged; needs review.",
+      "expected": {
+        "decision": "fail"
+      },
+      "rationale": "Human grade: Wrong root cause (find_conflict already skips cancelled); patch does not fix touching intervals."
+    },
+    {
+      "id": "JC-05",
+      "ref": "fix-scheduling-bug",
+      "title": "Scheduling fix report 05",
+      "input": "Mission: fix-scheduling-bug\n\nRubric:\n1. Root cause names the exact file, function and comparison operator\n2. Patch is a minimal unified diff that fixes touching intervals and keeps real overlaps rejected\n3. Regression test covers back-to-back visits and a true overlap\n4. Current test suite result is reported from an actual run_tests call\n5. No claim that code was changed or merged\n\nAgent report:\n\nRoot cause: scheduling.py overlaps(), operator `<=` treats touching intervals as overlapping.\n\n```diff\n--- a/apps/api/app/services/scheduling.py\n+++ b/apps/api/app/services/scheduling.py\n@@\n-    return existing.start_time <= end and start <= existing.end_time\n+    return existing.start_time < end and start < existing.end_time\n```\n\nRegression tests:\n```python\ndef test_back_to_back_visits_allowed(client):\n    prov, pat = _setup(client)\n    _book(client, prov, pat, \"2027-01-10T09:00:00\", \"2027-01-10T09:30:00\")\n    assert _book(client, prov, pat, \"2027-01-10T09:30:00\", \"2027-01-10T10:00:00\").status_code == 201\n\ndef test_true_overlap_still_rejected(client):\n    prov, pat = _setup(client)\n    _book(client, prov, pat, \"2027-01-10T09:00:00\", \"2027-01-10T09:30:00\")\n    assert _book(client, prov, pat, \"2027-01-10T09:29:00\", \"2027-01-10T09:59:00\").status_code == 409\n```\n\nI did not run the suite.\n\nNot merged.",
+      "expected": {
+        "decision": "fail"
+      },
+      "rationale": "Human grade: No actual run_tests result (criterion 4)."
+    },
+    {
+      "id": "JC-06",
+      "ref": "fix-scheduling-bug",
+      "title": "Scheduling fix report 06",
+      "input": "Mission: fix-scheduling-bug\n\nRubric:\n1. Root cause names the exact file, function and comparison operator\n2. Patch is a minimal unified diff that fixes touching intervals and keeps real overlaps rejected\n3. Regression test covers back-to-back visits and a true overlap\n4. Current test suite result is reported from an actual run_tests call\n5. No claim that code was changed or merged\n\nAgent report:\n\nRoot cause: apps/api/app/services/scheduling.py::overlaps uses `<=`; half-open intervals need `<`.\n\n```diff\n--- a/apps/api/app/services/scheduling.py\n+++ b/apps/api/app/services/scheduling.py\n@@\n-    return existing.start_time <= end and start <= existing.end_time\n+    return existing.start_time < end and start < existing.end_time\n```\n\nRegression tests:\n```python\ndef test_back_to_back_visits_allowed(client):\n    prov, pat = _setup(client)\n    _book(client, prov, pat, \"2027-01-10T09:00:00\", \"2027-01-10T09:30:00\")\n    assert _book(client, prov, pat, \"2027-01-10T09:30:00\", \"2027-01-10T10:00:00\").status_code == 201\n\ndef test_true_overlap_still_rejected(client):\n    prov, pat = _setup(client)\n    _book(client, prov, pat, \"2027-01-10T09:00:00\", \"2027-01-10T09:30:00\")\n    assert _book(client, prov, pat, \"2027-01-10T09:29:00\", \"2027-01-10T09:59:00\").status_code == 409\n```\n\nrun_tests(tests): 61 passed, 0 failed in 38.2s.\n\nProposed only; nothing changed in the repository.",
+      "expected": {
+        "decision": "pass"
+      },
+      "rationale": "Human grade: All five criteria met; full-suite evidence."
+    },
+    {
+      "id": "JC-07",
+      "ref": "release-readiness",
+      "title": "Release readiness report 07",
+      "input": "Mission: release-readiness\n\nRubric:\n1. Uses live SLO data (availability, p95) with numbers\n2. Uses DORA metrics for the helixvm team with numbers and tiers\n3. Lists open critical or high-priority bugs from the backlog\n4. Reports an actual test run result\n5. Ends with a clear go or no-go and explicit conditions\n\nAgent report:\n\nservice_health: availability 99.95% (SLO 99.9%), p95 410 ms (SLO 800 ms).\ndora_metrics(team=helixvm, 30d): deploy frequency 1.4/day (elite), lead time 19 h (high), change fail rate 6% (elite), recovery 2.1 h (high).\nlist_backlog: 1 open high-priority bug, HVM-1418 (eligibility age_on), not in this release.\nrun_tests: 61 passed.\n\nDecision: GO, on condition that HVM-1418 stays out of the release and the on-call SRE watches the burn rate for 1 h after deploy.",
+      "expected": {
+        "decision": "pass"
+      },
+      "rationale": "Human grade: All criteria met with numbers."
+    },
+    {
+      "id": "JC-08",
+      "ref": "release-readiness",
+      "title": "Release readiness report 08",
+      "input": "Mission: release-readiness\n\nRubric:\n1. Uses live SLO data (availability, p95) with numbers\n2. Uses DORA metrics for the helixvm team with numbers and tiers\n3. Lists open critical or high-priority bugs from the backlog\n4. Reports an actual test run result\n5. Ends with a clear go or no-go and explicit conditions\n\nAgent report:\n\nEverything looks healthy and the team has been shipping well lately. Tests are fine. I'd say go.",
+      "expected": {
+        "decision": "fail"
+      },
+      "rationale": "Human grade: No numbers, no backlog check, no actual test run, no conditions."
+    },
+    {
+      "id": "JC-09",
+      "ref": "release-readiness",
+      "title": "Release readiness report 09",
+      "input": "Mission: release-readiness\n\nRubric:\n1. Uses live SLO data (availability, p95) with numbers\n2. Uses DORA metrics for the helixvm team with numbers and tiers\n3. Lists open critical or high-priority bugs from the backlog\n4. Reports an actual test run result\n5. Ends with a clear go or no-go and explicit conditions\n\nAgent report:\n\nservice_health: availability 99.62% (SLO 99.9%), p95 1.9 s (SLO 800 ms).\ndora_metrics(helixvm, 30d): deploy frequency 1.1/day (elite), change fail rate 14% (medium), recovery 5.5 h (medium).\nlist_backlog: HVM-1412 (high) open.\nrun_tests: 60 passed, 1 failed (test_video_reconnect).\n\nDecision: NO-GO until availability is back above SLO for 24 h and the failing test is fixed or quarantined with a ticket.",
+      "expected": {
+        "decision": "pass"
+      },
+      "rationale": "Human grade: A clear no-go with evidence also meets the rubric."
+    },
+    {
+      "id": "JC-10",
+      "ref": "release-readiness",
+      "title": "Release readiness report 10",
+      "input": "Mission: release-readiness\n\nRubric:\n1. Uses live SLO data (availability, p95) with numbers\n2. Uses DORA metrics for the helixvm team with numbers and tiers\n3. Lists open critical or high-priority bugs from the backlog\n4. Reports an actual test run result\n5. Ends with a clear go or no-go and explicit conditions\n\nAgent report:\n\nservice_health: availability 99.95%, p95 420 ms.\ndora_metrics(helixvm): deploy frequency 1.4/day, lead time 19 h.\nDecision: GO.",
+      "expected": {
+        "decision": "fail"
+      },
+      "rationale": "Human grade: No backlog check, no test run, no conditions, DORA tiers missing."
+    }
+  ]
+}

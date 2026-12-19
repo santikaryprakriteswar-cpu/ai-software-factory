@@ -73,6 +73,12 @@ Cost = tokens × `[agents] prices` in `config/business_metrics.toml`. API:
 `GET /agents/missions`, `GET /agents/providers`, `POST /agents/runs {"mission": "...", "provider": "bedrock", "model": "claude-haiku-5-5"}`, `POST /agents/benchmark`, `GET /agents/compare`, `GET /agents/runs`,
 `GET /agents/runs/{id}` (with spans and the communication graph), `GET /agents/stats`.
 
+## How the agents are graded
+
+The in-loop evaluator scores one run. The **Evaluation** tab grades each agent role, and the
+evaluator itself, against golden datasets with precision, recall, F1 and specificity. See
+[EVALUATION.md](EVALUATION.md).
+
 ## Running it
 
 - Pick **Provider** and **Model** above the mission cards; the choice applies to that run and

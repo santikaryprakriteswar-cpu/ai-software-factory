@@ -1,0 +1,46 @@
+{
+ "rows": [
+  {
+   "run_id": 1,
+   "dataset": "bug-localization",
+   "dataset_version": "2026-12-19 \u00b7 bbf60131eece",
+   "provider": "openai",
+   "provider_name": "OpenAI API",
+   "model_plan": "gpt-6-luna",
+   "model_name": "GPT-6 Luna",
+   "model": "gpt-6-luna",
+   "precision": 0.8333,
+   "recall": 1.0,
+   "f1": 0.9091,
+   "specificity": 0.8571,
+   "accuracy": 0.9167,
+   "kappa": 0.8333,
+   "case_accuracy": 0.9167,
+   "errors": 0,
+   "avg_latency_ms": 17.6,
+   "cost_usd": 0.0009,
+   "finished_at": "2026-12-19T21:01:54.019904Z"
+  },
+  {
+   "run_id": 2,
+   "dataset": "release-gate",
+   "dataset_version": "2026-12-19 \u00b7 0af128b95b09",
+   "provider": "anthropic",
+   "provider_name": "Anthropic API",
+   "model_plan": "claude-haiku-5-5",
+   "model_name": "Claude Haiku 5.5",
+   "model": "claude-haiku-5-5",
+   "precision": 0.8571,
+   "recall": 0.8571,
+   "f1": 0.8571,
+   "specificity": 0.8571,
+   "accuracy": 0.8571,
+   "kappa": 0.7143,
+   "case_accuracy": 0.8571,
+   "errors": 0,
+   "avg_latency_ms": 14.6,
+   "cost_usd": 0.00105,
+   "finished_at": "2026-12-19T21:01:54.119121Z"
+  }
+ ]
+}

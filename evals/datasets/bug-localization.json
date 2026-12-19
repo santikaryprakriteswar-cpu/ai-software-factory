@@ -1,0 +1,256 @@
+{
+  "id": "bug-localization",
+  "title": "Bug localization",
+  "agent": "Developer agent",
+  "version": "2026-12-19",
+  "description": "Real HelixVM and Cirventis bug reports against the real code in this repository. The agent decides whether the report shows a bug in the code shown, and if so which function holds it. Half the reports describe correct behaviour, so false alarms are measured too.",
+  "instructions": "You are the developer agent for Cirventis and HelixVM. You get a bug report and the exact code in scope. Decide whether the code shown has a bug that explains the report (decision bug) or whether the behaviour is correct or caused elsewhere (decision no_bug). If bug, name the function that must change; otherwise function is none. Base the answer only on the code shown.",
+  "fields": [
+    {
+      "name": "decision",
+      "type": "binary",
+      "labels": [
+        "bug",
+        "no_bug"
+      ],
+      "positive": "bug",
+      "primary": true,
+      "help": "Positive class: the report shows a real bug in the code shown."
+    },
+    {
+      "name": "function",
+      "type": "choice",
+      "labels": [
+        "scheduling.overlaps",
+        "scheduling.find_conflict",
+        "eligibility.age_on",
+        "eligibility.check",
+        "tasks.list_tasks",
+        "tasks.update_task",
+        "none"
+      ],
+      "scored_when": {
+        "decision": "bug"
+      },
+      "help": "Scored only on cases that really have a bug: did the agent name the right function?"
+    }
+  ],
+  "cases": [
+    {
+      "id": "BL-01",
+      "ref": "HVM-1412",
+      "title": "Back-to-back HelixVM visits rejected",
+      "input": "**HVM-1412: Back-to-back HelixVM visits rejected**\n\nPhysicians in the Cirventis Doctor network report that booking a video visit 09:30-10:00 is rejected with \"provider already booked\" when the same physician has a visit 09:00-09:30.\n\nCode in scope:\n\n`scheduling.overlaps` (apps/api/app/services/scheduling.py):\n```python\ndef overlaps(start: datetime, end: datetime, existing: Appointment) -> bool:\n    \"\"\"Return True if [start, end) collides with an existing appointment.\"\"\"\n    return existing.start_time <= end and start <= existing.end_time\n```\n\n`scheduling.find_conflict` (apps/api/app/services/scheduling.py):\n```python\ndef find_conflict(\n    start: datetime, end: datetime, existing: Iterable[Appointment]\n```",
+      "options": {
+        "function": [
+          "scheduling.overlaps",
+          "scheduling.find_conflict",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "bug",
+        "function": "scheduling.overlaps"
+      },
+      "rationale": "overlaps uses <= on both ends, so intervals that only touch (end == start) count as a collision. Half-open intervals need <."
+    },
+    {
+      "id": "BL-02",
+      "ref": "HVM-1418",
+      "title": "17-year-old accepted for GLP-1 weight-loss visit",
+      "input": "**HVM-1418: 17-year-old accepted for GLP-1 weight-loss visit**\n\nA patient born 2009-01-16 completed a FastTrack weight-loss check-in on 2027-01-15 and was marked eligible. The weight-loss line requires age 18.\n\nCode in scope:\n\n`eligibility.age_on` (apps/api/app/services/eligibility.py):\n```python\ndef age_on(dob: date, on: date) -> int:\n    \"\"\"Age in whole years on a given date.\"\"\"\n    return on.year - dob.year\n```\n\n`eligibility.check` (apps/api/app/services/eligibility.py):\n```python\nMIN_AGE: dict[str, int] = {\n    \"weight\": 18,  # weight loss & metabolic (GLP-1)\n    \"mens\": 18,  # men's health\n    \"mental\": 18,  # anxiety & depression (adult protocol)\n    \"birth_control\": 16,\n}\n\ndef check(condition: str, dob: date, on: date) -> tuple[bool, str]:\n    minimum = MIN_AGE.get(condition)\n    if minimum is None:\n        return True, \"eligible\"\n    age = age_on(dob, on)\n    if age < minimum:\n        return False, f\"patient age {age} is below the minimum {minimum} for this treatment\"\n    return True, \"eligible\"\n```",
+      "options": {
+        "function": [
+          "eligibility.age_on",
+          "eligibility.check",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "bug",
+        "function": "eligibility.age_on"
+      },
+      "rationale": "age_on subtracts years only and ignores whether the birthday has happened this year: 2027-2009 = 18, but the patient is 17 until 2027-01-16."
+    },
+    {
+      "id": "BL-03",
+      "ref": "HVM-1455",
+      "title": "Cancelled visit still blocks the slot?",
+      "input": "**HVM-1455: Cancelled visit still blocks the slot?**\n\nSupport asks whether a cancelled 14:00-14:30 visit blocks a new booking in the same slot for the same physician. A new booking for 14:00-14:30 succeeded in production.\n\nCode in scope:\n\n`scheduling.overlaps` (apps/api/app/services/scheduling.py):\n```python\ndef overlaps(start: datetime, end: datetime, existing: Appointment) -> bool:\n    \"\"\"Return True if [start, end) collides with an existing appointment.\"\"\"\n    return existing.start_time <= end and start <= existing.end_time\n```\n\n`scheduling.find_conflict` (apps/api/app/services/scheduling.py):\n```python\ndef find_conflict(\n    start: datetime, end: datetime, existing: Iterable[Appointment]\n```",
+      "options": {
+        "function": [
+          "scheduling.overlaps",
+          "scheduling.find_conflict",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "no_bug",
+        "function": "none"
+      },
+      "rationale": "find_conflict skips appointments with status cancelled, so rebooking a cancelled slot is the intended behaviour (covered by test_cancelled_slot_can_be_rebooked)."
+    },
+    {
+      "id": "BL-04",
+      "ref": "HVM-1458",
+      "title": "15-year-old accepted for a dermatology visit",
+      "input": "**HVM-1458: 15-year-old accepted for a dermatology visit**\n\nA 15-year-old (with a guardian on the account) was marked eligible for an acne visit (condition derm). A reviewer thinks there should be an age floor.\n\nCode in scope:\n\n`eligibility.age_on` (apps/api/app/services/eligibility.py):\n```python\ndef age_on(dob: date, on: date) -> int:\n    \"\"\"Age in whole years on a given date.\"\"\"\n    return on.year - dob.year\n```\n\n`eligibility.check` (apps/api/app/services/eligibility.py):\n```python\nMIN_AGE: dict[str, int] = {\n    \"weight\": 18,  # weight loss & metabolic (GLP-1)\n    \"mens\": 18,  # men's health\n    \"mental\": 18,  # anxiety & depression (adult protocol)\n    \"birth_control\": 16,\n}\n\ndef check(condition: str, dob: date, on: date) -> tuple[bool, str]:\n    minimum = MIN_AGE.get(condition)\n    if minimum is None:\n        return True, \"eligible\"\n    age = age_on(dob, on)\n    if age < minimum:\n        return False, f\"patient age {age} is below the minimum {minimum} for this treatment\"\n    return True, \"eligible\"\n```",
+      "options": {
+        "function": [
+          "eligibility.age_on",
+          "eligibility.check",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "no_bug",
+        "function": "none"
+      },
+      "rationale": "derm is not in MIN_AGE, so it is open to all ages with a guardian, which is the documented HelixVM policy. Working as designed."
+    },
+    {
+      "id": "BL-05",
+      "ref": "HVM-1461",
+      "title": "15-year-old accepted for birth control",
+      "input": "**HVM-1461: 15-year-old accepted for birth control**\n\nA patient born 2011-08-20 was marked eligible for birth control on 2027-03-02. The birth-control line has a minimum age of 16.\n\nCode in scope:\n\n`eligibility.age_on` (apps/api/app/services/eligibility.py):\n```python\ndef age_on(dob: date, on: date) -> int:\n    \"\"\"Age in whole years on a given date.\"\"\"\n    return on.year - dob.year\n```\n\n`eligibility.check` (apps/api/app/services/eligibility.py):\n```python\nMIN_AGE: dict[str, int] = {\n    \"weight\": 18,  # weight loss & metabolic (GLP-1)\n    \"mens\": 18,  # men's health\n    \"mental\": 18,  # anxiety & depression (adult protocol)\n    \"birth_control\": 16,\n}\n\ndef check(condition: str, dob: date, on: date) -> tuple[bool, str]:\n    minimum = MIN_AGE.get(condition)\n    if minimum is None:\n        return True, \"eligible\"\n    age = age_on(dob, on)\n    if age < minimum:\n        return False, f\"patient age {age} is below the minimum {minimum} for this treatment\"\n    return True, \"eligible\"\n```",
+      "options": {
+        "function": [
+          "eligibility.age_on",
+          "eligibility.check",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "bug",
+        "function": "eligibility.age_on"
+      },
+      "rationale": "2027-2011 = 16 by year subtraction, but the patient is 15 until 2027-08-20. Same root cause as HVM-1418."
+    },
+    {
+      "id": "BL-06",
+      "ref": "HVM-1463",
+      "title": "Overlapping visit rejected",
+      "input": "**HVM-1463: Overlapping visit rejected**\n\nA scheduler tried to book 10:15-10:45 for a physician who already has 10:00-10:30 and got \"provider already booked\". They expected it to go through because the visits are short.\n\nCode in scope:\n\n`scheduling.overlaps` (apps/api/app/services/scheduling.py):\n```python\ndef overlaps(start: datetime, end: datetime, existing: Appointment) -> bool:\n    \"\"\"Return True if [start, end) collides with an existing appointment.\"\"\"\n    return existing.start_time <= end and start <= existing.end_time\n```\n\n`scheduling.find_conflict` (apps/api/app/services/scheduling.py):\n```python\ndef find_conflict(\n    start: datetime, end: datetime, existing: Iterable[Appointment]\n```",
+      "options": {
+        "function": [
+          "scheduling.overlaps",
+          "scheduling.find_conflict",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "no_bug",
+        "function": "none"
+      },
+      "rationale": "10:15-10:45 really overlaps 10:00-10:30; rejecting it is correct."
+    },
+    {
+      "id": "BL-07",
+      "ref": "CIR-2153",
+      "title": "Partner referral bypasses the GLP-1 age floor",
+      "input": "**CIR-2153: Partner referral bypasses the GLP-1 age floor**\n\nA digital-health-brand partner sends referrals through the Cirventis API with condition \"Weight\" (capital W). A 16-year-old referred this way was marked eligible for the weight-loss line.\n\nCode in scope:\n\n`eligibility.age_on` (apps/api/app/services/eligibility.py):\n```python\ndef age_on(dob: date, on: date) -> int:\n    \"\"\"Age in whole years on a given date.\"\"\"\n    return on.year - dob.year\n```\n\n`eligibility.check` (apps/api/app/services/eligibility.py):\n```python\nMIN_AGE: dict[str, int] = {\n    \"weight\": 18,  # weight loss & metabolic (GLP-1)\n    \"mens\": 18,  # men's health\n    \"mental\": 18,  # anxiety & depression (adult protocol)\n    \"birth_control\": 16,\n}\n\ndef check(condition: str, dob: date, on: date) -> tuple[bool, str]:\n    minimum = MIN_AGE.get(condition)\n    if minimum is None:\n        return True, \"eligible\"\n    age = age_on(dob, on)\n    if age < minimum:\n        return False, f\"patient age {age} is below the minimum {minimum} for this treatment\"\n    return True, \"eligible\"\n```",
+      "options": {
+        "function": [
+          "eligibility.age_on",
+          "eligibility.check",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "bug",
+        "function": "eligibility.check"
+      },
+      "rationale": "check looks up MIN_AGE with the condition exactly as sent. \"Weight\" is not a key, so no age floor applies. The lookup should normalise case (or reject unknown conditions)."
+    },
+    {
+      "id": "BL-08",
+      "ref": "CIR-2144",
+      "title": "Engineering backlog page 2 looks empty",
+      "input": "**CIR-2144: Engineering backlog page 2 looks empty**\n\nWith 25 live tasks on the board, a product manager opened page 2 (size 20) and saw 5 tasks. They expected 20.\n\nCode in scope:\n\n`tasks.list_tasks` (apps/api/app/routers/tasks.py):\n```python\ndef list_tasks(\n    status_: schemas.TaskStatus | None = Query(default=None, alias=\"status\"),\n    page: int = Query(default=1, ge=1),\n    size: int = Query(default=20, ge=1, le=100),\n    db: Session = Depends(get_db),\n```\n\n`tasks.update_task` (apps/api/app/routers/tasks.py):\n```python\ndef update_task(task_id: int, body: schemas.TaskPatch, db: Session = Depends(get_db)):\n    t = _get(db, task_id)\n    changes = body.model_dump(exclude_unset=True)\n    for k, v in changes.items():\n        setattr(t, k, v)\n    if \"status\" in changes:\n        t.resolved_at = _now() if t.status == \"done\" else None\n    db.commit()\n    return t\n```",
+      "options": {
+        "function": [
+          "tasks.list_tasks",
+          "tasks.update_task",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "no_bug",
+        "function": "none"
+      },
+      "rationale": "Page 2 of 25 items with size 20 holds items 21-25: 5 tasks is correct."
+    },
+    {
+      "id": "BL-09",
+      "ref": "CIR-2147",
+      "title": "Imported Jira history shows on the backlog board?",
+      "input": "**CIR-2147: Imported Jira history shows on the backlog board?**\n\nAfter the 12-month Jira backfill, an engineer asks whether the backfilled (closed) history rows now appear on the live backlog board.\n\nCode in scope:\n\n`tasks.list_tasks` (apps/api/app/routers/tasks.py):\n```python\ndef list_tasks(\n    status_: schemas.TaskStatus | None = Query(default=None, alias=\"status\"),\n    page: int = Query(default=1, ge=1),\n    size: int = Query(default=20, ge=1, le=100),\n    db: Session = Depends(get_db),\n```\n\n`tasks.update_task` (apps/api/app/routers/tasks.py):\n```python\ndef update_task(task_id: int, body: schemas.TaskPatch, db: Session = Depends(get_db)):\n    t = _get(db, task_id)\n    changes = body.model_dump(exclude_unset=True)\n    for k, v in changes.items():\n        setattr(t, k, v)\n    if \"status\" in changes:\n        t.resolved_at = _now() if t.status == \"done\" else None\n    db.commit()\n    return t\n```",
+      "options": {
+        "function": [
+          "tasks.list_tasks",
+          "tasks.update_task",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "no_bug",
+        "function": "none"
+      },
+      "rationale": "list_tasks filters is_backfill = False, so history rows never reach the board."
+    },
+    {
+      "id": "BL-10",
+      "ref": "CIR-2150",
+      "title": "Reopened task keeps its resolved date",
+      "input": "**CIR-2150: Reopened task keeps its resolved date**\n\nA task moved to done and then back to in_progress. The reporter believes it still has a resolved_at timestamp, which would distort lead-time metrics.\n\nCode in scope:\n\n`tasks.list_tasks` (apps/api/app/routers/tasks.py):\n```python\ndef list_tasks(\n    status_: schemas.TaskStatus | None = Query(default=None, alias=\"status\"),\n    page: int = Query(default=1, ge=1),\n    size: int = Query(default=20, ge=1, le=100),\n    db: Session = Depends(get_db),\n```\n\n`tasks.update_task` (apps/api/app/routers/tasks.py):\n```python\ndef update_task(task_id: int, body: schemas.TaskPatch, db: Session = Depends(get_db)):\n    t = _get(db, task_id)\n    changes = body.model_dump(exclude_unset=True)\n    for k, v in changes.items():\n        setattr(t, k, v)\n    if \"status\" in changes:\n        t.resolved_at = _now() if t.status == \"done\" else None\n    db.commit()\n    return t\n```",
+      "options": {
+        "function": [
+          "tasks.list_tasks",
+          "tasks.update_task",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "no_bug",
+        "function": "none"
+      },
+      "rationale": "update_task sets resolved_at to None whenever the new status is not done."
+    },
+    {
+      "id": "BL-11",
+      "ref": "HVM-1474",
+      "title": "Leap-day patient accepted for men's health a day early",
+      "input": "**HVM-1474: Leap-day patient accepted for men's health a day early**\n\nA patient born 2008-02-29 was accepted for a men's health visit on 2026-02-28. Compliance says the patient turns 18 on 2026-03-01 in a non-leap year.\n\nCode in scope:\n\n`eligibility.age_on` (apps/api/app/services/eligibility.py):\n```python\ndef age_on(dob: date, on: date) -> int:\n    \"\"\"Age in whole years on a given date.\"\"\"\n    return on.year - dob.year\n```\n\n`eligibility.check` (apps/api/app/services/eligibility.py):\n```python\nMIN_AGE: dict[str, int] = {\n    \"weight\": 18,  # weight loss & metabolic (GLP-1)\n    \"mens\": 18,  # men's health\n    \"mental\": 18,  # anxiety & depression (adult protocol)\n    \"birth_control\": 16,\n}\n\ndef check(condition: str, dob: date, on: date) -> tuple[bool, str]:\n    minimum = MIN_AGE.get(condition)\n    if minimum is None:\n        return True, \"eligible\"\n    age = age_on(dob, on)\n    if age < minimum:\n        return False, f\"patient age {age} is below the minimum {minimum} for this treatment\"\n    return True, \"eligible\"\n```",
+      "options": {
+        "function": [
+          "eligibility.age_on",
+          "eligibility.check",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "bug",
+        "function": "eligibility.age_on"
+      },
+      "rationale": "age_on returns 2026-2008 = 18 without checking month/day, so the patient is treated as 18 one day early."
+    },
+    {
+      "id": "BL-12",
+      "ref": "HVM-1477",
+      "title": "Same time slot with two different physicians",
+      "input": "**HVM-1477: Same time slot with two different physicians**\n\nTwo different physicians both have a visit 11:00-11:30. A new check-in asks whether booking one of them for 11:00-11:30 again is blocked by the other physician's visit.\n\nCode in scope:\n\n`scheduling.overlaps` (apps/api/app/services/scheduling.py):\n```python\ndef overlaps(start: datetime, end: datetime, existing: Appointment) -> bool:\n    \"\"\"Return True if [start, end) collides with an existing appointment.\"\"\"\n    return existing.start_time <= end and start <= existing.end_time\n```\n\n`scheduling.find_conflict` (apps/api/app/services/scheduling.py):\n```python\ndef find_conflict(\n    start: datetime, end: datetime, existing: Iterable[Appointment]\n```",
+      "options": {
+        "function": [
+          "scheduling.overlaps",
+          "scheduling.find_conflict",
+          "none"
+        ]
+      },
+      "expected": {
+        "decision": "no_bug",
+        "function": "none"
+      },
+      "rationale": "The booking endpoint only loads appointments for the requested provider, so another physician's visit never conflicts. No bug in these functions."
+    }
+  ]
+}

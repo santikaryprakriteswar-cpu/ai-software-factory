@@ -1,0 +1,129 @@
+{
+  "id": "test-gaps",
+  "title": "Test gap detection",
+  "agent": "Test agent (QA)",
+  "version": "2026-12-19",
+  "description": "Real modules and their real test files in this repository. The test agent marks which candidate behaviours no existing test covers. Ground truth comes from reading the test files. Scored per candidate behaviour: precision is how many flagged gaps are real, recall is how many real gaps were found.",
+  "instructions": "You are the test agent (QA) at Cirventis. For the module below, compare the candidate behaviours with the existing tests. Return the ids of every candidate behaviour that no existing test covers. Do not list behaviours that an existing test already covers.",
+  "fields": [
+    {
+      "name": "uncovered",
+      "type": "multilabel",
+      "labels": "per_case",
+      "primary": true,
+      "help": "Each module x candidate is one decision. Positive class: the behaviour is not covered by a test."
+    }
+  ],
+  "cases": [
+    {
+      "id": "TG-01",
+      "ref": "apps/api/tests/test_eligibility.py",
+      "title": "eligibility.check (HelixVM treatment age floors)",
+      "input": "**eligibility.check (HelixVM treatment age floors)**\n\nExisting tests in apps/api/tests/test_eligibility.py:\n- test_adult_treatment_accepts_adult\n- test_adult_treatment_rejects_child\n- test_open_treatment_has_no_age_floor\n\nCandidate behaviours:\n- adult_accepted_for_weight_loss: Adult (36) accepted for the weight-loss line\n- child_rejected_for_weight_loss: Child (12) rejected for the weight-loss line\n- no_floor_for_open_treatment: URI visit for a child has no age floor\n- day_before_18th_birthday: Patient one day before their 18th birthday is rejected for weight loss\n- on_18th_birthday: Patient on their 18th birthday is accepted\n- leap_day_birthday: Patient born on 29 February, checked on 28 February of a non-leap year\n- birth_control_floor_16: Birth control uses its own floor of 16\n- condition_case_insensitive: Condition sent as \"Weight\" by a partner still gets the age floor",
+      "options": {
+        "uncovered": [
+          "adult_accepted_for_weight_loss",
+          "child_rejected_for_weight_loss",
+          "no_floor_for_open_treatment",
+          "day_before_18th_birthday",
+          "on_18th_birthday",
+          "leap_day_birthday",
+          "birth_control_floor_16",
+          "condition_case_insensitive"
+        ]
+      },
+      "expected": {
+        "uncovered": [
+          "day_before_18th_birthday",
+          "on_18th_birthday",
+          "leap_day_birthday",
+          "birth_control_floor_16",
+          "condition_case_insensitive"
+        ]
+      },
+      "rationale": "Not covered by any existing test: day_before_18th_birthday, on_18th_birthday, leap_day_birthday, birth_control_floor_16, condition_case_insensitive. The rest map one-to-one to the tests listed."
+    },
+    {
+      "id": "TG-02",
+      "ref": "apps/api/tests/test_telehealth.py",
+      "title": "Booking a HelixVM visit (POST /telehealth/appointments)",
+      "input": "**Booking a HelixVM visit (POST /telehealth/appointments)**\n\nExisting tests in apps/api/tests/test_telehealth.py:\n- test_book_appointment\n- test_overlapping_appointment_rejected\n- test_end_before_start_rejected\n- test_unknown_provider_404\n- test_cancelled_slot_can_be_rebooked\n\nCandidate behaviours:\n- basic_booking: A free slot can be booked\n- true_overlap_rejected: A partially overlapping visit is rejected\n- end_before_start_rejected: End before start is rejected\n- unknown_provider_404: Unknown physician returns 404\n- cancelled_slot_rebook: A cancelled slot can be booked again\n- back_to_back_allowed: A visit starting exactly when the previous one ends is accepted\n- other_physician_same_time: Another physician's visit at the same time does not conflict\n- unknown_patient_404: Unknown patient returns 404\n- contained_visit_rejected: A visit fully inside an existing visit is rejected",
+      "options": {
+        "uncovered": [
+          "basic_booking",
+          "true_overlap_rejected",
+          "end_before_start_rejected",
+          "unknown_provider_404",
+          "cancelled_slot_rebook",
+          "back_to_back_allowed",
+          "other_physician_same_time",
+          "unknown_patient_404",
+          "contained_visit_rejected"
+        ]
+      },
+      "expected": {
+        "uncovered": [
+          "back_to_back_allowed",
+          "other_physician_same_time",
+          "unknown_patient_404",
+          "contained_visit_rejected"
+        ]
+      },
+      "rationale": "Not covered by any existing test: back_to_back_allowed, other_physician_same_time, unknown_patient_404, contained_visit_rejected. The rest map one-to-one to the tests listed."
+    },
+    {
+      "id": "TG-03",
+      "ref": "apps/api/tests/test_tasks.py",
+      "title": "Engineering backlog API (/tasks)",
+      "input": "**Engineering backlog API (/tasks)**\n\nExisting tests in apps/api/tests/test_tasks.py:\n- test_task_crud\n- test_invalid_status_rejected\n\nCandidate behaviours:\n- create_update_delete: Create, update, read and delete a task\n- invalid_status_rejected: An unknown status is rejected\n- second_page_returns_rest: Page 2 returns the remaining tasks\n- backfill_hidden_from_board: Backfilled Jira history is not listed on the board\n- resolved_at_set_on_done: Moving to done sets resolved_at\n- resolved_at_cleared_on_reopen: Reopening a done task clears resolved_at\n- filter_by_status: ?status=todo returns only todo tasks",
+      "options": {
+        "uncovered": [
+          "create_update_delete",
+          "invalid_status_rejected",
+          "second_page_returns_rest",
+          "backfill_hidden_from_board",
+          "resolved_at_set_on_done",
+          "resolved_at_cleared_on_reopen",
+          "filter_by_status"
+        ]
+      },
+      "expected": {
+        "uncovered": [
+          "second_page_returns_rest",
+          "backfill_hidden_from_board",
+          "resolved_at_set_on_done",
+          "resolved_at_cleared_on_reopen",
+          "filter_by_status"
+        ]
+      },
+      "rationale": "Not covered by any existing test: second_page_returns_rest, backfill_hidden_from_board, resolved_at_set_on_done, resolved_at_cleared_on_reopen, filter_by_status. The rest map one-to-one to the tests listed."
+    },
+    {
+      "id": "TG-04",
+      "ref": "apps/api/tests/test_jira_webhook.py",
+      "title": "Jira webhook (POST /integrations/jira/webhook)",
+      "input": "**Jira webhook (POST /integrations/jira/webhook)**\n\nExisting tests in apps/api/tests/test_jira_webhook.py:\n- test_created_event_creates_task\n- test_updated_event_updates_status\n- test_deleted_event\n- test_missing_key_400\n\nCandidate behaviours:\n- issue_created: issue_created creates a task with key, priority and status\n- issue_updated_status: issue_updated moves the task to done\n- issue_deleted: issue_deleted is handled\n- missing_key_400: Payload without an issue key returns 400\n- wrong_secret_401: Wrong X-Webhook-Secret returns 401 when a secret is configured\n- bug_issue_type: A Jira Bug becomes a task of kind bug\n- onboarding_label: Label onboarding becomes kind onboarding\n- unknown_status_category: Unknown status category falls back to todo",
+      "options": {
+        "uncovered": [
+          "issue_created",
+          "issue_updated_status",
+          "issue_deleted",
+          "missing_key_400",
+          "wrong_secret_401",
+          "bug_issue_type",
+          "onboarding_label",
+          "unknown_status_category"
+        ]
+      },
+      "expected": {
+        "uncovered": [
+          "wrong_secret_401",
+          "bug_issue_type",
+          "onboarding_label",
+          "unknown_status_category"
+        ]
+      },
+      "rationale": "Not covered by any existing test: wrong_secret_401, bug_issue_type, onboarding_label, unknown_status_category. The rest map one-to-one to the tests listed."
+    }
+  ]
+}

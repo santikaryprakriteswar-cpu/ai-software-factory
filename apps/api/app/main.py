@@ -14,6 +14,8 @@ from app.agents.router import router as agents_router
 from app.agents.runner import fail_interrupted_runs
 from app.config import get_settings
 from app.db import Base, engine, ensure_columns
+from app.evals import runner as eval_runner
+from app.evals.router import router as evals_router
 from app.insights.router import router as insights_router
 from app.integrations import jira_webhook
 from app.observability import (
@@ -41,7 +43,7 @@ async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
     ensure_columns()
     clean_aws_env()  # blank AWS_* lines exported from .env would break boto3
-    stale = fail_interrupted_runs()  # runs left "running" by a previous API process
+    stale = fail_interrupted_runs() + eval_runner.fail_interrupted()  # left by a previous API
     if stale:
         logging.getLogger("devpulse.agents").warning(
             "marked %s interrupted agent run(s) failed", stale
@@ -49,7 +51,13 @@ async def lifespan(_: FastAPI):
     yield
 
 
-POLL_PREFIXES = ("/agents/runs", "/agents/stats", "/agents/compare")
+POLL_PREFIXES = (
+    "/agents/runs",
+    "/agents/stats",
+    "/agents/compare",
+    "/evals/runs",
+    "/evals/leaderboard",
+)
 
 
 def _is_poll(method: str, path: str) -> bool:
@@ -136,6 +144,7 @@ def create_app() -> FastAPI:
         dora_router,
         insights_router,
         agents_router,
+        evals_router,
     ):
         app.include_router(r)
     return app

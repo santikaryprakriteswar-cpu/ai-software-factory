@@ -55,6 +55,18 @@ we compare judge score, tool-call success, latency and cost per goal met. Haiku-
 the routine work for cents; we pay for Opus or Astra only where the score says it's worth it."
 Details: [AGENT_FACTORY.md](AGENT_FACTORY.md).
 
+## 0c. How we know the agents are right (4 min) · *Change fail rate, trust*
+**Screen:** Evaluation. **Before:** run "Evaluate on all 6 datasets" once on Haiku 5.5 and once
+on another provider so the leaderboard has rows.
+1. Open **Release go / no-go**: show the written release policy and a golden case with its rationale.
+2. Open the latest run: precision, recall, F1, specificity, the confusion matrix. "A false
+   alarm costs us a delayed release; a miss costs us an incident. We watch both."
+3. Open a wrong case: prompt, answer, expected, why. "Every grade is traceable."
+4. **Judge calibration**: "The judge that decides when an agent is done is itself graded against
+   human grades. If kappa drops, we stop trusting the loop."
+5. Leaderboard: same golden set across Anthropic, Bedrock, OpenAI and Ollama.
+Details and what to confirm first: [EVALUATION.md](EVALUATION.md).
+
 ## 1. Bug fix, test-first: compliance bug (5 min) · *Bug turnaround*
 **Jira:** "Weight-loss eligibility accepts a patient the day before their 18th birthday" (Highest, HVM-1418).
 **Prompt:** `/fix-bug HVM-1418`

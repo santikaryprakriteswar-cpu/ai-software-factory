@@ -94,3 +94,11 @@ Nothing on that tab comes from the estimates above, except:
 - `[est]` Bedrock on-demand rates for Llama 4 Maverick ($0.24 / $0.97 per M tokens) and Nova 2
   Lite ($0.30 / $2.50). Confirm them on aws.amazon.com/bedrock/pricing for your region. Claude on
   Bedrock is priced at Anthropic list price; check your AWS bill.
+
+## Evaluation datasets
+
+The Evaluation tab shows only real eval runs. Its golden labels live in `evals/datasets/*.json`,
+not in this file. Code cases quote this repository; story, alert, release and report texts
+were written for DevPulse, and the labels (including the human grades in judge-calibration)
+were set by the author. Replace or confirm them before calling a score measured; see
+[EVALUATION.md](EVALUATION.md).

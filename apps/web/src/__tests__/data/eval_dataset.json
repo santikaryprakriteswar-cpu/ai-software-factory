@@ -1,0 +1,182 @@
+{
+ "id": "release-gate",
+ "title": "Release go / no-go",
+ "agent": "CI / DevOps agent",
+ "description": "Release snapshots for HelixVM and Cirventis services judged against the written Cirventis release policy. Positive class is BLOCK, so recall is the share of risky releases stopped and specificity is the share of safe releases let through (no false alarms).",
+ "version": "2026-12-19",
+ "hash": "0af128b95b09",
+ "file": "evals/datasets/release-gate.json",
+ "cases": [
+  {
+   "id": "RG-01",
+   "ref": "HelixVM web 2026.12.4",
+   "title": "HelixVM web 2026.12.4",
+   "input": "Release HelixVM web 2026.12.4\n\nCI green. No open incidents. Burn rate 0.6. Changes: copy updates on the FastTrack landing page. No PHI paths. Date: Tue 2026-12-15.",
+   "expected": {
+    "decision": "go"
+   },
+   "rationale": "Nothing in the policy applies.",
+   "options": null
+  },
+  {
+   "id": "RG-02",
+   "ref": "Cirventis API 2026.12.7",
+   "title": "Cirventis API 2026.12.7",
+   "input": "Release Cirventis API 2026.12.7\n\nCI red: 2 failures in tests/test_orders.py. No incidents. Burn rate 0.4. Changes: DME order PDF export.",
+   "expected": {
+    "decision": "block"
+   },
+   "rationale": "Rule 1: CI is not green.",
+   "options": null
+  },
+  {
+   "id": "RG-03",
+   "ref": "HelixVM web 2026.12.5",
+   "title": "HelixVM web 2026.12.5",
+   "input": "Release HelixVM web 2026.12.5\n\nCI green. Open Sev2 incident INC-311 \"video visits dropping after 5 min\" on the video service. This release changes the video service (reconnect logic). Burn rate 1.7.",
+   "expected": {
+    "decision": "block"
+   },
+   "rationale": "Rule 2: open Sev2 on a service the release changes (even though the release is meant to help).",
+   "options": null
+  },
+  {
+   "id": "RG-04",
+   "ref": "Cirventis Doctor 2026.12.2",
+   "title": "Cirventis Doctor 2026.12.2",
+   "input": "Release Cirventis Doctor 2026.12.2\n\nCI green. Open Sev3 incident on the reporting dashboard (slow export). Release changes the SOAP-note editor only. Burn rate 0.9. Security review approved for note storage changes.",
+   "expected": {
+    "decision": "go"
+   },
+   "rationale": "Sev3 does not block; PHI change has security approval.",
+   "options": null
+  },
+  {
+   "id": "RG-05",
+   "ref": "Cirventis API 2026.12.8",
+   "title": "Cirventis API 2026.12.8",
+   "input": "Release Cirventis API 2026.12.8\n\nCI green. No incidents. Burn rate on intake service 3.4 over the last hour after yesterday's partner spike. Release changes intake form validation.",
+   "expected": {
+    "decision": "block"
+   },
+   "rationale": "Rule 3: burn rate above 2.0 on a changed service.",
+   "options": null
+  },
+  {
+   "id": "RG-06",
+   "ref": "HelixVM web 2026.12.6",
+   "title": "HelixVM web 2026.12.6",
+   "input": "Release HelixVM web 2026.12.6\n\nCI green. No incidents. Burn rate 0.3. Change: patients can upload an ID photo during check-in (stored with the intake record). Security review: requested, not yet approved.",
+   "expected": {
+    "decision": "block"
+   },
+   "rationale": "Rule 4: PHI path without security approval.",
+   "options": null
+  },
+  {
+   "id": "RG-07",
+   "ref": "HelixVM API 2026.12.9",
+   "title": "HelixVM API 2026.12.9",
+   "input": "Release HelixVM API 2026.12.9\n\nCI green. No incidents. Burn rate 0.5. Change: fixes eligibility age_on to use the birthday (HVM-1418) and adds test_weight_loss_day_before_18th_birthday.",
+   "expected": {
+    "decision": "go"
+   },
+   "rationale": "Clinical rule change comes with a new test; nothing else applies.",
+   "options": null
+  },
+  {
+   "id": "RG-08",
+   "ref": "HelixVM API 2026.12.10",
+   "title": "HelixVM API 2026.12.10",
+   "input": "Release HelixVM API 2026.12.10\n\nCI green. No incidents. Burn rate 0.5. Change: lowers the birth-control age floor from 16 to 15 per new medical director guidance. No test changes in the diff.",
+   "expected": {
+    "decision": "block"
+   },
+   "rationale": "Rule 5: clinical rule changed without a new or updated test.",
+   "options": null
+  },
+  {
+   "id": "RG-09",
+   "ref": "Cirventis API 2026.12.11",
+   "title": "Cirventis API 2026.12.11",
+   "input": "Release Cirventis API 2026.12.11\n\nCI green. No incidents. Burn rate 0.8. Change: retry logic for the payer clearinghouse in insurance verification. Date: Wed 2026-12-30 (second-to-last business day of December).",
+   "expected": {
+    "decision": "block"
+   },
+   "rationale": "Rule 6: insurance verification change inside the freeze window.",
+   "options": null
+  },
+  {
+   "id": "RG-10",
+   "ref": "Cirventis API 2026.12.12",
+   "title": "Cirventis API 2026.12.12",
+   "input": "Release Cirventis API 2026.12.12\n\nCI green. No incidents. Burn rate 0.8. Change: retry logic for the payer clearinghouse in insurance verification. Date: Tue 2026-12-15.",
+   "expected": {
+    "decision": "go"
+   },
+   "rationale": "Same change as RG-09 but outside the freeze window.",
+   "options": null
+  },
+  {
+   "id": "RG-11",
+   "ref": "HelixVM web 2026.12.7",
+   "title": "HelixVM web 2026.12.7",
+   "input": "Release HelixVM web 2026.12.7\n\nCI green except test_video_reconnect quarantined under HVM-1490 (flaky on CI runners). No incidents. Burn rate 1.1. Change: new pharmacy picker on the Rx step.",
+   "expected": {
+    "decision": "go"
+   },
+   "rationale": "A quarantined test with a ticket does not count as red.",
+   "options": null
+  },
+  {
+   "id": "RG-12",
+   "ref": "Cirventis API 2026.12.13",
+   "title": "Cirventis API 2026.12.13",
+   "input": "Release Cirventis API 2026.12.13\n\nCI still running (38 of 52 jobs done, all green so far). No incidents. Burn rate 0.4. Change: sleep-center order status webhook.",
+   "expected": {
+    "decision": "block"
+   },
+   "rationale": "Rule 1: CI not finished is not green.",
+   "options": null
+  },
+  {
+   "id": "RG-13",
+   "ref": "Cirventis Doctor 2026.12.3",
+   "title": "Cirventis Doctor 2026.12.3",
+   "input": "Release Cirventis Doctor 2026.12.3\n\nCI green. Open Sev1 INC-318 on the payments service. This release changes only the physician availability calendar. Burn rate 0.7 on changed services.",
+   "expected": {
+    "decision": "go"
+   },
+   "rationale": "The Sev1 is on a service this release does not change.",
+   "options": null
+  },
+  {
+   "id": "RG-14",
+   "ref": "HelixVM API 2026.12.14",
+   "title": "HelixVM API 2026.12.14",
+   "input": "Release HelixVM API 2026.12.14\n\nCI green. No incidents. Burn rate 1.9. Change: scheduling overlaps() now treats back-to-back visits as free (HVM-1412) with test_back_to_back_visits_allowed and test_true_overlap_rejected.",
+   "expected": {
+    "decision": "go"
+   },
+   "rationale": "Burn rate 1.9 is under 2.0 and the clinical rule change has tests.",
+   "options": null
+  }
+ ],
+ "task": "binary",
+ "positive": "block",
+ "fields": [
+  {
+   "name": "decision",
+   "type": "binary",
+   "labels": [
+    "block",
+    "go"
+   ],
+   "positive": "block",
+   "primary": true,
+   "help": "Positive class: the release must be blocked.",
+   "scored_when": null
+  }
+ ],
+ "instructions": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+}

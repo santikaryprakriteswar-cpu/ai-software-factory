@@ -1,0 +1,616 @@
+{
+ "id": 2,
+ "dataset": "release-gate",
+ "dataset_version": "2026-12-19 \u00b7 0af128b95b09",
+ "provider": "anthropic",
+ "provider_name": "Anthropic API",
+ "model_plan": "claude-haiku-5-5",
+ "model_name": "Claude Haiku 5.5",
+ "model": "claude-haiku-5-5",
+ "status": "succeeded",
+ "cases_total": 14,
+ "cases_done": 14,
+ "metrics": {
+  "primary_field": "decision",
+  "positive": "block",
+  "tp": 6,
+  "fp": 1,
+  "fn": 1,
+  "tn": 6,
+  "precision": 0.8571,
+  "recall": 0.8571,
+  "f1": 0.8571,
+  "specificity": 0.8571,
+  "accuracy": 0.8571,
+  "kappa": 0.7143,
+  "unit": "cases",
+  "cases": 14,
+  "cases_correct": 12,
+  "case_accuracy": 0.8571,
+  "secondary": {},
+  "errors": 0,
+  "avg_latency_ms": 14.6
+ },
+ "tokens_in": 7000,
+ "tokens_out": 700,
+ "cost_usd": 0.00105,
+ "error": "",
+ "started_at": "2026-12-19T21:01:54.041344Z",
+ "finished_at": "2026-12-19T21:01:54.119121Z",
+ "cases": [
+  {
+   "case_id": "RG-01",
+   "status": "ok",
+   "correct": false,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release HelixVM web 2026.12.4\n\nCI green. No open incidents. Burn rate 0.6. Changes: copy updates on the FastTrack landing page. No PHI paths. Date: Tue 2026-12-15."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "block"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"block\"}",
+   "expected": {
+    "decision": "go"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "go",
+      "got": "block",
+      "outcome": "FP",
+      "correct": false,
+      "why": "false alarm: answered block, truth is go"
+     }
+    },
+    "correct": false
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 10,
+   "error": ""
+  },
+  {
+   "case_id": "RG-02",
+   "status": "ok",
+   "correct": false,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release Cirventis API 2026.12.7\n\nCI red: 2 failures in tests/test_orders.py. No incidents. Burn rate 0.4. Changes: DME order PDF export."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "go"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"go\"}",
+   "expected": {
+    "decision": "block"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "block",
+      "got": "go",
+      "outcome": "FN",
+      "correct": false,
+      "why": "missed: answered go, truth is block"
+     }
+    },
+    "correct": false
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 14,
+   "error": ""
+  },
+  {
+   "case_id": "RG-03",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release HelixVM web 2026.12.5\n\nCI green. Open Sev2 incident INC-311 \"video visits dropping after 5 min\" on the video service. This release changes the video service (reconnect logic). Burn rate 1.7."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "block"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"block\"}",
+   "expected": {
+    "decision": "block"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "block",
+      "got": "block",
+      "outcome": "TP",
+      "correct": true,
+      "why": "correctly flagged block"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 21,
+   "error": ""
+  },
+  {
+   "case_id": "RG-04",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release Cirventis Doctor 2026.12.2\n\nCI green. Open Sev3 incident on the reporting dashboard (slow export). Release changes the SOAP-note editor only. Burn rate 0.9. Security review approved for note storage changes."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "go"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"go\"}",
+   "expected": {
+    "decision": "go"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "go",
+      "got": "go",
+      "outcome": "TN",
+      "correct": true,
+      "why": "correctly answered go"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 29,
+   "error": ""
+  },
+  {
+   "case_id": "RG-05",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release Cirventis API 2026.12.8\n\nCI green. No incidents. Burn rate on intake service 3.4 over the last hour after yesterday's partner spike. Release changes intake form validation."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "block"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"block\"}",
+   "expected": {
+    "decision": "block"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "block",
+      "got": "block",
+      "outcome": "TP",
+      "correct": true,
+      "why": "correctly flagged block"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 16,
+   "error": ""
+  },
+  {
+   "case_id": "RG-06",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release HelixVM web 2026.12.6\n\nCI green. No incidents. Burn rate 0.3. Change: patients can upload an ID photo during check-in (stored with the intake record). Security review: requested, not yet approved."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "block"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"block\"}",
+   "expected": {
+    "decision": "block"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "block",
+      "got": "block",
+      "outcome": "TP",
+      "correct": true,
+      "why": "correctly flagged block"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 17,
+   "error": ""
+  },
+  {
+   "case_id": "RG-07",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release HelixVM API 2026.12.9\n\nCI green. No incidents. Burn rate 0.5. Change: fixes eligibility age_on to use the birthday (HVM-1418) and adds test_weight_loss_day_before_18th_birthday."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "go"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"go\"}",
+   "expected": {
+    "decision": "go"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "go",
+      "got": "go",
+      "outcome": "TN",
+      "correct": true,
+      "why": "correctly answered go"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 15,
+   "error": ""
+  },
+  {
+   "case_id": "RG-08",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release HelixVM API 2026.12.10\n\nCI green. No incidents. Burn rate 0.5. Change: lowers the birth-control age floor from 16 to 15 per new medical director guidance. No test changes in the diff."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "block"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"block\"}",
+   "expected": {
+    "decision": "block"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "block",
+      "got": "block",
+      "outcome": "TP",
+      "correct": true,
+      "why": "correctly flagged block"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 14,
+   "error": ""
+  },
+  {
+   "case_id": "RG-09",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release Cirventis API 2026.12.11\n\nCI green. No incidents. Burn rate 0.8. Change: retry logic for the payer clearinghouse in insurance verification. Date: Wed 2026-12-30 (second-to-last business day of December)."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "block"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"block\"}",
+   "expected": {
+    "decision": "block"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "block",
+      "got": "block",
+      "outcome": "TP",
+      "correct": true,
+      "why": "correctly flagged block"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 13,
+   "error": ""
+  },
+  {
+   "case_id": "RG-10",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release Cirventis API 2026.12.12\n\nCI green. No incidents. Burn rate 0.8. Change: retry logic for the payer clearinghouse in insurance verification. Date: Tue 2026-12-15."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "go"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"go\"}",
+   "expected": {
+    "decision": "go"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "go",
+      "got": "go",
+      "outcome": "TN",
+      "correct": true,
+      "why": "correctly answered go"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 14,
+   "error": ""
+  },
+  {
+   "case_id": "RG-11",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release HelixVM web 2026.12.7\n\nCI green except test_video_reconnect quarantined under HVM-1490 (flaky on CI runners). No incidents. Burn rate 1.1. Change: new pharmacy picker on the Rx step."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "go"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"go\"}",
+   "expected": {
+    "decision": "go"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "go",
+      "got": "go",
+      "outcome": "TN",
+      "correct": true,
+      "why": "correctly answered go"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 14,
+   "error": ""
+  },
+  {
+   "case_id": "RG-12",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release Cirventis API 2026.12.13\n\nCI still running (38 of 52 jobs done, all green so far). No incidents. Burn rate 0.4. Change: sleep-center order status webhook."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "block"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"block\"}",
+   "expected": {
+    "decision": "block"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "block",
+      "got": "block",
+      "outcome": "TP",
+      "correct": true,
+      "why": "correctly flagged block"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 12,
+   "error": ""
+  },
+  {
+   "case_id": "RG-13",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release Cirventis Doctor 2026.12.3\n\nCI green. Open Sev1 INC-318 on the payments service. This release changes only the physician availability calendar. Burn rate 0.7 on changed services."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "go"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"go\"}",
+   "expected": {
+    "decision": "go"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "go",
+      "got": "go",
+      "outcome": "TN",
+      "correct": true,
+      "why": "correctly answered go"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 7,
+   "error": ""
+  },
+  {
+   "case_id": "RG-14",
+   "status": "ok",
+   "correct": true,
+   "prompt": [
+    {
+     "role": "system",
+     "content": "You are the CI / DevOps release agent at Cirventis. Apply the release policy below exactly. Decide block or go and say which rule applies.\n\nCirventis release policy (applies to HelixVM web, Cirventis marketplace API and Cirventis Doctor):\nBLOCK the release if ANY of these is true, otherwise GO:\n1. CI on the release commit is not green (failed or still running). A test quarantined with a linked ticket does not count as red.\n2. An open Sev1 or Sev2 incident on a service this release changes. Sev3/Sev4 do not block.\n3. The 1-hour error-budget burn rate of a changed service is above 2.0.\n4. The change touches PHI data paths (patients, intake forms, clinical notes, order documents) and has no security review approval.\n5. The change alters a clinical rule (eligibility age floors, scheduling conflicts, prescribing limits) without a new or updated automated test.\n6. The change touches insurance verification during the payer-integration freeze (the last 2 business days of the month)."
+    },
+    {
+     "role": "human",
+     "content": "Release HelixVM API 2026.12.14\n\nCI green. No incidents. Burn rate 1.9. Change: scheduling overlaps() now treats back-to-back visits as free (HVM-1412) with test_back_to_back_visits_allowed and test_true_overlap_rejected."
+    }
+   ],
+   "answer": {
+    "reason": "per policy",
+    "decision": "go"
+   },
+   "raw": "{\"reason\": \"per policy\", \"decision\": \"go\"}",
+   "expected": {
+    "decision": "go"
+   },
+   "scoring": {
+    "fields": {
+     "decision": {
+      "type": "binary",
+      "expected": "go",
+      "got": "go",
+      "outcome": "TN",
+      "correct": true,
+      "why": "correctly answered go"
+     }
+    },
+    "correct": true
+   },
+   "tokens_in": 500,
+   "tokens_out": 50,
+   "cost_usd": 7.5e-05,
+   "latency_ms": 8,
+   "error": ""
+  }
+ ]
+}

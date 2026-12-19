@@ -24,6 +24,7 @@ describe("App navigation", () => {
       ["HelixVM (B2C)", /HelixVM \(B2C\)/],
       ["Provider Network", /Provider network/],
       ["Agent Trace", /Agent trace/],
+      ["Evaluation", /Evaluation: golden datasets/],
       ["Delivery (DORA)", /Delivery performance/],
       ["Reliability (SRE)", /Reliability \(SRE\)/],
       ["Log Analyzer", /Log analyzer/],

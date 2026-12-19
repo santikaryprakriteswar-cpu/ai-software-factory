@@ -1,0 +1,151 @@
+{
+  "id": "story-readiness",
+  "title": "Story readiness (Definition of Ready)",
+  "agent": "Requirements agent",
+  "version": "2026-12-19",
+  "description": "Jira stories for Cirventis marketplace, Cirventis Doctor and HelixVM features. The requirements agent lists which Definition-of-Ready items are missing. Scored per item (5 items x 10 stories): precision is how many flagged gaps were real, recall is how many real gaps were caught.",
+  "instructions": "You are the requirements agent at Cirventis. Check the Jira story against the Definition of Ready and list every item that is missing. An item is missing if its section is absent, empty or says TBD.\n- acceptance_criteria: testable acceptance criteria\n- edge_cases: named edge or failure cases\n- phi_handling: how PHI is stored, logged and shared, or an explicit statement that there is no PHI\n- success_metric: a measurable target\n- dependencies: upstream systems, vendors or teams (or an explicit none)\nReturn an empty list if the story is ready.",
+  "fields": [
+    {
+      "name": "missing",
+      "type": "multilabel",
+      "labels": [
+        "acceptance_criteria",
+        "edge_cases",
+        "phi_handling",
+        "success_metric",
+        "dependencies"
+      ],
+      "primary": true,
+      "help": "Each story x item is one decision. Positive class: the item is missing."
+    }
+  ],
+  "cases": [
+    {
+      "id": "SR-01",
+      "ref": "CIR-2101",
+      "title": "Extract DME order details from faxed referrals",
+      "input": "**CIR-2101: Extract DME order details from faxed referrals**\n\nAs an intake coordinator at a DME supplier, I want order details from faxed physician referrals pre-filled into the Cirventis intake form so I don't retype them.\n\nAcceptance criteria:\n- Given a faxed referral PDF, when it arrives, then patient name, DOB, HCPCS codes and ordering NPI are pre-filled within 2 minutes.\n- Fields with OCR confidence below 0.9 are highlighted for review.\n\nEdge cases:\n- Illegible or rotated fax pages go to the manual intake queue.\n- Referral with two patients in one fax is split or flagged.\n\nData & PHI:\nReferral PDFs and extracted fields are PHI: stored encrypted in the intake record, never written to logs, retained per the BAA.\n\nSuccess metric:\nMedian referral-to-intake time falls from 20 h to under 6 h for DME partners within 60 days.\n\nDependencies:\nFax gateway vendor (inbound webhook), OCR service, Intake team.",
+      "expected": {
+        "missing": []
+      },
+      "rationale": "Missing: nothing (ready). Sections that are absent or say TBD count as missing."
+    },
+    {
+      "id": "SR-02",
+      "ref": "CIR-2107",
+      "title": "Retry payer clearinghouse timeouts during insurance verification",
+      "input": "**CIR-2107: Retry payer clearinghouse timeouts during insurance verification**\n\nAs an intake coordinator I want verification to retry clearinghouse timeouts automatically so orders don't stall.\n\nAcceptance criteria:\n- Timeouts are retried 3 times with backoff.\n- After 3 failures the order shows \"verification delayed\" and lands in the exceptions queue.\n\nEdge cases:\n- Clearinghouse returns 429: respect Retry-After.\n- Duplicate eligibility responses are ignored.\n\nDependencies:\nPayer clearinghouse API, Insurance verification team.",
+      "expected": {
+        "missing": [
+          "phi_handling",
+          "success_metric"
+        ]
+      },
+      "rationale": "Missing: phi_handling, success_metric. Sections that are absent or say TBD count as missing."
+    },
+    {
+      "id": "SR-03",
+      "ref": "HVM-1431",
+      "title": "Show the eligibility result before payment on FastTrack weight-loss check-ins",
+      "input": "**HVM-1431: Show the eligibility result before payment on FastTrack weight-loss check-ins**\n\nAs a HelixVM patient starting a weight-loss check-in I want to know if I'm eligible before I pay.",
+      "expected": {
+        "missing": [
+          "acceptance_criteria",
+          "edge_cases",
+          "phi_handling",
+          "success_metric",
+          "dependencies"
+        ]
+      },
+      "rationale": "Missing: acceptance_criteria, edge_cases, phi_handling, success_metric, dependencies. Sections that are absent or say TBD count as missing."
+    },
+    {
+      "id": "SR-04",
+      "ref": "CIR-2115",
+      "title": "Pre-draft the SOAP note from intake answers in Cirventis Doctor",
+      "input": "**CIR-2115: Pre-draft the SOAP note from intake answers in Cirventis Doctor**\n\nAs a Cirventis Doctor physician I want a SOAP note pre-drafted from the patient's intake answers so I can review instead of type.\n\nAcceptance criteria:\n- The draft appears in the note editor when the physician opens the encounter.\n- The physician must sign; nothing is sent to the patient unsigned.\n\nEdge cases:\n- Intake answers missing: the draft says so instead of guessing.\n- Patient edits intake after the draft: the draft is marked stale.\n\nData & PHI:\nIntake answers and draft notes are PHI; the model runs under the BAA, prompts and outputs are not used for training and are not logged.\n\nSuccess metric:\nTBD\n\nDependencies:\nIntake service, LLM gateway, Clinical safety review.",
+      "expected": {
+        "missing": [
+          "success_metric"
+        ]
+      },
+      "rationale": "Missing: success_metric. Sections that are absent or say TBD count as missing."
+    },
+    {
+      "id": "SR-05",
+      "ref": "CIR-2122",
+      "title": "Self-serve API keys for pharmacy partners",
+      "input": "**CIR-2122: Self-serve API keys for pharmacy partners**\n\nAs a pharmacy partner developer I want to create and rotate my own API keys in the partner portal.\n\nAcceptance criteria:\n- A partner admin can create up to 2 active keys and revoke any key.\n- Keys are shown once at creation.\n\nData & PHI:\nNo PHI: API keys and partner metadata only.\n\nSuccess metric:\nPartner onboarding time falls from 36 to under 15 days.\n\nDependencies:\nTBD",
+      "expected": {
+        "missing": [
+          "edge_cases",
+          "dependencies"
+        ]
+      },
+      "rationale": "Missing: edge_cases, dependencies. Sections that are absent or say TBD count as missing."
+    },
+    {
+      "id": "SR-06",
+      "ref": "HVM-1440",
+      "title": "Reconnect a video visit after a network drop",
+      "input": "**HVM-1440: Reconnect a video visit after a network drop**\n\nAs a patient on a HelixVM video visit I want the call to reconnect automatically if my network drops.\n\nAcceptance criteria:\n- If the connection drops for under 60 s, the call resumes without a new check-in.\n- The physician sees \"patient reconnecting\".\n\nEdge cases:\n- Drop longer than 60 s: offer FastTrack chat continuation.\n- Physician side drops: patient sees \"your physician is reconnecting\".\n\nData & PHI:\nNo new PHI stored; reconnect events log visit ID only, never names.\n\nSuccess metric:\nVisits abandoned after a drop fall from 4% to under 1%.\n\nDependencies:\nVideo provider SDK, TURN servers (SRE).",
+      "expected": {
+        "missing": []
+      },
+      "rationale": "Missing: nothing (ready). Sections that are absent or say TBD count as missing."
+    },
+    {
+      "id": "SR-07",
+      "ref": "CIR-2130",
+      "title": "Attach home sleep test results to sleep-center orders",
+      "input": "**CIR-2130: Attach home sleep test results to sleep-center orders**\n\nAs a sleep-center coordinator I want to attach HST results to the CPAP order so the payer has the documentation.\n\nAcceptance criteria:\n- PDF or EDF results up to 50 MB can be attached to an open order.\n- The order shows \"documentation complete\" once attached.\n\nEdge cases:\n- File over 50 MB: clear error.\n- Wrong patient on the result: block attach.\n\nSuccess metric:\nDocumentation rework for sleep orders falls from 12% to under 4%.\n\nDependencies:\nDocument storage service, Sleep center partner integrations.",
+      "expected": {
+        "missing": [
+          "phi_handling"
+        ]
+      },
+      "rationale": "Missing: phi_handling. Sections that are absent or say TBD count as missing."
+    },
+    {
+      "id": "SR-08",
+      "ref": "HVM-1446",
+      "title": "SMS reminder before a prescription refill runs out",
+      "input": "**HVM-1446: SMS reminder before a prescription refill runs out**\n\nAs a HelixVM patient on a chronic medication I want a text 5 days before my refill runs out.\n\nAcceptance criteria:\nTBD\n\nEdge cases:\n- Patient opted out of SMS: no message.\n- Phone number invalid: email fallback.\n\nData & PHI:\nSMS contains no medication or condition names, only a link to sign in.\n\nSuccess metric:\nRefill visits booked before run-out rise from 40% to 70%.\n\nDependencies:\nSMS provider, Pharmacy partners (fill dates).",
+      "expected": {
+        "missing": [
+          "acceptance_criteria"
+        ]
+      },
+      "rationale": "Missing: acceptance_criteria. Sections that are absent or say TBD count as missing."
+    },
+    {
+      "id": "SR-09",
+      "ref": "CIR-2138",
+      "title": "Case status view for workers' comp employers",
+      "input": "**CIR-2138: Case status view for workers' comp employers**\n\nAs an employer's workers' comp administrator I want to see the status of each employee's case.\n\nAcceptance criteria:\n- The employer sees case status (referred, visit done, order signed) for its own employees only.",
+      "expected": {
+        "missing": [
+          "edge_cases",
+          "phi_handling",
+          "success_metric",
+          "dependencies"
+        ]
+      },
+      "rationale": "Missing: edge_cases, phi_handling, success_metric, dependencies. Sections that are absent or say TBD count as missing."
+    },
+    {
+      "id": "SR-10",
+      "ref": "HVM-1452",
+      "title": "Book a follow-up with the same physician within 14 days",
+      "input": "**HVM-1452: Book a follow-up with the same physician within 14 days**\n\nAs a HelixVM patient I want to book my follow-up with the physician I saw, within 14 days of the first visit.\n\nAcceptance criteria:\n- After a visit, the patient sees \"Book follow-up with Dr X\" for 14 days.\n- Only that physician's open slots are shown.\n\nData & PHI:\nUses existing appointment and provider records; no new PHI fields.\n\nDependencies:\nScheduling service, Provider availability calendar.",
+      "expected": {
+        "missing": [
+          "edge_cases",
+          "success_metric"
+        ]
+      },
+      "rationale": "Missing: edge_cases, success_metric. Sections that are absent or say TBD count as missing."
+    }
+  ]
+}

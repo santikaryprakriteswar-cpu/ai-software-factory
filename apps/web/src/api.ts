@@ -603,3 +603,150 @@ export const agents = {
       skipped: { provider: string; model: string | null; reason: string }[];
     }>("/agents/benchmark", { method: "POST", body: JSON.stringify({ mission, targets }) }),
 };
+
+// ---------------------------------------------------------------- evaluation (golden datasets)
+export interface EvalField {
+  name: string;
+  type: "binary" | "choice" | "multilabel";
+  labels: string[] | "per_case";
+  positive?: string | null;
+  primary?: boolean;
+  help?: string;
+  scored_when?: Record<string, string> | null;
+}
+
+export interface EvalDatasetSummary {
+  id: string;
+  title: string;
+  agent: string;
+  description: string;
+  version: string;
+  hash: string;
+  file: string;
+  cases: number;
+  task: EvalField["type"];
+  positive: string | null;
+  fields: EvalField[];
+}
+
+export interface EvalGoldenCase {
+  id: string;
+  ref: string;
+  title: string;
+  input: string;
+  expected: Record<string, string | string[]>;
+  rationale: string;
+  options?: Record<string, string[]> | null;
+}
+
+export interface EvalDataset extends Omit<EvalDatasetSummary, "cases"> {
+  instructions: string;
+  cases: EvalGoldenCase[];
+}
+
+export interface EvalMetrics {
+  primary_field?: string;
+  positive?: string | null;
+  unit?: string;
+  tp?: number;
+  fp?: number;
+  fn?: number;
+  tn?: number;
+  precision?: number | null;
+  recall?: number | null;
+  f1?: number | null;
+  specificity?: number | null;
+  accuracy?: number | null;
+  kappa?: number | null;
+  cases?: number;
+  cases_correct?: number;
+  case_accuracy?: number | null;
+  errors?: number;
+  avg_latency_ms?: number | null;
+  secondary?: Record<string, { scored: number; correct: number; accuracy: number | null; help: string }>;
+}
+
+export interface EvalRunInfo {
+  id: number;
+  dataset: string;
+  dataset_version: string;
+  provider: ProviderId;
+  provider_name: string;
+  model_plan: string;
+  model_name: string;
+  model: string;
+  status: "queued" | "running" | "succeeded" | "failed";
+  cases_total: number;
+  cases_done: number;
+  metrics: EvalMetrics;
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number;
+  error: string;
+  started_at: string;
+  finished_at: string | null;
+}
+
+export interface EvalFieldScore {
+  type: EvalField["type"];
+  expected: string | string[] | null;
+  got: string | string[] | null;
+  outcome?: "TP" | "FP" | "FN" | "TN";
+  correct: boolean | null;
+  scored?: boolean;
+  why: string;
+  tp?: string[];
+  fp?: string[];
+  fn?: string[];
+}
+
+export interface EvalCaseTrace {
+  case_id: string;
+  status: "ok" | "error";
+  correct: boolean;
+  prompt: { role: string; content: string }[];
+  answer: Record<string, unknown>;
+  raw: string;
+  expected: Record<string, string | string[]>;
+  scoring: { fields: Record<string, EvalFieldScore>; correct: boolean };
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number;
+  latency_ms: number;
+  error: string;
+}
+
+export interface EvalRunDetail extends EvalRunInfo {
+  cases: EvalCaseTrace[];
+}
+
+export interface LeaderRow {
+  run_id: number;
+  dataset: string;
+  dataset_version: string;
+  provider: ProviderId;
+  provider_name: string;
+  model_plan: string;
+  model_name: string;
+  model: string;
+  precision: number | null;
+  recall: number | null;
+  f1: number | null;
+  specificity: number | null;
+  accuracy: number | null;
+  kappa: number | null;
+  case_accuracy: number | null;
+  errors: number | null;
+  avg_latency_ms: number | null;
+  cost_usd: number;
+}
+
+export const evals = {
+  datasets: () => request<{ datasets: EvalDatasetSummary[] }>("/evals/datasets"),
+  dataset: (id: string) => request<EvalDataset>(`/evals/datasets/${id}`),
+  start: (dataset: string, provider: ProviderId, model: string) =>
+    request<{ runs: number[] }>("/evals/runs", { method: "POST", body: JSON.stringify({ dataset, provider, model }) }),
+  runs: (dataset?: string) => request<EvalRunInfo[]>(`/evals/runs${qs({ dataset })}`),
+  run: (id: number) => request<EvalRunDetail>(`/evals/runs/${id}`),
+  leaderboard: () => request<{ rows: LeaderRow[] }>("/evals/leaderboard"),
+};

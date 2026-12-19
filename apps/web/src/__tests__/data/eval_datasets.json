@@ -1,0 +1,198 @@
+{
+ "datasets": [
+  {
+   "id": "bug-localization",
+   "title": "Bug localization",
+   "agent": "Developer agent",
+   "description": "Real HelixVM and Cirventis bug reports against the real code in this repository. The agent decides whether the report shows a bug in the code shown, and if so which function holds it. Half the reports describe correct behaviour, so false alarms are measured too.",
+   "version": "2026-12-19",
+   "hash": "bbf60131eece",
+   "file": "evals/datasets/bug-localization.json",
+   "cases": 12,
+   "task": "binary",
+   "positive": "bug",
+   "fields": [
+    {
+     "name": "decision",
+     "type": "binary",
+     "labels": [
+      "bug",
+      "no_bug"
+     ],
+     "positive": "bug",
+     "primary": true,
+     "help": "Positive class: the report shows a real bug in the code shown.",
+     "scored_when": null
+    },
+    {
+     "name": "function",
+     "type": "choice",
+     "labels": [
+      "scheduling.overlaps",
+      "scheduling.find_conflict",
+      "eligibility.age_on",
+      "eligibility.check",
+      "tasks.list_tasks",
+      "tasks.update_task",
+      "none"
+     ],
+     "positive": null,
+     "primary": null,
+     "help": "Scored only on cases that really have a bug: did the agent name the right function?",
+     "scored_when": {
+      "decision": "bug"
+     }
+    }
+   ]
+  },
+  {
+   "id": "incident-triage",
+   "title": "Incident triage",
+   "agent": "SRE agent",
+   "description": "Alerts and log summaries from Cirventis and HelixVM operations. The agent decides whether this is a customer-facing incident now and routes it to the owning team. Positive class is INCIDENT: recall is incidents caught, specificity is non-incidents left alone (no pager fatigue).",
+   "version": "2026-12-19",
+   "hash": "c05860319df9",
+   "file": "evals/datasets/incident-triage.json",
+   "cases": 12,
+   "task": "binary",
+   "positive": "incident",
+   "fields": [
+    {
+     "name": "decision",
+     "type": "binary",
+     "labels": [
+      "incident",
+      "no_incident"
+     ],
+     "positive": "incident",
+     "primary": true,
+     "help": "Positive class: a customer-facing incident is happening now.",
+     "scored_when": null
+    },
+    {
+     "name": "route",
+     "type": "choice",
+     "labels": [
+      "intake",
+      "eligibility",
+      "scheduling",
+      "insurance_verification",
+      "partner_integrations",
+      "video",
+      "none"
+     ],
+     "positive": null,
+     "primary": null,
+     "help": "Scored only on real incidents: was it routed to the owning team?",
+     "scored_when": {
+      "decision": "incident"
+     }
+    }
+   ]
+  },
+  {
+   "id": "judge-calibration",
+   "title": "Judge calibration",
+   "agent": "Evaluator (LLM-as-judge)",
+   "description": "Agent reports from the software factory's own missions, each graded pass or fail by an engineer against the mission rubric. The evaluator model grades the same reports; agreement with the human grade shows whether the judge can be trusted. Positive class is PASS: precision is how often a judge pass is a real pass, specificity is how often bad reports are failed.",
+   "version": "2026-12-19",
+   "hash": "1e88cdb93d60",
+   "file": "evals/datasets/judge-calibration.json",
+   "cases": 10,
+   "task": "binary",
+   "positive": "pass",
+   "fields": [
+    {
+     "name": "decision",
+     "type": "binary",
+     "labels": [
+      "pass",
+      "fail"
+     ],
+     "positive": "pass",
+     "primary": true,
+     "help": "Positive class: the report meets every rubric criterion (human grade).",
+     "scored_when": null
+    }
+   ]
+  },
+  {
+   "id": "release-gate",
+   "title": "Release go / no-go",
+   "agent": "CI / DevOps agent",
+   "description": "Release snapshots for HelixVM and Cirventis services judged against the written Cirventis release policy. Positive class is BLOCK, so recall is the share of risky releases stopped and specificity is the share of safe releases let through (no false alarms).",
+   "version": "2026-12-19",
+   "hash": "0af128b95b09",
+   "file": "evals/datasets/release-gate.json",
+   "cases": 14,
+   "task": "binary",
+   "positive": "block",
+   "fields": [
+    {
+     "name": "decision",
+     "type": "binary",
+     "labels": [
+      "block",
+      "go"
+     ],
+     "positive": "block",
+     "primary": true,
+     "help": "Positive class: the release must be blocked.",
+     "scored_when": null
+    }
+   ]
+  },
+  {
+   "id": "story-readiness",
+   "title": "Story readiness (Definition of Ready)",
+   "agent": "Requirements agent",
+   "description": "Jira stories for Cirventis marketplace, Cirventis Doctor and HelixVM features. The requirements agent lists which Definition-of-Ready items are missing. Scored per item (5 items x 10 stories): precision is how many flagged gaps were real, recall is how many real gaps were caught.",
+   "version": "2026-12-19",
+   "hash": "331cfda5148f",
+   "file": "evals/datasets/story-readiness.json",
+   "cases": 10,
+   "task": "multilabel",
+   "positive": null,
+   "fields": [
+    {
+     "name": "missing",
+     "type": "multilabel",
+     "labels": [
+      "acceptance_criteria",
+      "edge_cases",
+      "phi_handling",
+      "success_metric",
+      "dependencies"
+     ],
+     "positive": null,
+     "primary": true,
+     "help": "Each story x item is one decision. Positive class: the item is missing.",
+     "scored_when": null
+    }
+   ]
+  },
+  {
+   "id": "test-gaps",
+   "title": "Test gap detection",
+   "agent": "Test agent (QA)",
+   "description": "Real modules and their real test files in this repository. The test agent marks which candidate behaviours no existing test covers. Ground truth comes from reading the test files. Scored per candidate behaviour: precision is how many flagged gaps are real, recall is how many real gaps were found.",
+   "version": "2026-12-19",
+   "hash": "960b95787e2f",
+   "file": "evals/datasets/test-gaps.json",
+   "cases": 4,
+   "task": "multilabel",
+   "positive": null,
+   "fields": [
+    {
+     "name": "uncovered",
+     "type": "multilabel",
+     "labels": "per_case",
+     "positive": null,
+     "primary": true,
+     "help": "Each module x candidate is one decision. Positive class: the behaviour is not covered by a test.",
+     "scored_when": null
+    }
+   ]
+  }
+ ]
+}

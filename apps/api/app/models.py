@@ -139,3 +139,51 @@ class AgentSpan(Base):
     started_ms: Mapped[int] = mapped_column(Integer, default=0)  # offset from run start
     duration_ms: Mapped[int] = mapped_column(Integer, default=0)
     content: Mapped[str] = mapped_column(Text, default="")  # JSON payload
+
+
+# ---------- Evaluation (golden datasets) ----------
+class EvalRun(Base):
+    """One model graded against one golden dataset version."""
+
+    __tablename__ = "eval_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    dataset: Mapped[str] = mapped_column(String(60), index=True)
+    dataset_version: Mapped[str] = mapped_column(String(80))  # version + content hash
+    provider: Mapped[str] = mapped_column(String(20))
+    model_plan: Mapped[str] = mapped_column(String(80))
+    model: Mapped[str] = mapped_column(String(120), default="")  # model id actually called
+    status: Mapped[str] = mapped_column(
+        String(20), default="queued"
+    )  # queued|running|succeeded|failed
+    cases_total: Mapped[int] = mapped_column(Integer, default=0)
+    cases_done: Mapped[int] = mapped_column(Integer, default=0)
+    metrics: Mapped[str] = mapped_column(Text, default="{}")  # JSON
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    error: Mapped[str] = mapped_column(Text, default="")
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class EvalCase(Base):
+    """The trace of one golden case: prompt, answer, expected, and how it was scored."""
+
+    __tablename__ = "eval_cases"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("eval_runs.id"), index=True)
+    case_id: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(12), default="ok")  # ok | error
+    prompt: Mapped[str] = mapped_column(Text, default="")  # JSON list of messages sent
+    answer: Mapped[str] = mapped_column(Text, default="{}")  # JSON parsed model answer
+    raw: Mapped[str] = mapped_column(Text, default="")  # raw model text
+    expected: Mapped[str] = mapped_column(Text, default="{}")  # JSON
+    scoring: Mapped[str] = mapped_column(Text, default="{}")  # JSON: outcome per field + why
+    correct: Mapped[bool] = mapped_column(Boolean, default=False)
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str] = mapped_column(Text, default="")

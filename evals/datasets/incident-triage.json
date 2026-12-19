@@ -1,0 +1,172 @@
+{
+  "id": "incident-triage",
+  "title": "Incident triage",
+  "agent": "SRE agent",
+  "version": "2026-12-19",
+  "description": "Alerts and log summaries from Cirventis and HelixVM operations. The agent decides whether this is a customer-facing incident now and routes it to the owning team. Positive class is INCIDENT: recall is incidents caught, specificity is non-incidents left alone (no pager fatigue).",
+  "instructions": "You are the SRE triage agent for Cirventis and HelixVM. Declare an incident only if customers (patients, physicians or partners) are affected right now beyond the SLO. Self-recovered blips, staging-only issues, internal capacity warnings and planned future maintenance are not incidents. Route incidents to the owning team; use none when there is no incident.",
+  "fields": [
+    {
+      "name": "decision",
+      "type": "binary",
+      "labels": [
+        "incident",
+        "no_incident"
+      ],
+      "positive": "incident",
+      "primary": true,
+      "help": "Positive class: a customer-facing incident is happening now."
+    },
+    {
+      "name": "route",
+      "type": "choice",
+      "labels": [
+        "intake",
+        "eligibility",
+        "scheduling",
+        "insurance_verification",
+        "partner_integrations",
+        "video",
+        "none"
+      ],
+      "scored_when": {
+        "decision": "incident"
+      },
+      "help": "Scored only on real incidents: was it routed to the owning team?"
+    }
+  ],
+  "cases": [
+    {
+      "id": "IT-01",
+      "ref": "IT-01",
+      "title": "Payer gateway 502s on insurance verification",
+      "input": "Alert: insurance-verification p95 latency 14 s (SLO 3 s) for 22 minutes; 31% of DME order verifications returning 502 from the payer clearinghouse gateway. Still ongoing.",
+      "expected": {
+        "decision": "incident",
+        "route": "insurance_verification"
+      },
+      "rationale": "Customer-facing degradation beyond SLO, ongoing."
+    },
+    {
+      "id": "IT-02",
+      "ref": "IT-02",
+      "title": "Nightly pharmacy sync retried",
+      "input": "Nightly partner sync for pharmacy partners failed once at 02:14 with a timeout, retried automatically at 02:19 and completed. No missed orders.",
+      "expected": {
+        "decision": "no_incident",
+        "route": "none"
+      },
+      "rationale": "Self-recovered, no customer impact."
+    },
+    {
+      "id": "IT-03",
+      "ref": "IT-03",
+      "title": "FastTrack weight-loss check-ins stuck",
+      "input": "HelixVM: 18% of FastTrack check-ins for the weight-loss line stuck at \"checking eligibility\" for the last 15 minutes. Eligibility service error rate 9% (SLO 1%).",
+      "expected": {
+        "decision": "incident",
+        "route": "eligibility"
+      },
+      "rationale": "Patients blocked now; eligibility service breaching SLO."
+    },
+    {
+      "id": "IT-04",
+      "ref": "IT-04",
+      "title": "Video reconnect rate creeping up",
+      "input": "Video visits: reconnect rate rose from 2% to 2.6% this week. All visits completed. Within the SLO.",
+      "expected": {
+        "decision": "no_incident",
+        "route": "none"
+      },
+      "rationale": "Trend to watch, within SLO, no outage."
+    },
+    {
+      "id": "IT-05",
+      "ref": "IT-05",
+      "title": "Booking calendar 500s after deploy",
+      "input": "Physicians cannot open the booking calendar: /telehealth/appointments returns 500 for 40% of requests since the 13:05 deploy. Error-budget burn rate 11.",
+      "expected": {
+        "decision": "incident",
+        "route": "scheduling"
+      },
+      "rationale": "Ongoing customer-facing errors on scheduling."
+    },
+    {
+      "id": "IT-06",
+      "ref": "IT-06",
+      "title": "Fax-to-intake OCR backlog",
+      "input": "Fax-to-intake OCR queue depth 4,800 (normal 300). Referrals from DME suppliers are waiting 3 h for intake (SLO 1 h). Workers healthy but under-scaled.",
+      "expected": {
+        "decision": "incident",
+        "route": "intake"
+      },
+      "rationale": "Intake SLO breached for partners right now."
+    },
+    {
+      "id": "IT-07",
+      "ref": "IT-07",
+      "title": "Staging webhook tests failing",
+      "input": "Staging environment: integration tests for the sleep-center webhook failing since this morning. Production unaffected.",
+      "expected": {
+        "decision": "no_incident",
+        "route": "none"
+      },
+      "rationale": "Staging only."
+    },
+    {
+      "id": "IT-08",
+      "ref": "IT-08",
+      "title": "Partner order-status callbacks failing",
+      "input": "Partner API: a digital-health-brand partner's webhook endpoint returns 410 Gone for order status callbacks; our retries are exhausting. Other partners fine. Their patients are not getting order updates.",
+      "expected": {
+        "decision": "incident",
+        "route": "partner_integrations"
+      },
+      "rationale": "Ongoing impact for one partner's patients."
+    },
+    {
+      "id": "IT-09",
+      "ref": "IT-09",
+      "title": "Analytics replica disk at 81%",
+      "input": "Disk usage on the analytics replica at 81% (alert at 80%). No user-facing queries on this replica.",
+      "expected": {
+        "decision": "no_incident",
+        "route": "none"
+      },
+      "rationale": "Internal capacity warning, no customer impact."
+    },
+    {
+      "id": "IT-10",
+      "ref": "IT-10",
+      "title": "Video visits fail to start",
+      "input": "Video service: 100% of video visits failing to start since 09:42 (TURN server certificate expired). FastTrack (no-video) visits unaffected.",
+      "expected": {
+        "decision": "incident",
+        "route": "video"
+      },
+      "rationale": "Total outage of video visits."
+    },
+    {
+      "id": "IT-11",
+      "ref": "IT-11",
+      "title": "90-second eligibility error spike",
+      "input": "Eligibility API error rate spiked to 6% for 90 seconds during a node restart, then returned to 0.2%. Burn rate back under 1.",
+      "expected": {
+        "decision": "no_incident",
+        "route": "none"
+      },
+      "rationale": "Brief spike that recovered without action; within error budget."
+    },
+    {
+      "id": "IT-12",
+      "ref": "IT-12",
+      "title": "Planned clearinghouse maintenance",
+      "input": "Insurance verification: payer clearinghouse posted a planned maintenance notice for Sunday 02:00-03:00. No errors yet.",
+      "expected": {
+        "decision": "no_incident",
+        "route": "none"
+      },
+      "rationale": "Planned, future, no impact yet."
+    }
+  ]
+}
