@@ -1,0 +1,894 @@
+{
+ "range": {
+  "key": "12m",
+  "from": "2026-01-01",
+  "to": "2026-12-19"
+ },
+ "team": null,
+ "kanban": {
+  "items": 700,
+  "throughput_per_week": 13.9,
+  "cycle_p50_days": 1.8,
+  "cycle_p85_days": 3.8,
+  "cycle_p95_days": 6.2,
+  "sle_percentile": 85,
+  "sle_days": 3.8,
+  "wip": 4.8,
+  "by_kind": {
+   "bug": 409,
+   "upgrade": 175,
+   "ops": 116
+  },
+  "weeks": [
+   {
+    "week": "2025-12-29",
+    "label": "Dec 29",
+    "done": 3,
+    "arrived": 11
+   },
+   {
+    "week": "2026-01-05",
+    "label": "Jan 05",
+    "done": 12,
+    "arrived": 11
+   },
+   {
+    "week": "2026-01-12",
+    "label": "Jan 12",
+    "done": 10,
+    "arrived": 12
+   },
+   {
+    "week": "2026-01-19",
+    "label": "Jan 19",
+    "done": 16,
+    "arrived": 12
+   },
+   {
+    "week": "2026-01-26",
+    "label": "Jan 26",
+    "done": 11,
+    "arrived": 14
+   },
+   {
+    "week": "2026-02-02",
+    "label": "Feb 02",
+    "done": 12,
+    "arrived": 12
+   },
+   {
+    "week": "2026-02-09",
+    "label": "Feb 09",
+    "done": 9,
+    "arrived": 7
+   },
+   {
+    "week": "2026-02-16",
+    "label": "Feb 16",
+    "done": 10,
+    "arrived": 15
+   },
+   {
+    "week": "2026-02-23",
+    "label": "Feb 23",
+    "done": 15,
+    "arrived": 7
+   },
+   {
+    "week": "2026-03-02",
+    "label": "Mar 02",
+    "done": 9,
+    "arrived": 11
+   },
+   {
+    "week": "2026-03-09",
+    "label": "Mar 09",
+    "done": 7,
+    "arrived": 13
+   },
+   {
+    "week": "2026-03-16",
+    "label": "Mar 16",
+    "done": 14,
+    "arrived": 11
+   },
+   {
+    "week": "2026-03-23",
+    "label": "Mar 23",
+    "done": 13,
+    "arrived": 13
+   },
+   {
+    "week": "2026-03-30",
+    "label": "Mar 30",
+    "done": 18,
+    "arrived": 18
+   },
+   {
+    "week": "2026-04-06",
+    "label": "Apr 06",
+    "done": 13,
+    "arrived": 13
+   },
+   {
+    "week": "2026-04-13",
+    "label": "Apr 13",
+    "done": 12,
+    "arrived": 9
+   },
+   {
+    "week": "2026-04-20",
+    "label": "Apr 20",
+    "done": 11,
+    "arrived": 16
+   },
+   {
+    "week": "2026-04-27",
+    "label": "Apr 27",
+    "done": 16,
+    "arrived": 10
+   },
+   {
+    "week": "2026-05-04",
+    "label": "May 04",
+    "done": 16,
+    "arrived": 21
+   },
+   {
+    "week": "2026-05-11",
+    "label": "May 11",
+    "done": 12,
+    "arrived": 13
+   },
+   {
+    "week": "2026-05-18",
+    "label": "May 18",
+    "done": 18,
+    "arrived": 16
+   },
+   {
+    "week": "2026-05-25",
+    "label": "May 25",
+    "done": 18,
+    "arrived": 16
+   },
+   {
+    "week": "2026-06-01",
+    "label": "Jun 01",
+    "done": 15,
+    "arrived": 19
+   },
+   {
+    "week": "2026-06-08",
+    "label": "Jun 08",
+    "done": 13,
+    "arrived": 8
+   },
+   {
+    "week": "2026-06-15",
+    "label": "Jun 15",
+    "done": 11,
+    "arrived": 16
+   },
+   {
+    "week": "2026-06-22",
+    "label": "Jun 22",
+    "done": 21,
+    "arrived": 18
+   },
+   {
+    "week": "2026-06-29",
+    "label": "Jun 29",
+    "done": 14,
+    "arrived": 14
+   },
+   {
+    "week": "2026-07-06",
+    "label": "Jul 06",
+    "done": 20,
+    "arrived": 17
+   },
+   {
+    "week": "2026-07-13",
+    "label": "Jul 13",
+    "done": 16,
+    "arrived": 22
+   },
+   {
+    "week": "2026-07-20",
+    "label": "Jul 20",
+    "done": 19,
+    "arrived": 10
+   },
+   {
+    "week": "2026-07-27",
+    "label": "Jul 27",
+    "done": 8,
+    "arrived": 13
+   },
+   {
+    "week": "2026-08-03",
+    "label": "Aug 03",
+    "done": 16,
+    "arrived": 18
+   },
+   {
+    "week": "2026-08-10",
+    "label": "Aug 10",
+    "done": 17,
+    "arrived": 14
+   },
+   {
+    "week": "2026-08-17",
+    "label": "Aug 17",
+    "done": 10,
+    "arrived": 10
+   },
+   {
+    "week": "2026-08-24",
+    "label": "Aug 24",
+    "done": 11,
+    "arrived": 11
+   },
+   {
+    "week": "2026-08-31",
+    "label": "Aug 31",
+    "done": 11,
+    "arrived": 8
+   },
+   {
+    "week": "2026-09-07",
+    "label": "Sep 07",
+    "done": 13,
+    "arrived": 17
+   },
+   {
+    "week": "2026-09-14",
+    "label": "Sep 14",
+    "done": 14,
+    "arrived": 14
+   },
+   {
+    "week": "2026-09-21",
+    "label": "Sep 21",
+    "done": 15,
+    "arrived": 14
+   },
+   {
+    "week": "2026-09-28",
+    "label": "Sep 28",
+    "done": 12,
+    "arrived": 14
+   },
+   {
+    "week": "2026-10-05",
+    "label": "Oct 05",
+    "done": 23,
+    "arrived": 21
+   },
+   {
+    "week": "2026-10-12",
+    "label": "Oct 12",
+    "done": 19,
+    "arrived": 16
+   },
+   {
+    "week": "2026-10-19",
+    "label": "Oct 19",
+    "done": 7,
+    "arrived": 9
+   },
+   {
+    "week": "2026-10-26",
+    "label": "Oct 26",
+    "done": 19,
+    "arrived": 21
+   },
+   {
+    "week": "2026-11-02",
+    "label": "Nov 02",
+    "done": 19,
+    "arrived": 16
+   },
+   {
+    "week": "2026-11-09",
+    "label": "Nov 09",
+    "done": 13,
+    "arrived": 15
+   },
+   {
+    "week": "2026-11-16",
+    "label": "Nov 16",
+    "done": 20,
+    "arrived": 16
+   },
+   {
+    "week": "2026-11-23",
+    "label": "Nov 23",
+    "done": 9,
+    "arrived": 11
+   },
+   {
+    "week": "2026-11-30",
+    "label": "Nov 30",
+    "done": 11,
+    "arrived": 16
+   },
+   {
+    "week": "2026-12-07",
+    "label": "Dec 07",
+    "done": 18,
+    "arrived": 15
+   },
+   {
+    "week": "2026-12-14",
+    "label": "Dec 14",
+    "done": 11,
+    "arrived": 6
+   }
+  ]
+ },
+ "kanban_baseline": {
+  "items": 52,
+  "throughput_per_week": 11.7,
+  "cycle_p50_days": 2.8,
+  "cycle_p85_days": 4.4,
+  "cycle_p95_days": 5.9,
+  "sle_percentile": 85,
+  "sle_days": 4.4,
+  "wip": 5.2,
+  "by_kind": {
+   "bug": 37,
+   "upgrade": 8,
+   "ops": 7
+  },
+  "weeks": [
+   {
+    "week": "2025-12-29",
+    "label": "Dec 29",
+    "done": 3,
+    "arrived": 11
+   },
+   {
+    "week": "2026-01-05",
+    "label": "Jan 05",
+    "done": 12,
+    "arrived": 11
+   },
+   {
+    "week": "2026-01-12",
+    "label": "Jan 12",
+    "done": 10,
+    "arrived": 12
+   },
+   {
+    "week": "2026-01-19",
+    "label": "Jan 19",
+    "done": 16,
+    "arrived": 12
+   },
+   {
+    "week": "2026-01-26",
+    "label": "Jan 26",
+    "done": 11,
+    "arrived": 6
+   }
+  ]
+ },
+ "train": "Cirventis Platform",
+ "stages": [
+  {
+   "id": "build",
+   "name": "Build"
+  },
+  {
+   "id": "qa",
+   "name": "QA"
+  },
+  {
+   "id": "staging",
+   "name": "Staging"
+  },
+  {
+   "id": "production",
+   "name": "Production"
+  }
+ ],
+ "releases": [
+  {
+   "version": "26.1.0",
+   "train": "Cirventis Platform",
+   "pi": "PI 2026.1",
+   "status": "released",
+   "cut_date": "2026-03-17",
+   "release_date": "2026-03-31",
+   "hardening_days": 11,
+   "objectives_accepted": 20,
+   "objectives_committed": 20,
+   "predictability": 0.581,
+   "dependencies_open": 2,
+   "escaped_defects": 9,
+   "first_pass_gate_rate": 0.83,
+   "lead_hours_build_to_prod": 292.4,
+   "evidence_automated_share": 0.14,
+   "validation_doc_hours": 276,
+   "validation_doc_hours_manual": 320,
+   "stages": [
+    {
+     "id": "build",
+     "name": "Build",
+     "status": "passed",
+     "hours": 1.7,
+     "gates": [
+      {
+       "name": "Unit and integration tests",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Static analysis (SAST)",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Dependency and licence scan",
+       "status": "passed",
+       "attempts": 2
+      }
+     ]
+    },
+    {
+     "id": "qa",
+     "name": "QA",
+     "status": "passed",
+     "hours": 98.8,
+     "gates": [
+      {
+       "name": "Automated regression suite",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Operational qualification (OQ) tests",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Requirement-to-test trace complete",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "staging",
+     "name": "Staging",
+     "status": "passed",
+     "hours": 149.1,
+     "gates": [
+      {
+       "name": "Performance qualification (PQ) run",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Security review of PHI-touching changes",
+       "status": "passed",
+       "attempts": 2
+      },
+      {
+       "name": "Release notes and known issues",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "production",
+     "name": "Production",
+     "status": "passed",
+     "hours": 42.8,
+     "gates": [
+      {
+       "name": "QA approval (Part 11 e-signature)",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Change record approved",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Canary health checks",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "version": "26.2.0",
+   "train": "Cirventis Platform",
+   "pi": "PI 2026.2",
+   "status": "released",
+   "cut_date": "2026-06-16",
+   "release_date": "2026-06-30",
+   "hardening_days": 7,
+   "objectives_accepted": 20,
+   "objectives_committed": 20,
+   "predictability": 0.7,
+   "dependencies_open": 3,
+   "escaped_defects": 5,
+   "first_pass_gate_rate": 1.0,
+   "lead_hours_build_to_prod": 141.5,
+   "evidence_automated_share": 0.55,
+   "validation_doc_hours": 143,
+   "validation_doc_hours_manual": 320,
+   "stages": [
+    {
+     "id": "build",
+     "name": "Build",
+     "status": "passed",
+     "hours": 1.0,
+     "gates": [
+      {
+       "name": "Unit and integration tests",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Static analysis (SAST)",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Dependency and licence scan",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "qa",
+     "name": "QA",
+     "status": "passed",
+     "hours": 50.3,
+     "gates": [
+      {
+       "name": "Automated regression suite",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Operational qualification (OQ) tests",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Requirement-to-test trace complete",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "staging",
+     "name": "Staging",
+     "status": "passed",
+     "hours": 68.7,
+     "gates": [
+      {
+       "name": "Performance qualification (PQ) run",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Security review of PHI-touching changes",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Release notes and known issues",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "production",
+     "name": "Production",
+     "status": "passed",
+     "hours": 21.5,
+     "gates": [
+      {
+       "name": "QA approval (Part 11 e-signature)",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Change record approved",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Canary health checks",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "version": "26.3.0",
+   "train": "Cirventis Platform",
+   "pi": "PI 2026.3",
+   "status": "released",
+   "cut_date": "2026-09-16",
+   "release_date": "2026-09-30",
+   "hardening_days": 5,
+   "objectives_accepted": 20,
+   "objectives_committed": 20,
+   "predictability": 0.81,
+   "dependencies_open": 3,
+   "escaped_defects": 4,
+   "first_pass_gate_rate": 0.92,
+   "lead_hours_build_to_prod": 67.5,
+   "evidence_automated_share": 0.8,
+   "validation_doc_hours": 64,
+   "validation_doc_hours_manual": 320,
+   "stages": [
+    {
+     "id": "build",
+     "name": "Build",
+     "status": "passed",
+     "hours": 0.7,
+     "gates": [
+      {
+       "name": "Unit and integration tests",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Static analysis (SAST)",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Dependency and licence scan",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "qa",
+     "name": "QA",
+     "status": "passed",
+     "hours": 21.7,
+     "gates": [
+      {
+       "name": "Automated regression suite",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Operational qualification (OQ) tests",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Requirement-to-test trace complete",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "staging",
+     "name": "Staging",
+     "status": "passed",
+     "hours": 30.7,
+     "gates": [
+      {
+       "name": "Performance qualification (PQ) run",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Security review of PHI-touching changes",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Release notes and known issues",
+       "status": "passed",
+       "attempts": 2
+      }
+     ]
+    },
+    {
+     "id": "production",
+     "name": "Production",
+     "status": "passed",
+     "hours": 14.4,
+     "gates": [
+      {
+       "name": "QA approval (Part 11 e-signature)",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Change record approved",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Canary health checks",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "version": "26.4.0",
+   "train": "Cirventis Platform",
+   "pi": "PI 2026.4",
+   "status": "hardening",
+   "cut_date": "2026-12-17",
+   "release_date": "2026-12-31",
+   "hardening_days": 3,
+   "objectives_accepted": 17,
+   "objectives_committed": 20,
+   "predictability": 0.796,
+   "dependencies_open": 1,
+   "escaped_defects": null,
+   "first_pass_gate_rate": 1.0,
+   "lead_hours_build_to_prod": 26.8,
+   "evidence_automated_share": 0.95,
+   "validation_doc_hours": 16,
+   "validation_doc_hours_manual": 320,
+   "stages": [
+    {
+     "id": "build",
+     "name": "Build",
+     "status": "passed",
+     "hours": 0.4,
+     "gates": [
+      {
+       "name": "Unit and integration tests",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Static analysis (SAST)",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Dependency and licence scan",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "qa",
+     "name": "QA",
+     "status": "passed",
+     "hours": 6.6,
+     "gates": [
+      {
+       "name": "Automated regression suite",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Operational qualification (OQ) tests",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Requirement-to-test trace complete",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "staging",
+     "name": "Staging",
+     "status": "passed",
+     "hours": 19.8,
+     "gates": [
+      {
+       "name": "Performance qualification (PQ) run",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Security review of PHI-touching changes",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Release notes and known issues",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "production",
+     "name": "Production",
+     "status": "pending",
+     "hours": null,
+     "gates": [
+      {
+       "name": "QA approval (Part 11 e-signature)",
+       "status": "pending",
+       "attempts": 1
+      },
+      {
+       "name": "Change record approved",
+       "status": "pending",
+       "attempts": 1
+      },
+      {
+       "name": "Canary health checks",
+       "status": "pending",
+       "attempts": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "readiness": {
+  "release": "26.4.0",
+  "release_date": "2026-12-31",
+  "score": 0.29,
+  "decision": "on track",
+  "items": [
+   {
+    "check": "Committed PI objectives accepted",
+    "value": "17/20",
+    "status": "warn"
+   },
+   {
+    "check": "Cross-team dependencies late or missed",
+    "value": "1",
+    "status": "warn"
+   },
+   {
+    "check": "Requirements fully traced",
+    "value": "60%",
+    "status": "warn"
+   },
+   {
+    "check": "Open deviations",
+    "value": "0",
+    "status": "ok"
+   },
+   {
+    "check": "Open Sev1/Sev2 incidents",
+    "value": "0",
+    "status": "ok"
+   },
+   {
+    "check": "Pipeline gates passed",
+    "value": "3/4 stages",
+    "status": "warn"
+   },
+   {
+    "check": "QA approval (Part 11 e-signature)",
+    "value": "0/20",
+    "status": "warn"
+   }
+  ]
+ }
+}

@@ -884,3 +884,106 @@ export const evals = {
   run: (id: number) => request<EvalRunDetail>(`/evals/runs/${id}`),
   leaderboard: () => request<{ rows: LeaderRow[] }>("/evals/leaderboard"),
 };
+
+// ---------------------------------------------------------------- release flow + validation evidence
+export interface KanbanFlow {
+  items: number;
+  throughput_per_week: number;
+  cycle_p50_days: number | null;
+  cycle_p85_days: number | null;
+  cycle_p95_days: number | null;
+  sle_percentile: number;
+  sle_days: number | null;
+  wip: number | null;
+  by_kind: Record<string, number>;
+  weeks: { week: string; label: string; done: number; arrived: number }[];
+}
+
+export interface ReleaseGate { name: string; status: "passed" | "pending"; attempts: number }
+export interface ReleaseStage { id: string; name: string; status: "passed" | "pending"; hours: number | null; gates: ReleaseGate[] }
+
+export interface TrainRelease {
+  version: string;
+  train: string;
+  pi: string;
+  status: "released" | "hardening" | "building";
+  cut_date: string;
+  release_date: string;
+  hardening_days: number;
+  objectives_accepted: number;
+  objectives_committed: number;
+  predictability: number | null;
+  dependencies_open: number;
+  escaped_defects: number | null;
+  first_pass_gate_rate: number;
+  lead_hours_build_to_prod: number;
+  evidence_automated_share: number;
+  validation_doc_hours: number;
+  validation_doc_hours_manual: number;
+  stages: ReleaseStage[];
+}
+
+export interface Readiness {
+  release: string;
+  release_date: string;
+  score: number;
+  decision: "ready" | "on track" | "blocked";
+  items: { check: string; value: string; status: "ok" | "warn" | "blocked" }[];
+}
+
+export interface ReleaseFlow {
+  range: { key: string; from: string; to: string };
+  team: string | null;
+  kanban: KanbanFlow;
+  kanban_baseline: KanbanFlow;
+  train: string;
+  stages: { id: string; name: string }[];
+  releases: TrainRelease[];
+  readiness: Readiness | null;
+}
+
+export interface EvidenceRow {
+  requirement: string;
+  title: string;
+  team: string;
+  investment: "new" | "sustaining";
+  gxp_impact: "high" | "medium";
+  stories: string[];
+  pull_requests: { id: string; author: string; reviewer: string; ai_review: boolean }[];
+  tests: { unit: number; oq: number; pq: number; passed: boolean; first_run_failures: number };
+  approval: { by: string; meaning: string; at: string; e_signature: boolean } | null;
+  trace: "complete" | "in progress" | "gap";
+  assembled_by: "pipeline" | "manual";
+}
+
+export interface EvidencePack {
+  release: string;
+  train: string;
+  pi: string;
+  status: string;
+  generated_at: string;
+  summary: {
+    requirements: number;
+    traced_complete: number;
+    trace_coverage: number | null;
+    stories: number;
+    pull_requests: number;
+    reviewed_share: number | null;
+    tests_executed: number;
+    high_impact_requirements: number;
+    approvals_signed: number;
+    deviations: number;
+    deviations_open: number;
+    assembled_by_pipeline: number | null;
+    doc_hours: number;
+    doc_hours_manual: number;
+  };
+  matrix: EvidenceRow[];
+  deviations: { id: string; requirement: string; summary: string; resolution: string; status: string }[];
+}
+
+export const release = {
+  flow: (p: Params) => request<ReleaseFlow>(`/release/flow${qs(p)}`),
+  evidence: (version: string) => request<EvidencePack>(`/release/${encodeURIComponent(version)}/evidence`),
+  evidenceUrl: (version: string) => `${BASE}/release/${encodeURIComponent(version)}/evidence.md`,
+};

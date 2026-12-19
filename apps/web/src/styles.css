@@ -359,3 +359,26 @@ tr.case-detail > td { background: #fbfcfd; }
 .pill.missed { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
 tr.selected td { background: #eef4fc; }
 .small-title { font-size: 0.85rem; font-weight: 600; margin: 0.8rem 0 0.3rem; color: var(--ink-2); }
+
+/* Release flow */
+.compact-stats .stat { min-width: 0; }
+.pipeline { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; counter-reset: stage; }
+.pipeline > li { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 0.7rem 0.8rem; background: #fff; }
+.pipeline > li.passed { border-color: #9fd3aa; background: #f6fcf7; }
+.pipeline > li:not(:last-child)::after { content: "→"; position: absolute; right: -1.15rem; top: 0.7rem; color: var(--ink-3); font-size: 1.1rem; }
+.pipeline .stage-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; }
+.pipeline ul { list-style: none; padding: 0; margin: 0; font-size: 0.82rem; display: grid; gap: 0.25rem; }
+.pipeline ul li.passed span[aria-hidden] { color: var(--good); font-weight: 700; }
+.pipeline ul li.pending { color: var(--ink-3); }
+@media (max-width: 1100px) { .pipeline { grid-template-columns: 1fr; } .pipeline > li::after { display: none; } }
+.pill.ok { background: var(--good-bg); color: var(--good); border-color: transparent; }
+.pill.warn { background: #fff4dc; color: var(--warn); border-color: transparent; }
+.pill.blocked { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.pill.decision { font-size: 0.9rem; padding: 0.15rem 0.7rem; text-transform: capitalize; }
+.pill.decision.ready { background: var(--good-bg); color: var(--good); border-color: transparent; }
+.pill.decision.on-track { background: #e8f1fc; color: #1d5fae; border-color: transparent; }
+.pill.decision.blocked { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+a.button { display: inline-block; padding: 0.42rem 0.85rem; border-radius: 8px; border: 1px solid var(--line); text-decoration: none; }
+a.button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.hero-stats.compact-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pr-line { white-space: nowrap; }

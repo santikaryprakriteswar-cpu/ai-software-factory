@@ -68,6 +68,15 @@ Details: [AGENT_FACTORY.md](AGENT_FACTORY.md).
 PI releases. This is the view I'd run the portfolio on from day one."
 Details: [INVESTMENT_MIX.md](INVESTMENT_MIX.md).
 
+## 0b3. Kanban for sustaining, release train for products, evidence for free (5 min) · *Validation cost*
+**Screen:** Release Flow.
+1. Left: sustaining on Kanban (85% of items done within ~4 days). Right: the PI release train.
+2. Releases table: hardening 11 → 5 days, evidence automated 14% → 80%, validation hours 276 → 64.
+3. Promotion pipeline: one build, four stages, OQ/PQ and e-signature gates.
+4. Evidence pack: traceability matrix, then **Download validation summary report**.
+"In a validated environment the documentation is the bottleneck. Here it is a by-product."
+Details: [RELEASE_FLOW.md](RELEASE_FLOW.md).
+
 ## 0c. How we know the agents are right (4 min) · *Change fail rate, trust*
 **Screen:** Evaluation. **Before:** run "Evaluate on all 6 datasets" once on Haiku 5.5 and once
 on another provider so the leaderboard has rows.

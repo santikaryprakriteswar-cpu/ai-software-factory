@@ -56,6 +56,8 @@ The first block is what a Chief Digital Officer is most likely to probe.
 | 24 | `[engineering.investment] effort_hours` per kind | see file | Jira time tracking | Median logged hours per item kind |
 | 25 | `[engineering.investment] sustaining_cfr_factor`, `target_sustaining_capacity` | 1.2× → 0.95×, ≤ 40% | CI + incidents; leadership | Change fail rate by `change_type`; agreed target |
 | 26 | `[engineering.pi]` predictability, dependencies, objective titles | 66% → 92% | Jira Align / Jira Plans | Actual ÷ planned BV of committed PI objectives |
+| 27 | `[release]` hardening days, stage hours, escaped defects, first-pass gates | 12 → 3 d etc. | Git tags, CI, defect tracker | Per release |
+| 28 | `[release] validation_doc_hours_by_hand`, `evidence_automated` | 320 h; 15% → 95% | QA / validation lead | Hours to assemble one release's validation package |
 
 ## The value model (what the J-curve adds up)
 

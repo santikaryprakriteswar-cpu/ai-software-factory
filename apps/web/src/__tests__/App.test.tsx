@@ -27,6 +27,7 @@ describe("App navigation", () => {
       ["Agent Trace", /Agent trace/],
       ["Evaluation", /Evaluation: golden datasets/],
       ["Delivery (DORA)", /Delivery performance/],
+      ["Release Flow", /Release flow: Kanban/],
       ["Reliability (SRE)", /Reliability \(SRE\)/],
       ["Log Analyzer", /Log analyzer/],
       ["Engineering Backlog", /Engineering backlog/],

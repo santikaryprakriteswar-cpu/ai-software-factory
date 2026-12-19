@@ -211,6 +211,26 @@ helixvm = { new = ["HelixVM men's health program launch in 6 new states", "Weigh
 integrations = { new = ["Real-time insurance verification with payer APIs", "Shipment tracking for fulfillment partners", "EHR export for partner clinics"], sustaining = ["Replace legacy SFTP batch feeds with APIs", "Payer integration error budget back to target", "Dependency upgrades across 14 integration services"] }
 platform = { new = ["Self-service preview environments per PR", "DevPulse agent factory on Amazon Bedrock", "Engineering metrics: DORA + AI value dashboard"], sustaining = ["PostgreSQL 17 upgrade and failover drill", "Reduce flaky tests below 1%", "Patch cadence: critical CVEs fixed within 7 days"] }
 
+[release]                                 # Release Flow screen. [est] until wired to CI/Jira
+# Two operating modes on one platform: sustaining flows continuously (Kanban, behind feature
+# flags), cross-product releases ship on the quarterly PI release train. One build is promoted
+# through every stage; each gate's result is kept as validation evidence (GxP / CSV).
+train = "Cirventis Platform"              # the cross-product release
+ip_iteration_days = 14                    # hardening + innovation & planning before release
+kanban_sle_percentile = 85                # service level expectation for sustaining items
+stages = [
+  { id = "build",      name = "Build",      gates = ["Unit and integration tests", "Static analysis (SAST)", "Dependency and licence scan"] },
+  { id = "qa",         name = "QA",         gates = ["Automated regression suite", "Operational qualification (OQ) tests", "Requirement-to-test trace complete"] },
+  { id = "staging",    name = "Staging",    gates = ["Performance qualification (PQ) run", "Security review of PHI-touching changes", "Release notes and known issues"] },
+  { id = "production", name = "Production", gates = ["QA approval (Part 11 e-signature)", "Change record approved", "Canary health checks"] },
+]
+stage_hours = { build = { start = 1.5, end = 0.4 }, qa = { start = 70, end = 9 }, staging = { start = 110, end = 18 }, production = { start = 46, end = 5 } }
+hardening_days = { start = 12, end = 3 }          # [est] days spent stabilising the release branch
+validation_doc_hours_by_hand = 320          # [est] hours to assemble one release's validation docs by hand
+evidence_automated = { start = 0.15, end = 0.95 } # [est] share of evidence the pipeline assembles
+escaped_defects = { start = 9, end = 2 }          # [est] defects found in the first 30 days
+first_pass_gates = { start = 0.72, end = 0.96 }   # [est] gates passed on the first attempt
+
 [engineering.ai]
 skill_runs_per_active_engineer_month = 18   # [est] tuned to DX benchmark ~4.7 h/week saved
 ai_assisted_items_end = 0.90                # [est] share of Jira items with an AI-assisted PR
