@@ -13,6 +13,8 @@ import os
 import re
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -164,22 +166,45 @@ def search_code(pattern: str, max_results: int = 40) -> list[str]:
 @mcp.tool()
 def run_tests(target: str = "tests", keyword: str | None = None) -> dict:
     """Run the API test suite with pytest (read-only: never edits files). target: a path under
-    apps/api such as tests or tests/test_telehealth.py. keyword: pytest -k expression."""
+    apps/api such as tests or tests/test_telehealth.py. keyword: pytest -k expression.
+    Agents working in parallel share one run: the same target and keyword within 2 minutes
+    returns the same result instead of starting pytest again."""
     api_dir = REPO / "apps" / "api"
     if ".." in target or target.startswith(("/", "\\")):
         raise ValueError("target must be a path inside apps/api")
-    cmd = [sys.executable, "-m", "pytest", target, "-q", "--no-header", "-p", "no:cacheprovider"]
-    if keyword:
-        cmd += ["-k", keyword]
-    # stdin=DEVNULL: pytest must not inherit this server's stdio (the MCP JSON-RPC pipe).
-    r = subprocess.run(
-        cmd, cwd=api_dir, capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL
-    )
-    tail = (r.stdout + r.stderr).strip().splitlines()[-40:]
-    summary = next(
-        (ln for ln in reversed(tail) if " passed" in ln or " failed" in ln or " error" in ln), ""
-    )
-    return {"exit_code": r.returncode, "summary": summary, "output_tail": "\n".join(tail)}
+    key = (target, keyword or "")
+    with _TESTS_LOCK:  # one pytest at a time; a second caller waits and reuses the result
+        hit = _TESTS_CACHE.get(key)
+        if hit and time.monotonic() - hit[0] < 120:
+            return {**hit[1], "cached": True}
+        cmd = [
+            sys.executable,
+            "-m",
+            "pytest",
+            target,
+            "-q",
+            "--no-header",
+            "-p",
+            "no:cacheprovider",
+        ]
+        if keyword:
+            cmd += ["-k", keyword]
+        # stdin=DEVNULL: pytest must not inherit this server's stdio (the MCP JSON-RPC pipe).
+        r = subprocess.run(
+            cmd, cwd=api_dir, capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL
+        )
+        tail = (r.stdout + r.stderr).strip().splitlines()[-40:]
+        summary = next(
+            (ln for ln in reversed(tail) if " passed" in ln or " failed" in ln or " error" in ln),
+            "",
+        )
+        result = {"exit_code": r.returncode, "summary": summary, "output_tail": "\n".join(tail)}
+        _TESTS_CACHE[key] = (time.monotonic(), result)
+        return result
+
+
+_TESTS_LOCK = threading.Lock()
+_TESTS_CACHE: dict[tuple[str, str], tuple[float, dict]] = {}
 
 
 @mcp.tool()

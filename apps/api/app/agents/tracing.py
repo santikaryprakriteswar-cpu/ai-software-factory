@@ -58,11 +58,15 @@ class Tracer:
         self.seq = 0
         self.iteration = 0
         self._lock = threading.Lock()
+        # Read by the run's watchdog thread: when the run last moved, and what it waits on.
+        self.last_progress = time.monotonic()
+        self.waiting_on = "model"  # model | tool
 
     def now_ms(self) -> int:
         return int((time.perf_counter() - self.t0) * 1000)
 
     def span(self, kind: str, agent: str, **kw: Any) -> None:
+        self.last_progress = time.monotonic()
         content = kw.pop("content", None)
         with self._lock:
             self.seq += 1
@@ -137,6 +141,8 @@ class Tracer:
 
     def step(self, text: str) -> None:
         """The live "now: ..." line on the run (what the factory is waiting on right now)."""
+        self.last_progress = time.monotonic()
+        self.waiting_on = "tool" if "(MCP)" in text else "model"
         log.info("agent run %s: now %s", self.run_id, text)
         self.update_run(current_step=text[:200])
 
@@ -153,6 +159,10 @@ AGENT_NAMES = {
 
 class TraceCallbacks(BaseCallbackHandler):
     """LangChain callback handler: one span per chat-model call and per MCP tool call."""
+
+    # Run on the event loop, not in the loop's thread pool: a busy or starved pool must never
+    # hold up a model call (DNS lookups for new connections also need that pool).
+    run_inline = True
 
     def __init__(self, tracer: Tracer, agent: str) -> None:
         self.tracer = tracer

@@ -13,6 +13,7 @@
 
 import asyncio
 import json
+import logging
 import operator
 import time
 from typing import Annotated, Any, Literal, TypedDict
@@ -30,6 +31,8 @@ from app.agents.missions import AGENT_ROLES, AGENT_TOOLS, Mission
 from app.agents.providers import ModelPlan
 from app.agents.tracing import AGENT_NAMES, TraceCallbacks, Tracer
 from app.insights import catalog
+
+log = logging.getLogger("devpulse.agents")
 
 Specialist = Literal["developer", "qa", "devops"]
 
@@ -139,11 +142,19 @@ class RunLimitError(RuntimeError):
     """A hard limit was hit (a model call took too long). The run fails with this reason."""
 
 
-async def _limit(aw: Any, seconds: float, what: str) -> Any:
-    try:
-        return await asyncio.wait_for(aw, seconds)
-    except TimeoutError as exc:
-        raise RunLimitError(f"{what} took longer than {seconds:g} s (call_timeout_s)") from exc
+async def _limit(make: Any, seconds: float, what: str) -> Any:
+    """Run one model call with a time limit. A call that times out is retried once on a fresh
+    connection (a stalled connection is the usual cause); a second timeout fails the run."""
+    for attempt in (1, 2):
+        try:
+            return await asyncio.wait_for(make(), seconds)
+        except TimeoutError as exc:
+            log.warning("%s timed out after %g s (attempt %s of 2)", what, seconds, attempt)
+            if attempt == 2:
+                raise RunLimitError(
+                    f"{what} took longer than {seconds:g} s twice (call_timeout_s)"
+                ) from exc
+    raise AssertionError("unreachable")
 
 
 def _text(msg: BaseMessage) -> str:
@@ -205,7 +216,9 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
         ]
         planner = _structured(L.chat_model("supervisor", models), Plan, models.structured())
         plan: Plan = await _limit(
-            planner.ainvoke(prompt, config=run_cfg("supervisor")), call_s, "Supervisor model call"
+            lambda: planner.ainvoke(prompt, config=run_cfg("supervisor")),
+            call_s,
+            "Supervisor model call",
         )
         assignments = [a for a in plan.assignments if a.agent in mission.agents][:3] or [
             Assignment(agent=mission.agents[0], instruction=state["goal"])  # type: ignore[arg-type]
@@ -264,7 +277,7 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
             final = ""
             for _ in range(max_steps):
                 ai: AIMessage = await _limit(
-                    model.ainvoke(msgs, config=run_cfg(name)), call_s, f"{name} model call"
+                    lambda: model.ainvoke(msgs, config=run_cfg(name)), call_s, f"{name} model call"
                 )
                 msgs.append(ai)
                 if not ai.tool_calls:
@@ -336,7 +349,7 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
         it = state["iteration"]
         judge = _structured(L.chat_model("evaluator", models), Evaluation, models.structured())
         ev: Evaluation = await _limit(
-            judge.ainvoke(
+            lambda: judge.ainvoke(
                 [
                     SystemMessage(
                         "You are a strict evaluator (LLM-as-judge). Score each rubric criterion "
@@ -355,7 +368,11 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
             "Evaluator model call",
         )
         score = sum(s.score for s in ev.scores) / max(len(ev.scores), 1)
-        met = ev.goal_met and score >= threshold
+        lowest = min((s.score for s in ev.scores), default=0.0)
+        # Deterministic pass rule: average at or above the threshold and no criterion clearly
+        # failing. The judge's own goal_met flag can also pass a run, never fail one that meets
+        # the rule (small judges often say "not met" at 0.9).
+        met = score >= threshold and (ev.goal_met or lowest >= 0.6)
         done = met or it >= max_iter
         tracer.span(
             "eval",
@@ -393,26 +410,42 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models:
         t0 = tracer.now_ms()
         tracer.step("Supervisor writing the final answer")
         writer = _structured(L.chat_model("supervisor", models), FinalReport, models.structured())
-        final: FinalReport = await _limit(
-            writer.ainvoke(
-                [
-                    SystemMessage(
-                        "You are the supervisor. Write the final answer for the human "
-                        "engineering leader: lead with the outcome, cite evidence, be concise."
-                    ),
-                    HumanMessage(
-                        f"Goal:\n{state['goal']}\n\nAll work and evaluations:\n"
-                        f"{_history(state.get('work', []), state.get('evaluations', []))}"
-                    ),
-                ],
-                config=run_cfg("supervisor"),
-            ),
-            call_s,
-            "Final answer model call",
-        )
-        text = (
-            final.summary + "\n\n**Next steps**\n" + "\n".join(f"- {s}" for s in final.next_steps)
-        )
+        history = _history(state.get("work", []), state.get("evaluations", []))
+        try:
+            final: FinalReport = await _limit(
+                lambda: writer.ainvoke(
+                    [
+                        SystemMessage(
+                            "You are the supervisor. Write the final answer for the human "
+                            "engineering leader: lead with the outcome, cite evidence, be concise."
+                        ),
+                        HumanMessage(
+                            f"Goal:\n{state['goal']}\n\nAll work and evaluations:\n{history}"
+                        ),
+                    ],
+                    config=run_cfg("supervisor"),
+                ),
+                call_s,
+                "Final answer model call",
+            )
+            text = (
+                final.summary
+                + "\n\n**Next steps**\n"
+                + "\n".join(f"- {s}" for s in final.next_steps)
+            )
+        except Exception as exc:  # noqa: BLE001 - the work is done; never lose it here
+            # The evaluation already decided the outcome. If the write-up call fails, the
+            # answer is assembled from the agents' own reports instead of failing the run.
+            log.warning("final answer call failed, using the agents' reports: %r", exc)
+            last = state.get("evaluations", [{}])[-1] if state.get("evaluations") else {}
+            reports = [w for w in state.get("work", []) if w["iteration"] == state["iteration"]]
+            text = (
+                f"**Outcome:** evaluator score {last.get('score', 0):.2f}, goal "
+                f"{'met' if last.get('goal_met') else 'not met'}.\n\n"
+                + "\n\n".join(f"**{w['agent']}**\n\n{w['output']}" for w in reports)
+                + f"\n\n_The supervisor's write-up call failed ({type(exc).__name__}); "
+                "these are the agents' own reports._"
+            )
         tracer.span(
             "node",
             "supervisor",

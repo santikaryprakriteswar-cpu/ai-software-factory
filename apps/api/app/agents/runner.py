@@ -6,7 +6,10 @@ import logging
 import os
 import sys
 import threading
+import time
+import traceback
 from collections.abc import Awaitable, Callable
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import AsyncExitStack
 from datetime import UTC, datetime
 from pathlib import Path
@@ -76,7 +79,59 @@ async def _with_tools(fn: Callable[[list[BaseTool]], Awaitable[dict]], tracer: T
 
 def _limits() -> dict[str, float]:
     cfg = catalog.load().get("agents", {})
-    return {"run_timeout_s": float(cfg.get("run_timeout_s", 1200))}
+    return {
+        "run_timeout_s": float(cfg.get("run_timeout_s", 1200)),
+        "call_timeout_s": float(cfg.get("call_timeout_s", 180)),
+        "local_call_timeout_s": float(cfg.get("local_call_timeout_s", 600)),
+        "tool_timeout_s": float(cfg.get("tool_timeout_s", 330)),
+        "watchdog_grace_s": float(cfg.get("watchdog_grace_s", 60)),
+    }
+
+
+def _stacks(thread_id: int | None, loop: asyncio.AbstractEventLoop) -> str:
+    """Where the run is stuck: the run thread's Python stack and every pending asyncio task."""
+    out = []
+    frame = sys._current_frames().get(thread_id) if thread_id else None
+    if frame is not None:
+        out.append("Run thread:\n" + "".join(traceback.format_stack(frame)))
+    try:
+        for t in list(asyncio.all_tasks(loop)):
+            stack = t.get_stack(limit=8)
+            where = " <- ".join(f"{f.f_code.co_name}:{f.f_lineno}" for f in reversed(stack))
+            out.append(f"task {t.get_name()}: {where}")
+    except RuntimeError:  # the set changed while we read it; diagnostics only
+        pass
+    return "\n".join(out)
+
+
+def _watchdog(
+    run_id: int,
+    tracer: Tracer,
+    loop: asyncio.AbstractEventLoop,
+    task: asyncio.Task[Any],
+    thread_id: int | None,
+    done: threading.Event,
+    local: bool,
+) -> None:
+    """A plain thread that ends a run that has stopped moving, even if its event loop is
+    blocked (then asyncio timeouts cannot fire). It logs where the run was stuck."""
+    lim = _limits()
+    call_s = lim["local_call_timeout_s" if local else "call_timeout_s"]
+    grace = lim["watchdog_grace_s"]
+    started = time.monotonic()
+    while not done.wait(min(2.0, grace)):
+        quiet = time.monotonic() - tracer.last_progress
+        # A model call may be tried twice; a tool call once. Plus a grace period.
+        allowed = (lim["tool_timeout_s"] if tracer.waiting_on == "tool" else 2 * call_s) + grace
+        total = time.monotonic() - started
+        if quiet < allowed and total < lim["run_timeout_s"] + grace:
+            continue
+        what = f"no progress for {quiet:.0f} s" if quiet >= allowed else f"{total:.0f} s in total"
+        reason = f"Stopped by the watchdog: {what}. Last step: {_step(run_id)}"
+        log.error("agent run %s %s\n%s", run_id, reason, _stacks(thread_id, loop))
+        tracer.update_run(status="failed", error=reason)
+        loop.call_soon_threadsafe(task.cancel)
+        return
 
 
 async def _run(run_id: int, mission: Mission, models: ModelPlan, tracer: Tracer) -> None:
@@ -116,12 +171,20 @@ async def execute(run_id: int, mission: Mission, models: ModelPlan) -> None:
         },
     )
     limit = _limits()["run_timeout_s"]
+    done = threading.Event()
     log.info(
         "agent run %s started: %s on %s (limit %.0f s)", run_id, mission.id, models.label(), limit
     )
     task = asyncio.ensure_future(_run(run_id, mission, models, tracer))
+    loop = asyncio.get_running_loop()
     with _LOCK:
-        _ACTIVE[run_id] = (asyncio.get_running_loop(), task)
+        _ACTIVE[run_id] = (loop, task)
+    threading.Thread(
+        target=_watchdog,
+        args=(run_id, tracer, loop, task, threading.get_ident(), done, models.provider == "ollama"),
+        name=f"agent-watchdog-{run_id}",
+        daemon=True,
+    ).start()
     try:
         await asyncio.wait_for(task, limit)
     except TimeoutError:
@@ -137,6 +200,7 @@ async def execute(run_id: int, mission: Mission, models: ModelPlan) -> None:
         tracer.span("node", "factory", name="error", status="error", content={"error": repr(exc)})
         tracer.update_run(status="failed", error=f"{type(exc).__name__}: {exc}"[:2000])
     finally:
+        done.set()
         log.info("agent run %s finished: %s", run_id, _status(run_id))
         with _LOCK:
             _ACTIVE.pop(run_id, None)
@@ -199,15 +263,28 @@ def create_run(mission: Mission, models: ModelPlan) -> int:
         return run.id
 
 
+def _thread_main(run_id: int, mission: Mission, models: ModelPlan) -> None:
+    """One event loop per run, with its own thread pool so nothing else can starve it."""
+    loop = asyncio.new_event_loop()
+    pool = ThreadPoolExecutor(32, thread_name_prefix=f"agent-run-{run_id}")
+    loop.set_default_executor(pool)
+    try:
+        loop.run_until_complete(execute(run_id, mission, models))
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)  # never wait on a stuck worker
+        loop.close()
+
+
 def start(mission: Mission, models: ModelPlan, background: bool = True) -> int:
     L.check_ready(models)
     run_id = create_run(mission, models)
     if background:
         threading.Thread(
-            target=lambda: asyncio.run(execute(run_id, mission, models)),
+            target=_thread_main,
+            args=(run_id, mission, models),
             name=f"agent-run-{run_id}",
             daemon=True,
         ).start()
     else:
-        asyncio.run(execute(run_id, mission, models))
+        _thread_main(run_id, mission, models)
     return run_id

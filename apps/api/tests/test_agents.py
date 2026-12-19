@@ -17,6 +17,9 @@ class Script:
     def __init__(self) -> None:
         self.evals = 0
         self.sleep: dict[str, float] = {}  # role -> seconds per model call
+        self.sleep_once: dict[str, float] = {}  # role -> seconds, first call only
+        self.judge_says_met: bool | None = None  # override the judge's goal_met flag
+        self.fail_report = False
 
 
 class FakeModel(BaseChatModel):
@@ -37,6 +40,8 @@ class FakeModel(BaseChatModel):
     def _reply(self, messages) -> AIMessage:
         system = messages[0].content
         if self.role == "supervisor" and "final answer" in system:
+            if self.script.fail_report:
+                raise RuntimeError("write-up call failed")
             body = {"summary": "Root cause found in scheduling.overlaps.", "next_steps": ["Review"]}
         elif self.role == "supervisor":
             body = {
@@ -54,7 +59,9 @@ class FakeModel(BaseChatModel):
                         "reason": "cited" if ok else "no evidence",
                     }
                 ],
-                "goal_met": ok,
+                "goal_met": ok
+                if self.script.judge_says_met is None
+                else self.script.judge_says_met,
                 "feedback": "" if ok else "Run the tests too.",
             }
         elif not any(isinstance(m, ToolMessage) for m in messages):
@@ -73,7 +80,7 @@ class FakeModel(BaseChatModel):
         return AIMessage(content=json.dumps(body))
 
     def _generate(self, messages, stop=None, run_manager=None, **kw):
-        time.sleep(self.script.sleep.get(self.role, 0))
+        time.sleep(self.script.sleep.get(self.role, 0) + self.script.sleep_once.pop(self.role, 0))
         msg = self._reply(messages)
         msg.usage_metadata = {"input_tokens": 1000, "output_tokens": 200, "total_tokens": 1200}
         msg.response_metadata = {"model_name": self.model}
@@ -467,3 +474,52 @@ def test_runs_left_running_by_a_previous_api_are_failed_at_startup(client):
     run = client.get("/agents/runs").json()[0]
     assert run["status"] == "failed"
     assert "Interrupted" in run["error"] and "run_tests" in run["error"]
+
+
+def test_a_timed_out_model_call_is_retried_once(client, fake_factory, limits):
+    limits["call_timeout_s"] = 0.3
+    fake_factory.sleep_once = {"supervisor": 1.0}  # first attempt stalls, the retry answers
+    rid = client.post("/agents/runs", json={"mission": "qa-coverage"}).json()["id"]
+    run = _wait_status(client, rid, ("succeeded", "failed"))
+    assert run["status"] == "succeeded", run["error"]
+
+
+def test_a_high_score_passes_even_if_the_judge_hesitates(client, fake_factory):
+    fake_factory.evals = 1  # first evaluation already scores 0.9
+    fake_factory.judge_says_met = False
+    rid = client.post("/agents/runs", json={"mission": "fix-scheduling-bug"}).json()["id"]
+    run = _wait_status(client, rid, ("succeeded", "failed"))
+    assert run["status"] == "succeeded" and run["goal_met"] is True
+    assert run["iterations"] == 1  # finished without another supervisor cycle
+
+
+def test_a_failed_write_up_keeps_the_result(client, fake_factory):
+    fake_factory.fail_report = True
+    rid = client.post("/agents/runs", json={"mission": "fix-scheduling-bug"}).json()["id"]
+    run = _wait_status(client, rid, ("succeeded", "failed"))
+    assert run["status"] == "succeeded", run["error"]
+    assert "agents' own reports" in run["result"] and "Found" in run["result"]
+
+
+def test_watchdog_ends_a_run_whose_event_loop_is_blocked(client, monkeypatch, limits, caplog):
+    from app.agents import runner as r
+
+    @tool
+    async def read_source(path: str) -> str:
+        """Read a file (blocks the whole event loop, like a stuck sync call would)."""
+        time.sleep(3)
+        return "late"
+
+    script = Script()
+    monkeypatch.setattr(
+        llm, "MODEL_OVERRIDE", lambda role, plan: FakeModel(role=role, script=script)
+    )
+    monkeypatch.setattr(r, "TOOLS_OVERRIDE", lambda: [read_source])
+    limits.update(tool_timeout_s=0.2, watchdog_grace_s=0.3)
+    with caplog.at_level("ERROR", logger="devpulse.agents"):
+        rid = client.post("/agents/runs", json={"mission": "fix-scheduling-bug"}).json()["id"]
+        run = _wait_status(client, rid, ("failed",), tries=60)  # well before the 3 s block ends
+    assert "watchdog" in run["error"] and "read_source" in run["error"]
+    assert any("Run thread" in rec.getMessage() for rec in caplog.records)  # stack logged
+    time.sleep(3.2)  # the blocked call returns; the result must not be overwritten
+    assert client.get(f"/agents/runs/{rid}").json()["status"] == "failed"
