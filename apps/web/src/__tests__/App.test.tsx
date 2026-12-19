@@ -20,6 +20,7 @@ describe("App navigation", () => {
 
     const screens: [string, RegExp][] = [
       ["Executive Overview", /Executive overview/],
+      ["Investment Mix", /Investment mix: sustaining vs new/],
       ["Marketplace (B2B)", /Cirventis Marketplace \(B2B\)/],
       ["HelixVM (B2C)", /HelixVM \(B2C\)/],
       ["Provider Network", /Provider network/],

@@ -11,6 +11,8 @@ import evalDatasets from "./data/eval_datasets.json";
 import evalLeaderboard from "./data/eval_leaderboard.json";
 import evalRun from "./data/eval_run.json";
 import evalRuns from "./data/eval_runs.json";
+import investment from "./data/investment.json";
+import investmentDoctor from "./data/investment_doctor.json";
 import meta from "./data/meta.json";
 import missions from "./data/missions.json";
 import overview from "./data/overview.json";
@@ -21,7 +23,7 @@ import runs from "./data/runs.json";
 import value12m from "./data/value_12m.json";
 import value30d from "./data/value_30d.json";
 
-export { b2b, b2bDme, evalDataset, evalDatasets, evalLeaderboard, evalRun, evalRuns, meta, providerListing, run, value12m, value30d };
+export { b2b, b2bDme, investment, investmentDoctor, evalDataset, evalDatasets, evalLeaderboard, evalRun, evalRuns, meta, providerListing, run, value12m, value30d };
 
 const dora = {
   deployments: 40, deployment_frequency_per_week: 9, lead_time_hours: 20,
@@ -49,6 +51,8 @@ const routes: [RegExp, unknown][] = [
   [/\/ops\/value.*range=30d/, value30d],
   [/\/ops\/value/, value12m],
   [/\/ops\/delivery/, delivery],
+  [/\/insights\/investment.*team=doctor/, investmentDoctor],
+  [/\/insights\/investment/, investment],
   [/\/insights\/meta/, meta],
   [/\/insights\/overview/, overview],
   [/\/insights\/b2b.*segment=dme/, b2bDme],

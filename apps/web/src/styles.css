@@ -340,3 +340,22 @@ tr.case-detail > td { background: #fbfcfd; }
 .eval-side .run-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
 .eval-side .run-list button { width: 100%; text-align: left; display: block; }
 .eval-side .run-list button .small { display: block; margin-top: 0.15rem; }
+
+/* Investment mix */
+.sw.s2 { background: var(--s2); }
+.sw.target { background: none; border-top: 2px dashed var(--ink); height: 0; width: 16px; border-radius: 0; vertical-align: 3px; }
+.chart .target { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .line.s2 { stroke: var(--s2); }
+.chart .pt.s1 { fill: var(--s1); stroke: #fff; stroke-width: 2; }
+.chart .pt.s2 { fill: var(--s2); stroke: #fff; stroke-width: 2; }
+.scorecard td.num, .scorecard th.num { text-align: right; white-space: nowrap; }
+.scorecard tr.group td { font-weight: 600; color: var(--ink-2); background: var(--bg); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.inv-head { display: inline-flex; align-items: center; gap: 0.35rem; }
+.pill { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.75rem; border: 1px solid var(--line); }
+.pill.new { border-color: var(--s1); color: #1d5fae; }
+.pill.sustaining { border-color: var(--s2); color: #a8461a; }
+.pill.on_time { background: var(--good-bg); color: var(--good); border-color: transparent; }
+.pill.late { background: #fff4dc; color: var(--warn); border-color: transparent; }
+.pill.missed { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+tr.selected td { background: #eef4fc; }
+.small-title { font-size: 0.85rem; font-weight: 600; margin: 0.8rem 0 0.3rem; color: var(--ink-2); }

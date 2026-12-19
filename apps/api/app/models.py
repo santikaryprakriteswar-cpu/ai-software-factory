@@ -53,8 +53,10 @@ class Task(Base):
     priority: Mapped[str] = mapped_column(String(10), default="medium")
     assignee: Mapped[str | None] = mapped_column(String(120), nullable=True)
     jira_key: Mapped[str | None] = mapped_column(String(40), nullable=True, unique=True)
-    # feature | bug | onboarding | ops  (drives business-outcome KPIs)
+    # feature | onboarding (new products & features) | bug | upgrade | ops (sustaining)
     kind: Mapped[str] = mapped_column(String(20), default="feature")
+    # Hands-on engineering hours (Jira time tracking). None = use the per-kind default in config.
+    effort_hours: Mapped[float | None] = mapped_column(Float, nullable=True)
     ai_assisted: Mapped[bool] = mapped_column(Boolean, default=False)
     # Rows loaded from history (seed script). Column keeps its original name for old databases.
     is_backfill: Mapped[bool] = mapped_column("is_sample", Boolean, default=False)
@@ -75,6 +77,8 @@ class Deployment(Base):
     deployed_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     caused_failure: Mapped[bool] = mapped_column(Boolean, default=False)
     unplanned: Mapped[bool] = mapped_column(Boolean, default=False)  # hotfix/rollback = rework
+    # "new" (new products & features) | "sustaining" | "" (unknown) - investment mix screen
+    change_type: Mapped[str] = mapped_column(String(20), default="")
     # Rows loaded from history (seed script). Column keeps its original name for old databases.
     is_backfill: Mapped[bool] = mapped_column("is_sample", Boolean, default=False)
 
@@ -90,6 +94,24 @@ class Incident(Base):
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # Rows loaded from history (seed script). Column keeps its original name for old databases.
     is_backfill: Mapped[bool] = mapped_column("is_sample", Boolean, default=False)
+
+
+class PIObjective(Base):
+    """A SAFe PI objective for one team (Jira Align / Jira Plans in production)."""
+
+    __tablename__ = "pi_objectives"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    pi: Mapped[str] = mapped_column(String(20), index=True)  # "PI 2026.1"
+    team: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    investment: Mapped[str] = mapped_column(String(20), default="new")  # new | sustaining
+    committed: Mapped[bool] = mapped_column(Boolean, default=True)  # False = stretch
+    planned_bv: Mapped[int] = mapped_column(Integer, default=5)  # business value 1-10
+    actual_bv: Mapped[int | None] = mapped_column(Integer, nullable=True)  # set at PI end
+    depends_on: Mapped[str] = mapped_column(String(40), default="")  # team id, "" = none
+    dependency_status: Mapped[str] = mapped_column(String(20), default="")  # on_time|late|missed
+    is_backfill: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 # ---------- Software factory (LangGraph agents) ----------

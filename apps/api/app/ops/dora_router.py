@@ -31,6 +31,7 @@ class DeploymentIn(BaseModel):
     first_commit_at: datetime | None = None
     deployed_at: datetime | None = None
     unplanned: bool = False
+    change_type: str = Field(default="", pattern="^(new|sustaining|)$")
 
 
 class IncidentIn(BaseModel):

@@ -167,8 +167,49 @@ recovery_hours       = { start = 15,  end = 2.2 }    # failed deployment recover
 work_items_per_week  = { start = 17,  end = 30 }     # Jira items resolved
 feature_lead_days    = { start = 16,  end = 6.5 }    # Story created -> done, median
 bug_turnaround_hours = { start = 70,  end = 19 }     # Bug created -> done, median
-item_mix = { feature = 0.44, bug = 0.36, onboarding = 0.12, ops = 0.08 }
+# Work mix comes from [engineering.investment] below (sustaining vs new products & features).
 # change fail rate comes from curves.change_fail_rate
+
+[engineering.investment]                  # Investment mix screen. [est] until set from Jira
+# Two investment types. Jira items map by kind: Bug, "upgrade"/"tech-debt"/"security"/
+# "dependency"/"legacy" labels and "ops"/"sre" labels = sustaining; everything else = new.
+# Deploys carry change_type ("new" | "sustaining") from CI (POST /ops/deployments).
+types = [
+  { id = "new",        name = "New products & features", kinds = ["feature", "onboarding"] },
+  { id = "sustaining", name = "Sustaining (existing products)", kinds = ["bug", "upgrade", "ops"] },
+]
+sustaining_item_share = { start = 0.66, end = 0.55 }   # [est] share of Jira items that are sustaining
+sustaining_mix = { bug = 0.60, upgrade = 0.24, ops = 0.16 }   # [est] within sustaining
+new_mix        = { feature = 0.80, onboarding = 0.20 }        # [est] within new
+# Hands-on engineer hours per item when Jira has no time logged. The declines are sized to
+# match the hours Claude Code saved (Business Value screen). [est] time a sample of real tickets.
+effort_hours = { feature = { start = 26, end = 22 }, onboarding = { start = 40, end = 33 }, bug = { start = 14, end = 12 }, upgrade = { start = 24, end = 18 }, ops = { start = 8, end = 6.5 } }
+# Legacy code is riskier to change until tests exist: sustaining change fail rate relative to
+# the org curve (new work gets the balance so the org-wide rate is unchanged). [est]
+sustaining_cfr_factor = { start = 1.2, end = 0.95 }
+# Claude Code skill categories (see skills below) credited to each type when showing the
+# capacity AI freed. Other categories are split by capacity share.
+ai_categories = { sustaining = ["Bug fixing", "Sustaining", "SRE & incidents", "DevOps"], new = ["Feature delivery", "Partner onboarding"] }
+target_sustaining_capacity = 0.40          # [est] leadership target: at most 40% of capacity on sustaining
+
+[engineering.pi]                          # SAFe Program Increments (one per quarter). [est]
+# PI predictability = actual business value / planned business value of committed PI objectives
+# (SAFe target band 80-100%). In production these come from Jira Align / Jira Plans; the
+# history loader follows these curves.
+weeks = 13                                # 5 two-week iterations + 1 IP iteration, quarterly release
+committed_per_team = 4
+stretch_per_team = 1                      # uncommitted objectives (not counted in predictability)
+predictability = { start = 0.66, end = 0.92 }
+dependencies_per_pi = 7                   # cross-team dependencies raised at PI planning
+dependency_on_time = { start = 0.55, end = 0.88 }
+sustaining_objective_share = { start = 0.45, end = 0.30 }
+
+[engineering.pi.objectives]               # [est] replace with your real PI objectives
+marketplace = { new = ["DME partner self-serve onboarding portal", "Partner API v3 with webhooks for order status", "Pharmacy partner pricing and formulary sync", "Marketplace analytics for partner account managers", "Lab partner order routing (B2B)"], sustaining = ["Retire Partner API v1 and migrate remaining partners", "Upgrade payments SDK and close PCI findings", "Cut partner order-sync defects by half"] }
+doctor = { new = ["Clinician queue triage with AI-drafted notes", "e-Prescribing for GLP-1 follow-ups", "Async consult templates for dermatology"], sustaining = ["Upgrade Cirventis Doctor to React 19 and Node 24", "Close HIPAA audit findings in clinical notes", "Reduce clinician workspace P1 bugs below 5 per PI", "Retire legacy scheduling service"] }
+helixvm = { new = ["HelixVM men's health program launch in 6 new states", "Weight-loss program refill subscriptions", "Patient app: lab results and messaging", "Insurance eligibility check at intake"], sustaining = ["Fix eligibility age-floor rules (HVM-1418) and add rule tests", "Intake form accessibility (WCAG 2.2 AA) remediation", "Scheduling conflict defects (HVM-1412) and test coverage"] }
+integrations = { new = ["Real-time insurance verification with payer APIs", "Shipment tracking for fulfillment partners", "EHR export for partner clinics"], sustaining = ["Replace legacy SFTP batch feeds with APIs", "Payer integration error budget back to target", "Dependency upgrades across 14 integration services"] }
+platform = { new = ["Self-service preview environments per PR", "DevPulse agent factory on Amazon Bedrock", "Engineering metrics: DORA + AI value dashboard"], sustaining = ["PostgreSQL 17 upgrade and failover drill", "Reduce flaky tests below 1%", "Patch cadence: critical CVEs fixed within 7 days"] }
 
 [engineering.ai]
 skill_runs_per_active_engineer_month = 18   # [est] tuned to DX benchmark ~4.7 h/week saved

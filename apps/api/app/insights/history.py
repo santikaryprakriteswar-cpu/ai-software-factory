@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from app.insights import catalog
+from app.insights import catalog, investment
 from app.insights.catalog import curve_at, level
 from app.models import Deployment, Incident, Task
 from app.ops.value import EVENTS, ValueEvent
@@ -41,6 +41,7 @@ def clear(db: Session) -> None:
     db.execute(delete(Incident).where(Incident.is_backfill.is_(True)))
     db.execute(delete(Deployment).where(Deployment.is_backfill.is_(True)))
     db.execute(delete(Task).where(Task.is_backfill.is_(True)))
+    investment.clear_pi(db)
     db.commit()
     EVENTS.clear_backfill()
 
@@ -57,10 +58,12 @@ def load_history(db: Session, seed: int = 7) -> dict:
     rng = random.Random(seed)
     now = datetime.now(UTC).replace(tzinfo=None)
     adoption_end = curves["ai_adoption"][-1] or 1
-    mix = list(dl["item_mix"].items())
+    inv = eng["investment"]
+    rng2 = random.Random(seed + 101)  # investment details; keeps the main sequence stable
     counters = {t["id"]: 1000 for t in teams}
     n_dep = n_inc = n_task = 0
-    fail_acc = 0.37  # error diffusion: the monthly change fail rate lands close to the curve
+    # error diffusion per investment type: monthly change fail rates land close to the curve
+    fail_acc = {"new": 0.37, "sustaining": 0.37}
 
     d = tl.start
     while d <= tl.end:
@@ -69,6 +72,12 @@ def load_history(db: Session, seed: int = 7) -> dict:
         pb = curve_at(curves["business_impact"], pos)
         cfr = curve_at(curves["change_fail_rate"], pos)
         adopt = curve_at(curves["ai_adoption"], pos)
+        sus = level(inv["sustaining_item_share"], p)
+        f_sus = level(inv["sustaining_cfr_factor"], p)
+        cfr_by = {"sustaining": cfr * f_sus, "new": cfr * max(0.2, (1 - sus * f_sus) / (1 - sus))}
+        mix = [(k, sus * w) for k, w in inv["sustaining_mix"].items()] + [
+            (k, (1 - sus) * w) for k, w in inv["new_mix"].items()
+        ]
         for t in teams:
             share = t["engineers"] / head
             # --- deployments + incidents
@@ -78,10 +87,11 @@ def load_history(db: Session, seed: int = 7) -> dict:
                 if at > now:
                     continue
                 lead = level(dl["lead_time_hours"], p) * rng.lognormvariate(0, 0.45)
-                fail_acc += cfr
-                fail = fail_acc >= 1
+                ctype = "sustaining" if rng2.random() < sus else "new"
+                fail_acc[ctype] += cfr_by[ctype]
+                fail = fail_acc[ctype] >= 1
                 if fail:
-                    fail_acc -= 1
+                    fail_acc[ctype] -= 1
                 dep = Deployment(
                     service=t["service"],
                     version=f"{d:%Y.%m.%d}-{rng.getrandbits(16):04x}",
@@ -90,6 +100,7 @@ def load_history(db: Session, seed: int = 7) -> dict:
                     deployed_at=at,
                     caused_failure=fail,
                     unplanned=fail and rng.random() < 0.6,
+                    change_type=ctype,
                     is_backfill=True,
                 )
                 db.add(dep)
@@ -117,8 +128,10 @@ def load_history(db: Session, seed: int = 7) -> dict:
                     "feature": level(dl["feature_lead_days"], p) * 24,
                     "bug": level(dl["bug_turnaround_hours"], p),
                     "onboarding": level(cfg["b2b"]["partner_onboarding_days"], pb) * 24,
+                    "upgrade": level(dl["bug_turnaround_hours"], p) * 2.2,
                     "ops": 30.0,
                 }[kind] * rng.lognormvariate(0, 0.35)
+                effort = level(inv["effort_hours"][kind], p) * rng2.lognormvariate(0, 0.3)
                 done = datetime.combine(d, time(10)) + timedelta(minutes=rng.uniform(0, 480))
                 if done > now:
                     continue
@@ -127,6 +140,7 @@ def load_history(db: Session, seed: int = 7) -> dict:
                     Task(
                         title=f"{kind.title()} work",
                         kind=kind,
+                        effort_hours=round(effort, 1),
                         status="done",
                         jira_key=f"{t['jira']}-{counters[t['id']]}",
                         ai_assisted=rng.random()
@@ -138,6 +152,7 @@ def load_history(db: Session, seed: int = 7) -> dict:
                 )
                 n_task += 1
         d += timedelta(days=1)
+    n_obj = investment.load_pi_history(db, cfg, tl, rng2)
     db.commit()
     runs = _load_skill_runs(cfg, tl, rng, now)
     return {
@@ -145,6 +160,7 @@ def load_history(db: Session, seed: int = 7) -> dict:
         "incidents": n_inc,
         "work_items": n_task,
         "skill_runs": runs,
+        "pi_objectives": n_obj,
         "from": tl.start.isoformat(),
         "to": tl.end.isoformat(),
     }

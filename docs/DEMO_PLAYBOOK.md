@@ -55,6 +55,19 @@ we compare judge score, tool-call success, latency and cost per goal met. Haiku-
 the routine work for cents; we pay for Opus or Astra only where the score says it's worth it."
 Details: [AGENT_FACTORY.md](AGENT_FACTORY.md).
 
+## 0b2. Sustaining vs new, on SAFe cadence (4 min) · *Cost, predictability*
+**Screen:** Investment Mix.
+1. Capacity chart: "In January 70% of engineering went to keeping existing products running.
+   Today it's under our 40% target, and the difference went into new products."
+2. Scorecard: same DORA keys, velocity and cost for both. "Legacy changes used to fail twice
+   as often. AI-written regression tests closed that gap."
+3. Hours AI gave back on sustaining: ties to the Business Value screen, same events.
+4. Program Increments: predictability from below 60% into the SAFe 80–100% band; click a PI to
+   see objectives, business value and cross-team dependencies.
+"For Cytel: legacy products that must be sustained and validated, new products, quarterly
+PI releases. This is the view I'd run the portfolio on from day one."
+Details: [INVESTMENT_MIX.md](INVESTMENT_MIX.md).
+
 ## 0c. How we know the agents are right (4 min) · *Change fail rate, trust*
 **Screen:** Evaluation. **Before:** run "Evaluate on all 6 datasets" once on Haiku 5.5 and once
 on another provider so the leaderboard has rows.

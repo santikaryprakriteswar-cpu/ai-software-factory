@@ -466,12 +466,107 @@ export const ops = {
     request<ValueReport>(`/ops/value${qs(p)}`),
 };
 
+// ---------------------------------------------------------------- investment mix (sustaining vs new)
+export type InvestmentType = "new" | "sustaining";
+
+export interface InvestmentCard extends Dora {
+  name: string;
+  items: number;
+  items_per_week: number;
+  cycle_days: number | null;
+  hours: number;
+  capacity_share: number | null;
+  cost_usd: number;
+  cost_per_month_usd: number;
+  cost_per_item_usd: number | null;
+  hours_per_item: number | null;
+  ai_assisted_share: number | null;
+  by_kind: Record<string, number>;
+}
+
+export interface InvestmentCompareRow {
+  kpi: string;
+  label: string;
+  unit: string;
+  before: number | null;
+  after: number | null;
+  change: number | null;
+  improved: boolean | null;
+}
+
+export interface PIObjectiveRow {
+  team: string;
+  title: string;
+  investment: InvestmentType;
+  committed: boolean;
+  planned_bv: number;
+  actual_bv: number | null;
+  depends_on: string;
+  dependency_status: "" | "on_time" | "late" | "missed";
+}
+
+export interface ProgramIncrement {
+  id: string;
+  from: string;
+  to: string;
+  status: "done" | "current";
+  objectives: number;
+  committed: number;
+  stretch: number;
+  accepted: number;
+  planned_bv: number;
+  actual_bv: number;
+  predictability: number | null;
+  objectives_met: number;
+  dependencies: number;
+  dependencies_on_time: number;
+  dependencies_late: number;
+  dependencies_missed: number;
+  sustaining_objectives: number;
+  sustaining_capacity_share: number | null;
+  new_capacity_share: number | null;
+  deploys: number;
+  new_change_fail_rate: number | null;
+  sustaining_change_fail_rate: number | null;
+  objective_list: PIObjectiveRow[];
+}
+
+export interface InvestmentMonth {
+  month: string;
+  label: string;
+  in_range: boolean;
+  [key: string]: string | number | boolean | null;
+}
+
+export interface Investment {
+  range: { key: string; from: string; to: string };
+  team: string | null;
+  types: { id: InvestmentType; name: string; kinds: string[] }[];
+  target_sustaining_capacity: number | null;
+  baseline: Record<InvestmentType, InvestmentCard>;
+  current: Record<InvestmentType, InvestmentCard>;
+  compare: Record<InvestmentType, InvestmentCompareRow[]>;
+  freed: {
+    hours: number;
+    usd: number;
+    engineer_weeks_per_month: number;
+    new_hours: number;
+    new_usd: number;
+    new_share_before: number | null;
+    new_share_after: number | null;
+  };
+  months: InvestmentMonth[];
+  pis: ProgramIncrement[];
+  pi_target: [number, number];
+}
+
 export const insights = {
   meta: () => request<Meta>("/insights/meta"),
   overview: (p: Params) => request<Overview>(`/insights/overview${qs(p)}`),
   b2b: (p: Params) => request<B2B>(`/insights/b2b${qs(p)}`),
   b2c: (p: Params) => request<B2C>(`/insights/b2c${qs(p)}`),
   providers: (p: Params) => request<Providers>(`/insights/providers${qs(p)}`),
+  investment: (p: Params) => request<Investment>(`/insights/investment${qs(p)}`),
 };
 
 // ---------------- Agent factory (LangGraph + MCP) ----------------

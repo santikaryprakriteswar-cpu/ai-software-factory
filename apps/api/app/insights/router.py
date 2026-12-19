@@ -1,5 +1,6 @@
 """Executive, B2B (Marketplace), B2C (HelixVM) and provider-network dashboards."""
 
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
@@ -8,7 +9,8 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.insights import business, catalog
 from app.insights import engine as E
-from app.ops.dora_router import delivery
+from app.insights import investment as INV
+from app.ops.dora_router import _dt, _load, _team, delivery
 from app.ops.router import value_report
 
 router = APIRouter(prefix="/insights", tags=["insights"])
@@ -141,4 +143,117 @@ def overview(
         "milestones": val["milestones"],
         "partners_live": bb["partners_live"],
         "physicians": pv["physicians"],
+    }
+
+
+@router.get("/investment")
+def investment(
+    range: str = Query(default=E.DEFAULT_RANGE),  # noqa: A002
+    team: str | None = None,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Sustaining vs new products & features: DORA keys, velocity, cost and AI share for each,
+    by month and by SAFe Program Increment."""
+    cfg = catalog.load()
+    tl = catalog.timeline(cfg)
+    t = _team(team)
+    eng = cfg["engineering"]
+    inv = eng["investment"]
+    now = datetime.now(UTC).replace(tzinfo=None)
+
+    def period(start: datetime, end: datetime) -> dict:
+        end = min(end, now)
+        deploys, incidents, tasks = _load(db, start, end, t)
+        span = max((end - start).total_seconds() / 86400, 1)
+        return INV.scorecard(tasks, deploys, incidents, span, cfg, tl)
+
+    start, end = E.range_bounds(range, tl)
+    b0, b1 = E.baseline_bounds(tl)
+    current = period(_dt(start), _dt(end) + timedelta(days=1))
+    baseline = period(_dt(b0), _dt(b1) + timedelta(days=1))
+
+    months = []
+    for i, m in enumerate(tl.month_starts):
+        if _dt(m) >= now:
+            break
+        nxt = tl.month_starts[i + 1] if i + 1 < len(tl.month_starts) else None
+        sc = period(_dt(m), _dt(nxt) if nxt else now)
+        row: dict[str, Any] = {
+            "month": f"{m.year}-{m.month:02d}",
+            "label": m.strftime("%b"),
+            "in_range": m >= date(start.year, start.month, 1),
+        }
+        for ty, v in sc.items():
+            for k in (
+                "capacity_share",
+                "hours",
+                "cost_usd",
+                "items",
+                "change_fail_rate",
+                "lead_time_hours",
+                "cycle_days",
+                "hours_per_item",
+            ):
+                row[f"{ty}_{k}"] = v[k]
+        months.append(row)
+
+    rng_end = min(_dt(end) + timedelta(days=1), now)
+    rng_days = max((rng_end - _dt(start)).days, 1)
+    freed = INV.freed_capacity(
+        cfg,
+        _dt(start).replace(tzinfo=UTC).timestamp(),
+        rng_end.replace(tzinfo=UTC).timestamp(),
+        t["id"] if t else None,
+        current,
+        rng_days,
+    )
+    freed["new_share_before"] = baseline["new"]["capacity_share"]
+    freed["new_share_after"] = current["new"]["capacity_share"]
+
+    objs = INV.objectives(db, t)
+    team_names = {x["id"]: x["name"] for x in eng["teams"]}
+    pi_rows = []
+    for pi in INV.pis(tl):
+        mine = [o for o in objs if o.pi == pi["id"]]
+        sc = period(_dt(pi["from"]), _dt(pi["to"]) + timedelta(days=1))
+        pi_rows.append(
+            {
+                "id": pi["id"],
+                "from": pi["from"].isoformat(),
+                "to": pi["to"].isoformat(),
+                "status": pi["status"],
+                **INV.pi_summary(mine),
+                "sustaining_capacity_share": sc["sustaining"]["capacity_share"],
+                "new_capacity_share": sc["new"]["capacity_share"],
+                "deploys": sc["new"]["deployments"] + sc["sustaining"]["deployments"],
+                "new_change_fail_rate": sc["new"]["change_fail_rate"],
+                "sustaining_change_fail_rate": sc["sustaining"]["change_fail_rate"],
+                "objective_list": [
+                    {
+                        "team": team_names.get(o.team, o.team),
+                        "title": o.title,
+                        "investment": o.investment,
+                        "committed": o.committed,
+                        "planned_bv": o.planned_bv,
+                        "actual_bv": o.actual_bv,
+                        "depends_on": team_names.get(o.depends_on, o.depends_on),
+                        "dependency_status": o.dependency_status,
+                    }
+                    for o in sorted(mine, key=lambda o: (o.team, not o.committed, -o.planned_bv))
+                ],
+            }
+        )
+
+    return {
+        "range": {"key": range, "from": start.isoformat(), "to": end.isoformat()},
+        "team": t["name"] if t else None,
+        "types": [{"id": x["id"], "name": x["name"], "kinds": x["kinds"]} for x in inv["types"]],
+        "target_sustaining_capacity": inv.get("target_sustaining_capacity"),
+        "baseline": baseline,
+        "current": current,
+        "compare": {ty: INV.compare(baseline[ty], current[ty]) for ty in current},
+        "freed": freed,
+        "months": months,
+        "pis": pi_rows,
+        "pi_target": [0.8, 1.0],
     }

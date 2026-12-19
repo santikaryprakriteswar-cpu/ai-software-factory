@@ -61,7 +61,7 @@ class EligibilityOut(BaseModel):
 # ---------- Tasks ----------
 TaskStatus = Literal["todo", "in_progress", "in_review", "done"]
 TaskPriority = Literal["low", "medium", "high", "critical"]
-TaskKind = Literal["feature", "bug", "onboarding", "ops"]
+TaskKind = Literal["feature", "bug", "onboarding", "ops", "upgrade"]
 
 
 class TaskIn(BaseModel):

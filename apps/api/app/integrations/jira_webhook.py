@@ -39,6 +39,10 @@ def _verify(secret_header: str | None) -> None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid webhook secret")
 
 
+# Labels that mark sustaining engineering on an existing product (not a defect, not new scope).
+SUSTAINING_LABELS = {"upgrade", "tech-debt", "security", "dependency", "sustaining", "legacy"}
+
+
 def _to_task_fields(issue: dict) -> dict:
     f = issue.get("fields", {}) or {}
     status_cat = ((f.get("status") or {}).get("statusCategory") or {}).get("key", "new")
@@ -51,6 +55,8 @@ def _to_task_fields(issue: dict) -> dict:
         kind = "onboarding"
     elif issue_type == "bug":
         kind = "bug"
+    elif SUSTAINING_LABELS & set(labels):
+        kind = "upgrade"
     elif "ops" in labels or "sre" in labels:
         kind = "ops"
     else:
@@ -62,6 +68,7 @@ def _to_task_fields(issue: dict) -> dict:
         "priority": PRIORITY_MAP.get(priority, "medium"),
         "assignee": assignee,
         "kind": kind,
+        "effort_hours": round(f["timespent"] / 3600, 2) if f.get("timespent") else None,
         "ai_assisted": "ai-assisted" in labels,
         "resolved_at": _jira_time(f.get("resolutiondate")),
     }

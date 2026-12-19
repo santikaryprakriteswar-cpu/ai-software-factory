@@ -10,6 +10,7 @@ business KPIs**, and runs a **LangGraph multi-agent software factory** with full
 | Screen | What it proves |
 |---|---|
 | **Business Value** | 12-month J-curve of cumulative AI net value with the training waves on it: learning dip, payback month, run-rate ROI. Utilization → impact → cost (DX framework), value by workflow and team |
+| **Investment Mix** | Sustaining existing products vs new products & features: capacity split, the same DORA / velocity / cost scorecard for both, hours AI gave back, SAFe Program Increment predictability and dependencies |
 | **Executive Overview** | The value chain from AI adoption to engineering speed to business outcomes, on one page |
 | **Marketplace (B2B)** | Claim-ready orders, first-pass approval, referral-to-order time, partner onboarding, by segment and region |
 | **HelixVM (B2C)** | Visits, time to treatment, completion, CSAT, repeat patients, by condition, channel, visit type and payer |
@@ -92,6 +93,8 @@ Full stack with Postgres + Prometheus: `make up` (web on :8080, Prometheus on :9
   confirm, and how each number is measured.
 - **[docs/AGENT_FACTORY.md](docs/AGENT_FACTORY.md)**: the LangGraph multi-agent system,
   its reason → act → evaluate loop, MCP tools and tracing.
+- **[docs/INVESTMENT_MIX.md](docs/INVESTMENT_MIX.md)**: sustaining vs new, where each number
+  comes from, SAFe PI rollup, and the Cytel talk track.
 - **[docs/EVALUATION.md](docs/EVALUATION.md)**: golden datasets, how answers are scored and
   traced, and which labels to confirm before calling them measured.
 - **[docs/BEDROCK.md](docs/BEDROCK.md)**: running the whole agent lifecycle on Amazon Bedrock

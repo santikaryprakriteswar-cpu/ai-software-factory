@@ -5,6 +5,7 @@ import { AgentTracePage } from "./pages/AgentTracePage";
 import { B2BPage } from "./pages/B2BPage";
 import { B2CPage } from "./pages/B2CPage";
 import { DeliveryPage } from "./pages/DeliveryPage";
+import { InvestmentPage } from "./pages/InvestmentPage";
 import { EvaluationPage } from "./pages/EvaluationPage";
 import { LogAnalyzerPage } from "./pages/LogAnalyzerPage";
 import { OperationsPage } from "./pages/OperationsPage";
@@ -25,6 +26,7 @@ const NAV: { group: string; items: Record<string, Screen> }[] = [
     items: {
       value: { label: "Business Value", Page: ValuePage, icon: "◆" },
       overview: { label: "Executive Overview", Page: OverviewPage, icon: "▦" },
+      investment: { label: "Investment Mix", Page: InvestmentPage, icon: "◧" },
     },
   },
   {

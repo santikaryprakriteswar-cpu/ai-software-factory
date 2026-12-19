@@ -27,7 +27,11 @@ function niceTicks(min: number, max: number, count = 4): number[] {
   const mag = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= count) ?? raw;
   const out = [];
-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.01; v += step) out.push(Math.round(v * 1e6) / 1e6);
+  // Always end on a tick at or above max, so no mark is drawn above the plot area.
+  for (let v = Math.floor(min / step) * step; ; v += step) {
+    out.push(Math.round(v * 1e6) / 1e6);
+    if (v >= max - step * 0.01 || out.length > 50) break;
+  }
   return out;
 }
 
@@ -395,5 +399,134 @@ export function DataTable({ head, rows }: { head: string[]; rows: (string | numb
         </tbody>
       </table>
     </details>
+  );
+}
+
+/** 100% stacked columns for two shares (e.g. new vs sustaining capacity) with a target line. */
+export function ShareColumns({
+  points,
+  names,
+  target,
+  targetLabel,
+  label,
+}: {
+  points: { label: string; a: number | null; dim?: boolean }[];
+  names: [string, string];
+  target?: number | null;
+  targetLabel?: string;
+  label: string;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const H = 220;
+  const pad = { l: 46, r: 8, t: 12, b: 26 };
+  const iw = W - pad.l - pad.r;
+  const ih = H - pad.t - pad.b;
+  const y = (v: number) => pad.t + ih - v * ih;
+  const step = iw / Math.max(points.length, 1);
+  const bw = Math.min(34, step * 0.62);
+  const pc = (n: number) => `${Math.round(n * 100)}%`;
+  return (
+    <div className="chart" onMouseLeave={() => setHover(null)}>
+      <div className="legend">
+        <span><span className="sw s1" />{names[0]}</span>
+        <span><span className="sw s2" />{names[1]}</span>
+        {target != null && <span><span className="sw target" />{targetLabel}</span>}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+          <g key={t}>
+            <line className={t === 0 ? "zero" : "grid"} x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} />
+            <text className="axis" x={pad.l - 8} y={y(t) + 4} textAnchor="end">{pc(t)}</text>
+          </g>
+        ))}
+        {points.map((p, i) => {
+          const cx = pad.l + step * i + step / 2;
+          if (p.a == null) return null;
+          const b = 1 - p.a;
+          return (
+            <g key={`${p.label}-${i}`} className={p.dim ? "dim" : ""}>
+              {/* sustaining (b) sits on the baseline so its trend reads directly; 2px surface gap */}
+              <rect className={`col s2 ${hover === i ? "hl" : ""}`} x={cx - bw / 2} y={y(b)} width={bw} height={Math.max(ih * b - 1, 0)} rx={3} />
+              <rect className={`col s1 ${hover === i ? "hl" : ""}`} x={cx - bw / 2} y={y(1)} width={bw} height={Math.max(ih * p.a - 1, 0)} rx={3} />
+              <text className="axis" x={cx} y={H - 8} textAnchor="middle">{p.label}</text>
+              <rect className="hit" x={cx - step / 2} y={pad.t} width={step} height={ih} onMouseEnter={() => setHover(i)} />
+            </g>
+          );
+        })}
+        {target != null && (
+          <line className="target" x1={pad.l} x2={W - pad.r} y1={y(target)} y2={y(target)} />
+        )}
+      </svg>
+      {hover != null && points[hover].a != null && (
+        <Tooltip x={pad.l + step * hover + step / 2} y={8}>
+          <strong>{points[hover].label}</strong>
+          <div>{names[0]}: {pc(points[hover].a!)}</div>
+          <div>{names[1]}: {pc(1 - points[hover].a!)}</div>
+        </Tooltip>
+      )}
+    </div>
+  );
+}
+
+/** Two lines on one axis (new vs sustaining) for one metric; small multiple. */
+export function PairTrend({
+  labels,
+  a,
+  b,
+  names,
+  format,
+  label,
+}: {
+  labels: string[];
+  a: (number | null)[];
+  b: (number | null)[];
+  names: [string, string];
+  format: (n: number) => string;
+  label: string;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const w = 360;
+  const H = 150;
+  const pad = { l: 46, r: 10, t: 10, b: 22 };
+  const iw = w - pad.l - pad.r;
+  const ih = H - pad.t - pad.b;
+  const vals = [...a, ...b].filter((v): v is number => v != null);
+  const ticks = niceTicks(0, Math.max(...vals, 0.0001), 3);
+  const hi = ticks[ticks.length - 1];
+  const y = (v: number) => pad.t + ih - (v / (hi || 1)) * ih;
+  const step = iw / Math.max(labels.length - 1, 1);
+  const x = (i: number) => pad.l + step * i;
+  const path = (vs: (number | null)[]) =>
+    vs.map((v, i) => (v == null ? null : `${x(i)},${y(v)}`)).filter(Boolean).join(" ");
+  return (
+    <div className="chart small" onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${w} ${H}`} role="img" aria-label={label}>
+        {ticks.map((t) => (
+          <g key={t}>
+            <line className={t === 0 ? "zero" : "grid"} x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} />
+            <text className="axis" x={pad.l - 6} y={y(t) + 4} textAnchor="end">{format(t)}</text>
+          </g>
+        ))}
+        <polyline className="line s1" points={path(a)} />
+        <polyline className="line s2" points={path(b)} />
+        {labels.map((l, i) => (
+          <g key={l + i}>
+            {(i === 0 || i === labels.length - 1 || i % 3 === 0) && (
+              <text className="axis" x={x(i)} y={H - 6} textAnchor="middle">{l}</text>
+            )}
+            {hover === i && a[i] != null && <circle className="pt s1" cx={x(i)} cy={y(a[i]!)} r={4} />}
+            {hover === i && b[i] != null && <circle className="pt s2" cx={x(i)} cy={y(b[i]!)} r={4} />}
+            <rect className="hit" x={x(i) - step / 2} y={pad.t} width={step} height={ih} onMouseEnter={() => setHover(i)} />
+          </g>
+        ))}
+      </svg>
+      {hover != null && (
+        <div className="tooltip" style={{ left: `${(x(hover) / w) * 100}%`, top: 4 }}>
+          <strong>{labels[hover]}</strong>
+          <div>{names[0]}: {a[hover] == null ? "–" : format(a[hover]!)}</div>
+          <div>{names[1]}: {b[hover] == null ? "–" : format(b[hover]!)}</div>
+        </div>
+      )}
+    </div>
   );
 }

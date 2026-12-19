@@ -52,6 +52,10 @@ The first block is what a Chief Digital Officer is most likely to probe.
 | 20 | `[providers] active_physicians`, `chart_prep_minutes`, `soap_note_ready_rate`, `after_hours_share` | see file | Cirventis Doctor | Monthly |
 | 21 | `[providers] encounters_per_physician_hour`, `admin_staff_per_1k_encounters` | 2× and −50% | cirventis.com claims | `[site]`; confirm the start/end values behind them |
 | 22 | `[organization] regions` shares, `cloud_region`, `measurement_start` | see file | Ops | |
+| 23 | `[engineering.investment] sustaining_item_share`, `sustaining_mix`, `new_mix` | 66% → 55% of items | Jira (issue type + labels) | Share of resolved items per type |
+| 24 | `[engineering.investment] effort_hours` per kind | see file | Jira time tracking | Median logged hours per item kind |
+| 25 | `[engineering.investment] sustaining_cfr_factor`, `target_sustaining_capacity` | 1.2× → 0.95×, ≤ 40% | CI + incidents; leadership | Change fail rate by `change_type`; agreed target |
+| 26 | `[engineering.pi]` predictability, dependencies, objective titles | 66% → 92% | Jira Align / Jira Plans | Actual ÷ planned BV of committed PI objectives |
 
 ## The value model (what the J-curve adds up)
 
