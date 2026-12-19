@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LogAnalyzerPage } from "../pages/LogAnalyzerPage";
 import { ValuePage } from "../pages/ValuePage";
-import { mockApi } from "./fixtures";
+import { mockApi, value12m } from "./fixtures";
 
 describe("Business value screen", () => {
   beforeEach(() => mockApi());
@@ -10,9 +10,13 @@ describe("Business value screen", () => {
 
   it("tells the 12-month story: training dip, payback, positive ROI", async () => {
     render(<ValuePage />);
-    expect(await screen.findByTestId("net-value")).toHaveTextContent("97,406");
+    const t = value12m.totals;
+    expect(await screen.findByTestId("net-value")).toHaveTextContent(
+      Math.round(t.net_value_usd).toLocaleString("en-US"),
+    );
+    expect(value12m.months.some((m) => m.cumulative_net < 0)).toBe(true); // the dip
     expect(screen.getAllByText(/Jul/).length).toBeGreaterThan(0); // payback month
-    expect(screen.getAllByText(/2\.5×/).length).toBeGreaterThan(0); // 12-month ROI
+    expect(screen.getAllByText(new RegExp(`${t.roi_multiple}×`)).length).toBeGreaterThan(0);
   });
 });
 

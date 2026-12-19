@@ -1,23 +1,25 @@
 {
- "id": 1,
+ "id": 2,
  "mission": "fix-scheduling-bug",
  "title": "Fix: back-to-back HelixVM visits rejected",
  "goal": "Physicians report that booking a visit that starts exactly when the previous one ends (09:00-09:30 then 09:30-10:00) is rejected as a conflict. Find the root cause in the code, propose a minimal patch as a unified diff, and propose a regression test. Confirm the current test suite status. Do not claim the fix is applied: a human reviews and merges it.",
  "status": "succeeded",
- "provider": "anthropic",
+ "provider": "bedrock",
+ "model_plan": "claude-sonnet-5-5",
+ "model_name": "Claude Sonnet 5.5",
  "iterations": 2,
  "eval_score": 0.9,
  "goal_met": true,
  "tokens_in": 9000,
  "tokens_out": 1800,
- "cost_usd": 0.048,
+ "cost_usd": 0.036,
  "llm_calls": 9,
  "tool_calls": 2,
  "result": "Root cause found in scheduling.overlaps.\n\n**Next steps**\n- Review",
  "error": "",
- "started_at": "2026-12-19T14:12:29.703918Z",
- "finished_at": "2026-12-19T14:12:31.141427Z",
- "duration_s": 1.4,
+ "started_at": "2026-12-19T15:08:55.092745Z",
+ "finished_at": "2026-12-19T15:08:55.154966Z",
+ "duration_s": 0.1,
  "spans": [
   {
    "seq": 1,
@@ -37,7 +39,15 @@
     "agents": [
      "developer",
      "qa"
-    ]
+    ],
+    "provider": "bedrock",
+    "model_plan": "Amazon Bedrock \u00b7 Claude Sonnet 5.5",
+    "models": {
+     "supervisor": "us.anthropic.claude-sonnet-5-5",
+     "developer": "us.anthropic.claude-sonnet-5-5",
+     "qa": "us.anthropic.claude-sonnet-5-5",
+     "evaluator": "us.anthropic.claude-sonnet-5-5"
+    }
    }
   },
   {
@@ -65,13 +75,13 @@
    "kind": "llm",
    "agent": "supervisor",
    "target": "",
-   "name": "claude-opus-5-5",
+   "name": "us.anthropic.claude-sonnet-5-5",
    "status": "ok",
    "tokens_in": 1000,
    "tokens_out": 200,
-   "cost_usd": 0.008,
-   "started_ms": 1387,
-   "duration_ms": 2,
+   "cost_usd": 0.004,
+   "started_ms": 14,
+   "duration_ms": 1,
    "content": {
     "prompt_tail": [
      {
@@ -100,8 +110,8 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 19,
-   "duration_ms": 1377,
+   "started_ms": 12,
+   "duration_ms": 10,
    "content": {
     "reasoning": "Need code evidence.",
     "assignments": [
@@ -123,7 +133,7 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1399,
+   "started_ms": 23,
    "duration_ms": 0,
    "content": {
     "text": "Read scheduling.py"
@@ -135,13 +145,13 @@
    "kind": "llm",
    "agent": "developer",
    "target": "",
-   "name": "claude-sonnet-5-5",
+   "name": "us.anthropic.claude-sonnet-5-5",
    "status": "ok",
    "tokens_in": 1000,
    "tokens_out": 200,
    "cost_usd": 0.004,
-   "started_ms": 1401,
-   "duration_ms": 1,
+   "started_ms": 27,
+   "duration_ms": 2,
    "content": {
     "prompt_tail": [
      {
@@ -177,7 +187,7 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1403,
+   "started_ms": 30,
    "duration_ms": 0,
    "content": {
     "args": {
@@ -192,12 +202,12 @@
    "kind": "llm",
    "agent": "developer",
    "target": "",
-   "name": "claude-sonnet-5-5",
+   "name": "us.anthropic.claude-sonnet-5-5",
    "status": "ok",
    "tokens_in": 1000,
    "tokens_out": 200,
    "cost_usd": 0.004,
-   "started_ms": 1405,
+   "started_ms": 32,
    "duration_ms": 1,
    "content": {
     "prompt_tail": [
@@ -235,8 +245,8 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1401,
-   "duration_ms": 6,
+   "started_ms": 26,
+   "duration_ms": 8,
    "content": {
     "instruction": "Read scheduling.py",
     "report": "Found `<=` in overlaps(); patch attached."
@@ -253,7 +263,7 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1407,
+   "started_ms": 34,
    "duration_ms": 0,
    "content": {
     "text": "Found `<=` in overlaps(); patch attached."
@@ -265,13 +275,13 @@
    "kind": "llm",
    "agent": "evaluator",
    "target": "",
-   "name": "claude-sonnet-5-5",
+   "name": "us.anthropic.claude-sonnet-5-5",
    "status": "ok",
    "tokens_in": 1000,
    "tokens_out": 200,
    "cost_usd": 0.004,
-   "started_ms": 1409,
-   "duration_ms": 0,
+   "started_ms": 36,
+   "duration_ms": 1,
    "content": {
     "prompt_tail": [
      {
@@ -300,7 +310,7 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1408,
+   "started_ms": 35,
    "duration_ms": 3,
    "content": {
     "scores": [
@@ -327,7 +337,7 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1412,
+   "started_ms": 39,
    "duration_ms": 0,
    "content": {
     "text": "Not yet (0.40 < 0.8). Run the tests too."
@@ -339,12 +349,12 @@
    "kind": "llm",
    "agent": "supervisor",
    "target": "",
-   "name": "claude-opus-5-5",
+   "name": "us.anthropic.claude-sonnet-5-5",
    "status": "ok",
    "tokens_in": 1000,
    "tokens_out": 200,
-   "cost_usd": 0.008,
-   "started_ms": 1414,
+   "cost_usd": 0.004,
+   "started_ms": 41,
    "duration_ms": 1,
    "content": {
     "prompt_tail": [
@@ -374,8 +384,8 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1414,
-   "duration_ms": 3,
+   "started_ms": 41,
+   "duration_ms": 2,
    "content": {
     "reasoning": "Need code evidence.",
     "assignments": [
@@ -397,7 +407,7 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1418,
+   "started_ms": 44,
    "duration_ms": 0,
    "content": {
     "text": "Read scheduling.py"
@@ -409,13 +419,13 @@
    "kind": "llm",
    "agent": "developer",
    "target": "",
-   "name": "claude-sonnet-5-5",
+   "name": "us.anthropic.claude-sonnet-5-5",
    "status": "ok",
    "tokens_in": 1000,
    "tokens_out": 200,
    "cost_usd": 0.004,
-   "started_ms": 1419,
-   "duration_ms": 1,
+   "started_ms": 46,
+   "duration_ms": 0,
    "content": {
     "prompt_tail": [
      {
@@ -451,7 +461,7 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1420,
+   "started_ms": 47,
    "duration_ms": 0,
    "content": {
     "args": {
@@ -466,13 +476,13 @@
    "kind": "llm",
    "agent": "developer",
    "target": "",
-   "name": "claude-sonnet-5-5",
+   "name": "us.anthropic.claude-sonnet-5-5",
    "status": "ok",
    "tokens_in": 1000,
    "tokens_out": 200,
    "cost_usd": 0.004,
-   "started_ms": 1422,
-   "duration_ms": 1,
+   "started_ms": 49,
+   "duration_ms": 0,
    "content": {
     "prompt_tail": [
      {
@@ -509,8 +519,8 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1419,
-   "duration_ms": 4,
+   "started_ms": 45,
+   "duration_ms": 5,
    "content": {
     "instruction": "Read scheduling.py",
     "report": "Found `<=` in overlaps(); patch attached."
@@ -527,7 +537,7 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1424,
+   "started_ms": 51,
    "duration_ms": 0,
    "content": {
     "text": "Found `<=` in overlaps(); patch attached."
@@ -539,13 +549,13 @@
    "kind": "llm",
    "agent": "evaluator",
    "target": "",
-   "name": "claude-sonnet-5-5",
+   "name": "us.anthropic.claude-sonnet-5-5",
    "status": "ok",
    "tokens_in": 1000,
    "tokens_out": 200,
    "cost_usd": 0.004,
-   "started_ms": 1426,
-   "duration_ms": 0,
+   "started_ms": 52,
+   "duration_ms": 1,
    "content": {
     "prompt_tail": [
      {
@@ -574,8 +584,8 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1425,
-   "duration_ms": 3,
+   "started_ms": 52,
+   "duration_ms": 2,
    "content": {
     "scores": [
      {
@@ -601,7 +611,7 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1429,
+   "started_ms": 55,
    "duration_ms": 0,
    "content": {
     "text": "Goal met."
@@ -613,13 +623,13 @@
    "kind": "llm",
    "agent": "supervisor",
    "target": "",
-   "name": "claude-opus-5-5",
+   "name": "us.anthropic.claude-sonnet-5-5",
    "status": "ok",
    "tokens_in": 1000,
    "tokens_out": 200,
-   "cost_usd": 0.008,
-   "started_ms": 1431,
-   "duration_ms": 1,
+   "cost_usd": 0.004,
+   "started_ms": 58,
+   "duration_ms": 0,
    "content": {
     "prompt_tail": [
      {
@@ -648,16 +658,15 @@
    "tokens_in": 0,
    "tokens_out": 0,
    "cost_usd": 0.0,
-   "started_ms": 1431,
-   "duration_ms": 4,
+   "started_ms": 57,
+   "duration_ms": 3,
    "content": {
     "report": "Root cause found in scheduling.overlaps.\n\n**Next steps**\n- Review"
    }
   }
  ],
  "models": [
-  "claude-opus-5-5",
-  "claude-sonnet-5-5"
+  "us.anthropic.claude-sonnet-5-5"
  ],
  "edges": [
   {

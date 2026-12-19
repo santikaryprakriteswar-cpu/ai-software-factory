@@ -1,6 +1,6 @@
 from collections.abc import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -25,3 +25,21 @@ def get_db() -> Generator[Session, None, None]:
         yield db
     finally:
         db.close()
+
+
+# Columns added after a table first shipped. create_all() doesn't alter existing tables, so a
+# database from an earlier version gets them here (SQLite and Postgres). Use Alembic in prod.
+ADDED_COLUMNS = {"agent_runs": {"model_plan": "VARCHAR(60) DEFAULT 'mix' NOT NULL"}}
+
+
+def ensure_columns(bind=None) -> None:
+    bind = bind or engine
+    insp = inspect(bind)
+    with bind.begin() as conn:
+        for table, cols in ADDED_COLUMNS.items():
+            if not insp.has_table(table):
+                continue
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, ddl in cols.items():
+                if name not in have:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))

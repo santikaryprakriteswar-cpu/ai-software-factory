@@ -104,6 +104,7 @@ class AgentRun(Base):
         String(20), default="queued"
     )  # queued|running|succeeded|failed
     provider: Mapped[str] = mapped_column(String(20), default="anthropic")
+    model_plan: Mapped[str] = mapped_column(String(60), default="mix")
     iterations: Mapped[int] = mapped_column(Integer, default=0)
     eval_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     goal_met: Mapped[bool] = mapped_column(Boolean, default=False)

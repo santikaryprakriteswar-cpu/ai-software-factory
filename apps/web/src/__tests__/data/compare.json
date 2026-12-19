@@ -1,0 +1,33 @@
+{
+ "mission": "fix-scheduling-bug",
+ "rows": [
+  {
+   "provider": "anthropic",
+   "provider_name": "Anthropic API",
+   "model_plan": "mix",
+   "model_name": "Recommended mix",
+   "runs": 1,
+   "goal_met_rate": 1.0,
+   "avg_duration_s": 1.2022,
+   "avg_tokens": 10800.0,
+   "avg_cost_usd": 0.048,
+   "avg_eval_score": 0.9,
+   "avg_iterations": 2.0,
+   "latest_run": 1
+  },
+  {
+   "provider": "bedrock",
+   "provider_name": "Amazon Bedrock",
+   "model_plan": "claude-sonnet-5-5",
+   "model_name": "Claude Sonnet 5.5",
+   "runs": 1,
+   "goal_met_rate": 1.0,
+   "avg_duration_s": 0.0622,
+   "avg_tokens": 10800.0,
+   "avg_cost_usd": 0.036,
+   "avg_eval_score": 0.9,
+   "avg_iterations": 2.0,
+   "latest_run": 2
+  }
+ ]
+}

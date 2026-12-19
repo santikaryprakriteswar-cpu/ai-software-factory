@@ -1,7 +1,9 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App";
-import { mockApi } from "./fixtures";
+import { mockApi, providerListing, value12m, value30d } from "./fixtures";
+
+const money = (n: number) => Math.round(n).toLocaleString("en-US");
 
 describe("App navigation", () => {
   beforeEach(() => {
@@ -54,11 +56,11 @@ describe("Filters drive the numbers", () => {
       await screen.findByRole("img", { name: /J-curve: cumulative net value/ }),
     ).toBeInTheDocument();
     const before = (await screen.findByTestId("net-value")).textContent;
-    expect(before).toMatch(/97,406/);
+    expect(before).toContain(money(value12m.totals.net_value_usd));
 
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Time range" }), "30d");
     await waitFor(() => expect(screen.getByTestId("net-value").textContent).not.toBe(before));
-    expect(screen.getByTestId("net-value").textContent).toMatch(/34,630/);
+    expect(screen.getByTestId("net-value").textContent).toContain(money(value30d.totals.net_value_usd));
   });
 
   it("Marketplace: choosing a partner segment changes the KPIs", async () => {
@@ -92,7 +94,41 @@ describe("Agent trace", () => {
     expect(within(loop).getByText("goal met")).toBeInTheDocument();
     expect(screen.getAllByText(/read_source/).length).toBeGreaterThan(0);
     expect(screen.getByText("MCP tool calls")).toBeInTheDocument();
-    expect(screen.getAllByText(/claude-opus-5-5/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/us\.anthropic\.claude-sonnet-5-5/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Amazon Bedrock/).length).toBeGreaterThan(0);
+  });
+
+  it("compares the same mission across providers", async () => {
+    render(<App />);
+    const panel = (await screen.findByRole("heading", { name: "Provider comparison" })).closest("section")!;
+    expect(within(panel).getByText("Anthropic API")).toBeInTheDocument();
+    expect(within(panel).getByText("Amazon Bedrock")).toBeInTheDocument();
+  });
+
+  it("runs a mission on the provider and model picked in the dropdowns", async () => {
+    const fetchMock = mockApi();
+    render(<App />);
+    await userEvent.selectOptions(await screen.findByRole("combobox", { name: "Provider" }), "bedrock");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Model" }), "claude-opus-5-5");
+    await userEvent.click((await screen.findAllByRole("button", { name: "Run mission" }))[0]);
+    await waitFor(() => {
+      const post = fetchMock.mock.calls.find(([u, init]) => /\/agents\/runs$/.test(String(u)) && init?.method === "POST");
+      expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({ provider: "bedrock", model: "claude-opus-5-5" });
+    });
+  });
+
+  it("greys out Bedrock when no AWS credentials are found", async () => {
+    const noAws = {
+      ...providerListing,
+      providers: providerListing.providers.map((p) =>
+        p.id === "bedrock" ? { ...p, available: false, hint: "No AWS credentials found." } : p,
+      ),
+    };
+    mockApi([[/\/agents\/providers/, noAws]]);
+    render(<App />);
+    const option = await screen.findByRole("option", { name: /Amazon Bedrock \(not set up\)/ });
+    expect(option).toBeDisabled();
+    expect(screen.getByText(/No AWS credentials found/)).toBeInTheDocument();
   });
 
   it("starts a mission", async () => {

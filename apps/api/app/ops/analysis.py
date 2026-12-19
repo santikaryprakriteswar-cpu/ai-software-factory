@@ -139,10 +139,11 @@ def _prompt(summary: dict, analysis: dict, sample: list[dict]) -> str:
     )
 
 
-async def _anthropic(prompt: str) -> dict:
+async def _anthropic(prompt: str, model: str | None = None) -> dict:
     s = get_settings()
+    model = model or s.anthropic_model
     if not s.anthropic_api_key:
-        return {"enabled": False, "text": "Set ANTHROPIC_API_KEY (or AI_PROVIDER=bedrock)."}
+        return {"enabled": False, "text": "Set ANTHROPIC_API_KEY in .env (or pick Amazon Bedrock)."}
     async with httpx.AsyncClient(timeout=60) as client:
         r = await client.post(
             "https://api.anthropic.com/v1/messages",
@@ -152,7 +153,7 @@ async def _anthropic(prompt: str) -> dict:
                 "content-type": "application/json",
             },
             json={
-                "model": s.anthropic_model,
+                "model": model,
                 "max_tokens": 800,
                 "messages": [{"role": "user", "content": prompt}],
             },
@@ -160,14 +161,17 @@ async def _anthropic(prompt: str) -> dict:
     if r.status_code != 200:
         return {"enabled": True, "error": f"Claude API returned {r.status_code}", "text": ""}
     text = "".join(b.get("text", "") for b in r.json().get("content", []))
-    return {"enabled": True, "provider": "anthropic", "model": s.anthropic_model, "text": text}
+    return {"enabled": True, "provider": "anthropic", "model": model, "text": text}
 
 
-async def _bedrock(prompt: str) -> dict:
+async def _bedrock(prompt: str, model: str | None = None) -> dict:
     """Amazon Bedrock Converse API via boto3 (listed in requirements.txt)."""
+    from app.agents.providers import aws_session
+
     s = get_settings()
+    model = model or s.bedrock_model_id
     try:
-        import boto3  # optional dependency
+        import boto3  # noqa: F401
     except ImportError:
         return {
             "enabled": False,
@@ -175,9 +179,9 @@ async def _bedrock(prompt: str) -> dict:
         }
 
     def call() -> dict:
-        client = boto3.client("bedrock-runtime", region_name=s.aws_region)
+        client = aws_session().client("bedrock-runtime")
         return client.converse(
-            modelId=s.bedrock_model_id,
+            modelId=model,
             messages=[{"role": "user", "content": [{"text": prompt}]}],
             inferenceConfig={"maxTokens": 800},
         )
@@ -192,12 +196,23 @@ async def _bedrock(prompt: str) -> dict:
         }
     blocks = resp.get("output", {}).get("message", {}).get("content", [])
     text = "".join(b.get("text", "") for b in blocks)
-    return {"enabled": True, "provider": "bedrock", "model": s.bedrock_model_id, "text": text}
+    return {"enabled": True, "provider": "bedrock", "model": model, "text": text}
 
 
-async def ai_summary(summary: dict, analysis: dict, sample: list[dict]) -> dict:
-    """Incident-style read-out from Claude via the configured provider (AI_PROVIDER)."""
+async def ai_summary(
+    summary: dict,
+    analysis: dict,
+    sample: list[dict],
+    provider: str | None = None,
+    model: str | None = None,
+) -> dict:
+    """Incident-style read-out from Claude. provider/model come from the screen's dropdowns;
+    blank = AI_PROVIDER and ANTHROPIC_MODEL / BEDROCK_MODEL_ID from .env.
+    model is an Anthropic model id; on Bedrock it runs through the inference profile."""
+    from app.agents.providers import bedrock_id
+
     prompt = _prompt(summary, analysis, sample)
-    if get_settings().ai_provider.lower() == "bedrock":
-        return await _bedrock(prompt)
-    return await _anthropic(prompt)
+    provider = (provider or get_settings().ai_provider).lower()
+    if provider == "bedrock":
+        return await _bedrock(prompt, bedrock_id(model) if model else None)
+    return await _anthropic(prompt, model)

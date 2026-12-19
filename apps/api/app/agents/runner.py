@@ -15,6 +15,7 @@ from app import db as dbmod
 from app.agents import llm as L
 from app.agents.graph import build_graph
 from app.agents.missions import Mission
+from app.agents.providers import ModelPlan
 from app.agents.tracing import Tracer
 from app.config import REPO_ROOT
 from app.models import AgentRun
@@ -50,14 +51,22 @@ async def _with_tools(fn: Callable[[list[BaseTool]], Awaitable[dict]]) -> dict:
         return await fn(tools)
 
 
-async def execute(run_id: int, mission: Mission) -> None:
+async def execute(run_id: int, mission: Mission, models: ModelPlan) -> None:
     tracer = Tracer(run_id)
     tracer.update_run(status="running")
     tracer.span(
         "node",
         "factory",
         name="start",
-        content={"goal": mission.goal, "agents": list(mission.agents)},
+        content={
+            "goal": mission.goal,
+            "agents": list(mission.agents),
+            "provider": models.provider,
+            "model_plan": models.label(),
+            "models": {
+                a: models.model_for(a) for a in ("supervisor", *mission.agents, "evaluator")
+            },
+        },
     )
     try:
 
@@ -69,7 +78,7 @@ async def execute(run_id: int, mission: Mission) -> None:
                 target="devpulse-mcp",
                 content={"tools": sorted(t.name for t in tools)},
             )
-            graph = build_graph(mission, tools, tracer)
+            graph = build_graph(mission, tools, tracer, models)
             return await graph.ainvoke({"goal": mission.goal}, config={"recursion_limit": 60})
 
         final = await _with_tools(go)
@@ -79,29 +88,30 @@ async def execute(run_id: int, mission: Mission) -> None:
         tracer.update_run(status="failed", error=f"{type(exc).__name__}: {exc}"[:2000])
 
 
-def create_run(mission: Mission) -> int:
+def create_run(mission: Mission, models: ModelPlan) -> int:
     with dbmod.SessionLocal() as db:
         run = AgentRun(
             mission=mission.id,
             title=mission.title,
             goal=mission.goal,
             status="queued",
-            provider=L.provider(),
+            provider=L.provider_label(models),
+            model_plan=models.choice,
         )
         db.add(run)
         db.commit()
         return run.id
 
 
-def start(mission: Mission, background: bool = True) -> int:
-    L.check_ready()
-    run_id = create_run(mission)
+def start(mission: Mission, models: ModelPlan, background: bool = True) -> int:
+    L.check_ready(models)
+    run_id = create_run(mission, models)
     if background:
         threading.Thread(
-            target=lambda: asyncio.run(execute(run_id, mission)),
+            target=lambda: asyncio.run(execute(run_id, mission, models)),
             name=f"agent-run-{run_id}",
             daemon=True,
         ).start()
     else:
-        asyncio.run(execute(run_id, mission))
+        asyncio.run(execute(run_id, mission, models))
     return run_id

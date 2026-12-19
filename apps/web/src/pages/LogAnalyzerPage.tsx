@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ProviderPicker, useProviderPick } from "../components/ProviderPicker";
 import { ops, type LogAnalysis } from "../api";
 import { PageHeader } from "../components/ui";
 import { useAsync } from "../components/useAsync";
@@ -11,12 +12,13 @@ export function LogAnalyzerPage() {
   const [analysis, setAnalysis] = useState<LogAnalysis | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const picker = useProviderPick({ allowMix: false });
 
   async function analyze() {
     setAnalyzing(true);
     setErr(null);
     try {
-      setAnalysis(await ops.analyze(windowS, true));
+      setAnalysis(await ops.analyze(windowS, true, picker.pick?.provider, picker.pick?.model));
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
@@ -27,6 +29,7 @@ export function LogAnalyzerPage() {
   return (
     <section>
       <PageHeader title="Log analyzer" sub="Structured request logs, automatic error clustering and a Claude incident read-out.">
+        <ProviderPicker state={picker} compact />
         <button className="primary" onClick={analyze} disabled={analyzing}>
           {analyzing ? "Analyzing…" : "Analyze with AI"}
         </button>
@@ -47,7 +50,15 @@ export function LogAnalyzerPage() {
             </ul>
           )}
           <div className="ai-box">
-            <strong>Claude read-out</strong>
+            <strong>
+              Claude read-out
+              {analysis.ai.model && (
+                <span className="muted small">
+                  {" "}
+                  · {analysis.ai.provider === "bedrock" ? "Amazon Bedrock" : "Anthropic API"} · {analysis.ai.model}
+                </span>
+              )}
+            </strong>
             {analysis.ai.enabled ? (
               <pre>{analysis.ai.error ?? analysis.ai.text}</pre>
             ) : (

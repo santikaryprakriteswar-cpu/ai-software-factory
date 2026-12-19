@@ -8,7 +8,7 @@ stage of the agent lifecycle.
 |---|---|---|
 | **Build**: engineers in VS Code | Claude Code, claude.ai login | Claude Code with `CLAUDE_CODE_USE_BEDROCK=1` |
 | **Automate**: CI agents | `claude-code-action` + `ANTHROPIC_API_KEY` | `claude-code-action` + `use_bedrock: "true"` + GitHub OIDC → IAM role |
-| **Run**: in-app agents | `AI_PROVIDER=anthropic` | `AI_PROVIDER=bedrock` (Converse API via boto3) |
+| **Run**: in-app agents | Provider dropdown: *Anthropic API* | Provider dropdown: *Amazon Bedrock* (Converse API, cross-region inference profiles) |
 | **Operate**: production agents | n/a | Claude Agent SDK on **Amazon Bedrock AgentCore Runtime** |
 | **Govern** | Claude Code permissions + hooks | + IAM, Bedrock Guardrails, CloudTrail, inference-profile cost allocation |
 
@@ -54,17 +54,37 @@ Use `.github/workflows/claude-bedrock.yml.example`: rename it to `.yml` and disa
 - The same switch (`use_bedrock: "true"` + `aws-actions/configure-aws-credentials`) applies to
   the review, CI-triage and sustaining workflows.
 
-## 3. Run: in-app agents (Log Analyzer read-out)
+## 3. Run: in-app agents (Agent Trace factory and Log Analyzer read-out)
+Both screens have **Provider** and **Model** dropdowns, chosen per run, so the same mission can
+run on the Anthropic API and on Bedrock and be compared side by side (Agent Trace → *Provider
+comparison*: time, tokens, cost, evaluator score).
+
+| Model choice | Anthropic API | Amazon Bedrock (Converse) |
+|---|---|---|
+| Recommended mix | `claude-opus-5-5` supervisor, `claude-sonnet-5-5` agents | `us.anthropic.claude-opus-5-5` + `us.anthropic.claude-sonnet-5-5` |
+| Claude Opus 5.5 | `claude-opus-5-5` | `us.anthropic.claude-opus-5-5` |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5` | `us.anthropic.claude-sonnet-5-5` |
+| Claude Haiku 5.5 | `claude-haiku-5-5` | not listed |
+
+The `us.` prefix is the US cross-region inference profile (set `bedrock_profile` in
+`config/business_metrics.toml` to `eu`, `jp`, `au`, `ca` or `global` for other geographies;
+see the AWS model cards, e.g. *Claude Sonnet 5.5* in the Bedrock user guide).
+
 ```bash
-# boto3 is already in apps/api/requirements.txt, so a normal install covers Bedrock
-cd apps/api && .venv/bin/pip install -r requirements.txt
-# .env
-AI_PROVIDER=bedrock
+# .env at the repo root
 AWS_REGION=us-east-1
-BEDROCK_MODEL_ID=<inference profile ID or application inference profile ARN>
+# Credentials, in this order of preference: an IAM role (on AWS), AWS_PROFILE (e.g. after
+# `aws configure sso`), or for a laptop demo only AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+# (/ AWS_SESSION_TOKEN). Leave them blank to use the AWS CLI's default sign-in.
+AWS_PROFILE=
+AI_PROVIDER=anthropic          # which provider the dropdowns preselect
 ```
-Credentials come from the standard AWS chain (ECS task role / EC2 instance profile in AWS,
-SSO profile locally). Code: `apps/api/app/ops/analysis.py::_bedrock` (Converse API).
+The API checks for credentials and the inference profile at startup of each screen and greys
+Bedrock out with the reason if they are missing (*Check again* re-tests after you sign in).
+Code: `apps/api/app/agents/providers.py` (credentials, availability, model IDs),
+`app/agents/llm.py` (`ChatBedrockConverse`), `app/ops/analysis.py::_bedrock`.
+The IAM policy in `infra/aws/bedrock-invoke-policy.json` covers both (Converse needs
+`bedrock:InvokeModel`).
 
 ## 4. Operate: production agents on AgentCore Runtime
 Graduate a proven workflow (e.g. `/incident-triage`) into a **headless agent**:

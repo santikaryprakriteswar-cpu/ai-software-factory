@@ -202,9 +202,22 @@ skills = [
 max_iterations = 3          # reason -> act -> eval cycles before the supervisor must report
 eval_threshold = 0.8        # average rubric score (0-1) the evaluator needs to call the goal met
 max_tool_steps = 8          # tool calls per specialist turn (ReAct inner loop)
-# Model per role (Anthropic API). On Bedrock, BEDROCK_MODEL_ID from .env is used for every role.
+# "Recommended mix" model per role. Anthropic model IDs; on Amazon Bedrock the same model runs
+# through a cross-region inference profile: "<bedrock_profile>.anthropic.<model id>".
 models = { supervisor = "claude-opus-5-5", developer = "claude-sonnet-5-5", qa = "claude-sonnet-5-5", devops = "claude-sonnet-5-5", evaluator = "claude-sonnet-5-5" }
-# USD per million tokens. [ind] Anthropic list prices; check https://claude.com/pricing
+# Choices in the Model dropdown besides the mix: one model for every agent.
+# bedrock = false hides a model from the Bedrock list.
+single_models = [
+  { id = "claude-opus-5-5",   name = "Claude Opus 5.5",   bedrock = true },
+  { id = "claude-sonnet-5-5", name = "Claude Sonnet 5.5", bedrock = true },
+  { id = "claude-haiku-5-5",  name = "Claude Haiku 5.5",  bedrock = false },
+]
+# Bedrock cross-region inference profile prefix: us | eu | jp | au | ca | global.
+# The region itself comes from AWS_REGION in .env (default us-east-1).
+bedrock_profile = "us"
+# USD per million tokens. [ind] Anthropic list prices (https://claude.com/pricing). Bedrock runs are
+# priced with the same table by model family; Bedrock bills through AWS Marketplace, so check
+# https://aws.amazon.com/bedrock/pricing/ and put your Bedrock rates here if they differ.
 prices = [
   { model = "claude-opus-5-5",   input = 4.00, output = 20.00, cache_read = 0.20 },
   { model = "claude-sonnet-5-5", input = 2.00, output = 10.00, cache_read = 0.10 },

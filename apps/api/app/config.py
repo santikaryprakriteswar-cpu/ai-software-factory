@@ -36,7 +36,13 @@ class Settings(BaseSettings):
     # Amazon Bedrock: AWS default credential chain (role, SSO profile, env keys) + region.
     # Use a cross-region inference profile ID or an application inference profile ARN.
     aws_region: str = "us-east-1"
-    bedrock_model_id: str = "us.anthropic.claude-sonnet-4-6"
+    bedrock_model_id: str = "us.anthropic.claude-sonnet-5-5"
+    # Optional, for local demos. Blank = AWS default chain (aws sso login / aws configure /
+    # IAM role). Production uses IAM roles or SSO, never long-lived keys in a file.
+    aws_access_key_id: str = ""
+    aws_secret_access_key: str = ""
+    aws_session_token: str = ""
+    aws_profile: str = ""
 
     # DevOps screen: live GitHub Actions data. Optional.
     github_token: str = ""

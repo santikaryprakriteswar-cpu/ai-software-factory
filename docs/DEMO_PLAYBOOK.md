@@ -45,6 +45,10 @@ dip, measure payback in months, then put agents in the pipeline."
 and results; the model on every step, tokens and cost; the evaluator's rubric scores and the
 dashed *reason again* loop when a cycle falls short. **Close:** the final answer, the cost of
 the run (cents), and "agents propose, humans merge".
+**Then Bedrock:** switch *Provider* to *Amazon Bedrock* and run the same mission. "Same graph,
+same MCP tools, now inside our AWS account: IAM, CloudTrail, Guardrails, billing on the AWS
+invoice." The *Provider comparison* panel puts both runs side by side (time, tokens, cost,
+evaluator score).
 Details: [AGENT_FACTORY.md](AGENT_FACTORY.md).
 
 ## 1. Bug fix, test-first: compliance bug (5 min) · *Bug turnaround*

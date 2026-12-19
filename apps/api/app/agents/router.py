@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agents import llm as L
+from app.agents import providers as P
 from app.agents import runner
 from app.agents.missions import AGENT_ROLES, AGENT_TOOLS, MISSIONS
 from app.db import get_db
@@ -20,6 +21,8 @@ router = APIRouter(prefix="/agents", tags=["agents"])
 
 class RunIn(BaseModel):
     mission: str
+    provider: str | None = None  # anthropic | bedrock; default AI_PROVIDER
+    model: str | None = None  # "mix" or one model id for every agent
 
 
 def _run(r: AgentRun) -> dict:
@@ -31,6 +34,8 @@ def _run(r: AgentRun) -> dict:
         "goal": r.goal,
         "status": r.status,
         "provider": r.provider,
+        "model_plan": r.model_plan,
+        "model_name": P.choice_name(r.model_plan),
         "iterations": r.iterations,
         "eval_score": r.eval_score,
         "goal_met": r.goal_met,
@@ -73,15 +78,15 @@ def _span(s: AgentSpan) -> dict:
 def missions() -> dict:
     cfg = catalog.load().get("agents", {})
     roles = ["supervisor", "developer", "qa", "devops", "evaluator"]
+    plan = P.ModelPlan(P.default_provider(), P.MIX)
     return {
-        "provider": L.provider(),
-        "ready": _ready(),
+        **_providers(),
         "settings": {k: cfg.get(k) for k in ("max_iterations", "eval_threshold", "max_tool_steps")},
         "agents": [
             {
                 "id": a,
                 "role": AGENT_ROLES[a],
-                "model": L.model_id(a),
+                "model": plan.model_for(a),
                 "tools": list(AGENT_TOOLS.get(a, ())),
             }
             for a in roles
@@ -101,12 +106,20 @@ def missions() -> dict:
     }
 
 
-def _ready() -> str | None:
-    try:
-        L.check_ready()
-        return None
-    except L.AgentConfigError as exc:
-        return str(exc)
+def _providers() -> dict:
+    listing = P.listing()
+    if L.MODEL_OVERRIDE:  # tests: every provider counts as available
+        for p in listing["providers"]:
+            p["available"], p["hint"] = True, ""
+    return listing
+
+
+@router.get("/providers")
+def providers(refresh: bool = False) -> dict:
+    """Providers with availability (Anthropic key, AWS credentials) and model choices."""
+    if refresh:
+        P.reset_cache()
+    return _providers()
 
 
 @router.post("/runs", status_code=202)
@@ -115,7 +128,11 @@ def start_run(body: RunIn) -> dict:
     if mission is None:
         raise HTTPException(404, f"unknown mission {body.mission}")
     try:
-        run_id = runner.start(mission)
+        plan = P.resolve(body.provider, body.model)
+    except P.ProviderError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    try:
+        run_id = runner.start(mission, plan)
     except L.AgentConfigError as exc:
         raise HTTPException(503, str(exc)) from exc
     return {"id": run_id, "status": "queued"}
@@ -204,3 +221,39 @@ def stats(db: Session = Depends(get_db)) -> dict:
             ({"tool": k, "calls": v} for k, v in tools.items()), key=lambda x: -x["calls"]
         ),
     }
+
+
+@router.get("/compare")
+def compare(mission: str | None = None, db: Session = Depends(get_db)) -> dict:
+    """Finished runs side by side, grouped by provider and model plan."""
+    q = select(AgentRun).where(AgentRun.status.in_(("succeeded", "failed")))
+    if mission:
+        q = q.where(AgentRun.mission == mission)
+    runs = db.scalars(q.order_by(AgentRun.id.desc()).limit(200)).all()
+    groups: dict[tuple[str, str], list[AgentRun]] = defaultdict(list)
+    for r in runs:
+        groups[(r.provider, r.model_plan)].append(r)
+
+    def avg(xs: list[float]) -> float | None:
+        return round(sum(xs) / len(xs), 4) if xs else None
+
+    rows = []
+    for (prov, plan), rs in sorted(groups.items()):
+        durs = [(r.finished_at - r.started_at).total_seconds() for r in rs if r.finished_at]
+        rows.append(
+            {
+                "provider": prov,
+                "provider_name": P.LABELS.get(prov, prov),
+                "model_plan": plan,
+                "model_name": P.choice_name(plan),
+                "runs": len(rs),
+                "goal_met_rate": round(sum(r.goal_met for r in rs) / len(rs), 3),
+                "avg_duration_s": avg(durs),
+                "avg_tokens": avg([float(r.tokens_in + r.tokens_out) for r in rs]),
+                "avg_cost_usd": avg([r.cost_usd for r in rs]),
+                "avg_eval_score": avg([r.eval_score for r in rs if r.eval_score is not None]),
+                "avg_iterations": avg([float(r.iterations) for r in rs]),
+                "latest_run": rs[0].id,
+            }
+        )
+    return {"mission": mission, "rows": rows}

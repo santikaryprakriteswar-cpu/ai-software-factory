@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from app import __version__
 from app.agents.router import router as agents_router
 from app.config import get_settings
-from app.db import Base, engine
+from app.db import Base, engine, ensure_columns
 from app.insights.router import router as insights_router
 from app.integrations import jira_webhook
 from app.observability import (
@@ -37,6 +37,7 @@ QUIET_PREFIXES = ("/metrics", "/ops/", "/insights/", "/agents/", "/health", "/re
 async def lifespan(_: FastAPI):
     # For the demo we create tables on startup. Swap for Alembic migrations in production.
     Base.metadata.create_all(bind=engine)
+    ensure_columns()
     yield
 
 

@@ -10,7 +10,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import tool
 
-from app.agents import llm, runner
+from app.agents import llm, providers, runner
 
 
 class Script:
@@ -21,6 +21,7 @@ class Script:
 class FakeModel(BaseChatModel):
     role: str
     script: Script
+    model: str = "claude-sonnet-5-5"
 
     @property
     def _llm_type(self) -> str:
@@ -73,7 +74,7 @@ class FakeModel(BaseChatModel):
     def _generate(self, messages, stop=None, run_manager=None, **kw):
         msg = self._reply(messages)
         msg.usage_metadata = {"input_tokens": 1000, "output_tokens": 200, "total_tokens": 1200}
-        msg.response_metadata = {"model_name": llm.model_id(self.role)}
+        msg.response_metadata = {"model_name": self.model}
         return ChatResult(generations=[ChatGeneration(message=msg)])
 
 
@@ -86,7 +87,11 @@ def read_source(path: str) -> str:
 @pytest.fixture()
 def fake_factory(monkeypatch):
     script = Script()
-    monkeypatch.setattr(llm, "MODEL_OVERRIDE", lambda role: FakeModel(role=role, script=script))
+    monkeypatch.setattr(
+        llm,
+        "MODEL_OVERRIDE",
+        lambda role, plan: FakeModel(role=role, script=script, model=plan.model_for(role)),
+    )
     monkeypatch.setattr(runner, "TOOLS_OVERRIDE", lambda: [read_source])
     return script
 
@@ -137,9 +142,78 @@ def test_reason_act_eval_loop_until_goal_met(client, fake_factory):
 def test_missing_key_returns_503(client, monkeypatch):
     monkeypatch.setattr(llm, "MODEL_OVERRIDE", None)
     monkeypatch.setattr(
-        llm,
+        providers,
         "get_settings",
         lambda: type("S", (), {"ai_provider": "anthropic", "anthropic_api_key": ""})(),
     )
-    r = client.post("/agents/runs", json={"mission": "qa-coverage"})
+    r = client.post("/agents/runs", json={"mission": "qa-coverage", "provider": "anthropic"})
     assert r.status_code == 503 and "ANTHROPIC_API_KEY" in r.json()["detail"]
+
+
+def test_bedrock_run_uses_inference_profiles_and_compares(client, fake_factory):
+    a = client.post("/agents/runs", json={"mission": "fix-scheduling-bug", "provider": "anthropic"})
+    _wait(client, a.json()["id"])
+    fake_factory.evals = 0
+    b = client.post(
+        "/agents/runs",
+        json={"mission": "fix-scheduling-bug", "provider": "bedrock", "model": "claude-sonnet-5-5"},
+    )
+    run = _wait(client, b.json()["id"])
+    assert run["status"] == "succeeded", run["error"]
+    assert run["provider"] == "bedrock" and run["model_plan"] == "claude-sonnet-5-5"
+    assert run["models"] == ["us.anthropic.claude-sonnet-5-5"]
+    assert run["cost_usd"] > 0  # priced by model family
+    cmp = client.get("/agents/compare", params={"mission": "fix-scheduling-bug"}).json()
+    assert {(r["provider"], r["model_plan"]) for r in cmp["rows"]} == {
+        ("anthropic", "mix"),
+        ("bedrock", "claude-sonnet-5-5"),
+    }
+
+
+def test_unknown_model_for_provider_is_rejected(client, fake_factory):
+    r = client.post(
+        "/agents/runs",
+        json={"mission": "qa-coverage", "provider": "bedrock", "model": "claude-haiku-5-5"},
+    )
+    assert r.status_code == 422
+
+
+def test_providers_listing(client, fake_factory):
+    body = client.get("/agents/providers").json()
+    ids = {p["id"]: p for p in body["providers"]}
+    assert set(ids) == {"anthropic", "bedrock"}
+    bedrock_models = {m.get("model") for m in ids["bedrock"]["models"]}
+    assert "us.anthropic.claude-opus-5-5" in bedrock_models
+
+
+def test_bedrock_unavailable_without_aws_credentials(monkeypatch):
+    import boto3
+
+    providers.reset_cache()
+    monkeypatch.setattr(boto3.Session, "get_credentials", lambda self: None)
+    st = providers.status("bedrock")
+    providers.reset_cache()
+    assert st["available"] is False and "AWS" in st["hint"]
+
+
+def test_env_aws_keys_reach_boto3(monkeypatch):
+    s = type(
+        "S",
+        (),
+        {
+            "aws_access_key_id": "AKIAEXAMPLE",
+            "aws_secret_access_key": "secret",
+            "aws_session_token": "",
+            "aws_profile": "ignored",
+            "aws_region": "us-east-1",
+        },
+    )()
+    monkeypatch.setattr(providers, "get_settings", lambda: s)
+    assert providers.aws_kwargs() == {
+        "aws_access_key_id": "AKIAEXAMPLE",
+        "aws_secret_access_key": "secret",
+    }
+    creds = providers.aws_session().get_credentials()
+    assert creds.access_key == "AKIAEXAMPLE"
+    s.aws_access_key_id = ""
+    assert providers.bedrock_chat_kwargs() == {"credentials_profile_name": "ignored"}

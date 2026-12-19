@@ -161,20 +161,61 @@ DevPulse MCP server, and records every model call, MCP call, token and dollar.
    ```
    ANTHROPIC_API_KEY=sk-ant-...
    ```
-   (For Amazon Bedrock instead: `AI_PROVIDER=bedrock`, `AWS_REGION`, `BEDROCK_MODEL_ID` and
-   your usual AWS credentials. See [BEDROCK.md](BEDROCK.md).)
+   For Amazon Bedrock as well, do Step 10.
 2. Restart the API (window 1: **Ctrl+C**, then the `uvicorn` command from Step 5 again).
-3. Open **Agent Trace** in the sidebar and press **Run mission** on any card. The run appears
+3. Open **Agent Trace** in the sidebar, pick **Provider** and **Model** under *Run on*, and
+   press **Run mission** on any card. The run appears
    in *Run history* and updates every 1.5 seconds: the agent graph, the evaluation loop, and
    the step-by-step trace. A mission takes about 1 to 4 minutes and typically costs well under
    a dollar; the exact cost is shown on the run.
 4. Or from window 3: `python scripts\demo\seed_demo.py --agents` runs one mission and prints
    progress.
 
-If the tab says *Agents are offline*, the API did not find the key: check the `.env` location
+If the tab says *Agents are offline*, the API found neither the key nor AWS credentials: check the `.env` location
 and restart the API. Settings (model per agent, max cycles, pass threshold) are in the
 `[agents]` section of `config\business_metrics.toml`. How it works:
 [AGENT_FACTORY.md](AGENT_FACTORY.md).
+
+## Step 10. Add Amazon Bedrock (optional, to show both providers)
+
+You need an AWS account where Claude is enabled in Amazon Bedrock (Bedrock console → *Model
+catalog* → *Claude Sonnet 5.5* and *Claude Opus 5.5* → open in playground once; the first use
+may ask for a short use-case form). Your IAM user or role needs the permissions in
+`infra\aws\bedrock-invoke-policy.json`.
+
+**Pick one way to give the API AWS credentials:**
+
+*A. Keys in `.env` (quickest for a laptop demo).* In the Bedrock-enabled account, create an
+access key (IAM → Users → your user → *Security credentials* → *Create access key*), then in
+`.env`:
+```
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=AKIA...
+AWS_SECRET_ACCESS_KEY=...
+```
+(Temporary keys that start with `ASIA` also need `AWS_SESSION_TOKEN=...`.)
+
+*B. AWS CLI sign-in (closer to how production works).* Install the AWS CLI
+(`winget install Amazon.AWSCLI`, then open a new PowerShell window), and either:
+```powershell
+aws configure sso          # company SSO / IAM Identity Center; name the profile e.g. devpulse
+aws sso login --profile devpulse
+```
+then put `AWS_PROFILE=devpulse` in `.env`; or run `aws configure` (access key, secret,
+region `us-east-1`) and leave the AWS lines in `.env` blank.
+
+Check the CLI can reach Bedrock (optional):
+```powershell
+aws bedrock-runtime converse --region us-east-1 --model-id us.anthropic.claude-sonnet-5-5 --messages '[{\"role\":\"user\",\"content\":[{\"text\":\"Hello\"}]}]'
+```
+
+**Then:** restart the API (window 1), open **Agent Trace**, click **Check again** under the
+dropdowns. *Amazon Bedrock* is now selectable. Run the same mission once on each provider; the
+**Provider comparison** panel under the run shows time, tokens, cost and evaluator score side
+by side. The Log Analyzer has the same dropdowns next to **Analyze with AI**.
+
+> Keys in `.env` are fine for a demo on your own laptop. In production the API runs with an
+> IAM role (or SSO for people), so no long-lived keys exist anywhere. `.env` is git-ignored.
 
 ---
 
@@ -224,6 +265,8 @@ pip install -r requirements.txt
 | Web screens are empty | The API (Step 5) is not running, or Step 7 has not been run yet. |
 | Numbers didn't change after editing the config | Restart the API and run `seed_demo.py` again (it reloads the 12-month history). |
 | Agent Trace says *Agents are offline* | Put `ANTHROPIC_API_KEY=...` in `.env` at the repo root and restart the API. |
+| *Amazon Bedrock (not set up)* in the Provider dropdown | The hint under the dropdowns says why. Usually: no AWS credentials (Step 10), expired SSO (`aws sso login`), or the region doesn't offer the `us.` profile. Restart the API after changing `.env`, then **Check again**. |
+| A Bedrock run fails with `AccessDeniedException` | Your IAM user/role lacks `bedrock:InvokeModel`, or Claude isn't enabled in the Bedrock console for that account. |
 | An agent run fails with `ModuleNotFoundError: langgraph` | Run `pip install -r requirements.txt` again with the venv active. |
 | `devpulse` shows *failed* in `/mcp` | Do the `.mcp.json` edit in Step 8.4 and make sure the API is running. |
 | Claude Code hook errors mention `python` | Python is not on PATH. Re-run the Python installer and tick *Add python.exe to PATH*. |

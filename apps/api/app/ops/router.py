@@ -59,14 +59,21 @@ def ops_logs(
 
 
 @router.post("/logs/analyze")
-async def ops_analyze(window_s: int = Query(default=900, ge=10, le=86400), use_ai: bool = True):
+async def ops_analyze(
+    window_s: int = Query(default=900, ge=10, le=86400),
+    use_ai: bool = True,
+    provider: str | None = Query(default=None, pattern="^(anthropic|bedrock)$"),
+    model: str | None = Query(default=None, max_length=60),
+):
     recs = LOGS.since(window_s)
     summary = summarize(recs, window_s)
     result = analyze(recs)
     sample = [r.to_dict() for r in recs if r.status >= 500][-25:]
     result["summary"] = summary
     result["ai"] = (
-        await ai_summary(summary, result, sample) if use_ai else {"enabled": False, "text": ""}
+        await ai_summary(summary, result, sample, provider, model)
+        if use_ai
+        else {"enabled": False, "text": ""}
     )
     return result
 

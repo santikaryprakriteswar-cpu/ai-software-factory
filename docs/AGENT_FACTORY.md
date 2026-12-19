@@ -70,14 +70,21 @@ Every run is stored (`agent_runs`, `agent_spans` tables) with one span per:
 - **Evaluation**: per-criterion scores and reasons, average, pass or retry, feedback.
 
 Cost = tokens × `[agents] prices` in `config/business_metrics.toml`. API:
-`GET /agents/missions`, `POST /agents/runs {"mission": "..."}`, `GET /agents/runs`,
+`GET /agents/missions`, `GET /agents/providers`, `POST /agents/runs {"mission": "...", "provider": "bedrock", "model": "mix"}`, `GET /agents/compare`, `GET /agents/runs`,
 `GET /agents/runs/{id}` (with spans and the communication graph), `GET /agents/stats`.
 
 ## Running it
 
+- Pick **Provider** (Anthropic API or Amazon Bedrock) and **Model** (recommended mix, or one
+  model for every agent) above the mission cards; the choice applies to that run and is
+  recorded on it.
 - Anthropic API: `ANTHROPIC_API_KEY` in `.env` at the repo root, restart the API.
-- Amazon Bedrock: `AI_PROVIDER=bedrock`, `AWS_REGION`, `BEDROCK_MODEL_ID`; every role uses
-  that model. See [BEDROCK.md](BEDROCK.md).
+- Amazon Bedrock: AWS credentials (IAM role, `AWS_PROFILE`, or keys in `.env` for a local
+  demo) and `AWS_REGION`. Models run through cross-region inference profiles such as
+  `us.anthropic.claude-sonnet-5-5`. See [BEDROCK.md](BEDROCK.md).
+- **Provider comparison**: run the same mission on both providers; the panel under the run
+  averages time, tokens, cost and evaluator score per provider and model
+  (`GET /agents/compare?mission=...`).
 - Without a key the tab shows *Agents are offline* and nothing is invented: only real runs
   create history.
 

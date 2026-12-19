@@ -5,9 +5,11 @@ import {
   type AgentRunDetail,
   type AgentSpan,
   type AgentStats,
+  type CompareRow,
   type MissionCatalog,
   type SpanKind,
 } from "../api";
+import { ProviderPicker, useProviderPick } from "../components/ProviderPicker";
 import { Loading, PageHeader, Panel, Stat } from "../components/ui";
 
 // Identity colours follow the agent everywhere (graph, waterfall, legend). Labels always shown.
@@ -49,6 +51,8 @@ export function AgentTracePage() {
   const [detail, setDetail] = useState<AgentRunDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState<string | null>(null);
+  const picker = useProviderPick();
+  const ready = picker.info?.available ?? false;
 
   const refreshList = useCallback(async () => {
     try {
@@ -96,7 +100,8 @@ export function AgentTracePage() {
     setStarting(mission);
     setError(null);
     try {
-      const { id } = await agents.start(mission);
+      if (!picker.pick) return;
+      const { id } = await agents.start(mission, picker.pick.provider, picker.pick.model);
       setSelected(id);
       await refreshList();
     } catch (e) {
@@ -111,17 +116,12 @@ export function AgentTracePage() {
       <PageHeader
         title="Agent trace: the AI software factory"
         sub="LangGraph supervisor → specialist agents (developer, QA, DevOps) → evaluator. Agents act through MCP tools; the evaluator scores each cycle and sends the supervisor back to reason again until the goal is met."
-      >
-        {catalog && (
-          <span className="pill live" title="Model provider">
-            {catalog.provider === "bedrock" ? "Amazon Bedrock" : catalog.provider === "anthropic" ? "Anthropic API" : catalog.provider}
-          </span>
-        )}
-      </PageHeader>
+      />
 
-      {catalog?.ready && (
+      {catalog && !catalog.providers.some((p) => p.available) && (
         <p role="alert" className="banner warn">
-          Agents are offline: {catalog.ready}
+          Agents are offline: no model provider is set up. Add ANTHROPIC_API_KEY, or AWS
+          credentials for Amazon Bedrock, to .env at the repo root and restart the API.
         </p>
       )}
       {error && (
@@ -140,6 +140,10 @@ export function AgentTracePage() {
             : undefined
         }
       >
+        <div className="run-on">
+          <strong>Run on</strong>
+          <ProviderPicker state={picker} />
+        </div>
         {!catalog ? (
           <Loading what="missions" />
         ) : (
@@ -169,7 +173,7 @@ export function AgentTracePage() {
                 </details>
                 <button
                   className="primary"
-                  disabled={!!catalog.ready || starting !== null}
+                  disabled={!ready || starting !== null}
                   onClick={() => void launch(m.id)}
                 >
                   {starting === m.id ? "Starting…" : "Run mission"}
@@ -194,6 +198,7 @@ export function AgentTracePage() {
                       #{r.id} {r.title}
                     </span>
                     <span className="muted small">
+                      <span className={`prov-badge ${r.provider}`}>{r.provider === "bedrock" ? "Bedrock" : "Anthropic"}</span>{" "}
                       {r.status === "succeeded" ? (r.goal_met ? "goal met" : "budget spent") : r.status} ·{" "}
                       {r.iterations} cycle{r.iterations === 1 ? "" : "s"} · {usd(r.cost_usd, 3)}
                     </span>
@@ -206,6 +211,7 @@ export function AgentTracePage() {
 
         <div className="run-detail">
           {detail ? <RunDetail run={detail} catalog={catalog} /> : selected != null && <Loading what="run" />}
+          {detail && <Compare mission={detail.mission} title={detail.title} version={runs.length + (detail.status === "succeeded" ? 1 : 0)} />}
         </div>
       </div>
     </section>
@@ -233,7 +239,8 @@ function FactoryStats({ s }: { s: AgentStats }) {
 function RunDetail({ run, catalog }: { run: AgentRunDetail; catalog: MissionCatalog | null }) {
   const evals = run.spans.filter((s) => s.kind === "eval");
   const mission = catalog?.missions.find((m) => m.id === run.mission);
-  const modelOf = (a: string) => catalog?.agents.find((x) => x.id === a)?.model ?? "";
+  const start = run.spans.find((s) => s.name === "start")?.content?.models as Record<string, string> | undefined;
+  const modelOf = (a: string) => start?.[a] ?? catalog?.agents.find((x) => x.id === a)?.model ?? "";
   return (
     <>
       <Panel
@@ -242,7 +249,7 @@ function RunDetail({ run, catalog }: { run: AgentRunDetail; catalog: MissionCata
             <span className={`status-dot ${run.status}`} aria-hidden /> Run #{run.id}: {run.title}
           </>
         }
-        sub={`Started ${new Date(run.started_at).toLocaleString()} · provider ${run.provider}`}
+        sub={`Started ${new Date(run.started_at).toLocaleString()} · ${run.provider === "bedrock" ? "Amazon Bedrock" : "Anthropic API"} · ${run.model_name}`}
         className="hero"
       >
         <div className="hero-stats compact">
@@ -285,6 +292,70 @@ function RunDetail({ run, catalog }: { run: AgentRunDetail; catalog: MissionCata
         </Panel>
       )}
     </>
+  );
+}
+
+// ---------------------------------------------------------------- provider comparison
+function Compare({ mission, title, version }: { mission: string; title: string; version: number }) {
+  const [rows, setRows] = useState<CompareRow[] | null>(null);
+  useEffect(() => {
+    agents.compare(mission).then((r) => setRows(r.rows), () => setRows([]));
+  }, [mission, version]);
+  if (!rows || rows.length === 0) return null;
+  const maxDur = Math.max(1, ...rows.map((r) => r.avg_duration_s ?? 0));
+  const maxCost = Math.max(1e-9, ...rows.map((r) => r.avg_cost_usd ?? 0));
+  const maxTok = Math.max(1, ...rows.map((r) => r.avg_tokens ?? 0));
+  const bar = (v: number | null, max: number, color: string) => (
+    <span className="score-bar wide" aria-hidden>
+      <i style={{ width: `${Math.round(((v ?? 0) / max) * 100)}%`, background: color }} />
+    </span>
+  );
+  return (
+    <Panel
+      title="Provider comparison"
+      sub={`Finished runs of "${title}", averaged per provider and model. Run the mission on each provider to fill this in.`}
+    >
+      <table className="compact compare">
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Model</th>
+            <th className="num">Runs</th>
+            <th className="num">Goal met</th>
+            <th className="num">Eval score</th>
+            <th>Time per run</th>
+            <th>Tokens per run</th>
+            <th>Cost per run</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={`${r.provider}-${r.model_plan}`}>
+              <td>
+                <span className={`prov-badge ${r.provider}`}>{r.provider_name}</span>
+              </td>
+              <td>{r.model_name}</td>
+              <td className="num">{r.runs}</td>
+              <td className="num">{Math.round(r.goal_met_rate * 100)}%</td>
+              <td className="num">{r.avg_eval_score == null ? "–" : r.avg_eval_score.toFixed(2)}</td>
+              <td>
+                {bar(r.avg_duration_s, maxDur, "#257de0")} {r.avg_duration_s == null ? "–" : `${r.avg_duration_s.toFixed(0)} s`}
+              </td>
+              <td>
+                {bar(r.avg_tokens, maxTok, "#00b894")} {r.avg_tokens == null ? "–" : tok(r.avg_tokens)}
+              </td>
+              <td>
+                {bar(r.avg_cost_usd, maxCost, "#f47230")} {usd(r.avg_cost_usd, 3)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="small muted">
+        Cost uses the list prices in config/business_metrics.toml for both providers; Bedrock bills through AWS, so
+        check your AWS invoice rates.
+      </p>
+    </Panel>
   );
 }
 

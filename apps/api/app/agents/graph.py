@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from app.agents import llm as L
 from app.agents.missions import AGENT_ROLES, AGENT_TOOLS, Mission
+from app.agents.providers import ModelPlan
 from app.agents.tracing import TraceCallbacks, Tracer
 from app.insights import catalog
 
@@ -94,8 +95,11 @@ class AgentTask(TypedDict):
 
 def _structured(model: BaseChatModel, schema: type[BaseModel]):
     from langchain_anthropic import ChatAnthropic
+    from langchain_aws import ChatBedrockConverse
 
-    if isinstance(model, ChatAnthropic):
+    # Native structured outputs: forced tool_choice is rejected by the 5.5 models on both
+    # the Anthropic API and Bedrock.
+    if isinstance(model, ChatAnthropic | ChatBedrockConverse):
         return model.with_structured_output(schema, method="json_schema")
     return model.with_structured_output(schema)
 
@@ -121,7 +125,7 @@ def _history(work: list[Work], evaluations: list[dict]) -> str:
     return "\n\n".join(parts) or "(nothing yet)"
 
 
-def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer):
+def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer, models: ModelPlan):
     cfg = catalog.load().get("agents", {})
     max_iter = int(cfg.get("max_iterations", 3))
     threshold = float(cfg.get("eval_threshold", 0.8))
@@ -152,7 +156,7 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer):
                 f"{_history(state.get('work', []), state.get('evaluations', []))}"
             ),
         ]
-        plan: Plan = await _structured(L.chat_model("supervisor"), Plan).ainvoke(
+        plan: Plan = await _structured(L.chat_model("supervisor", models), Plan).ainvoke(
             prompt, config=run_cfg("supervisor")
         )
         assignments = [a for a in plan.assignments if a.agent in mission.agents][:3] or [
@@ -195,7 +199,7 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer):
 
         async def act(task: AgentTask) -> dict:
             t0 = tracer.now_ms()
-            model = L.chat_model(name).bind_tools(allowed)
+            model = L.chat_model(name, models).bind_tools(allowed)
             msgs: list[BaseMessage] = [
                 SystemMessage(
                     f"You are the {name} agent in the Cirventis software factory. "
@@ -274,7 +278,7 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer):
     async def evaluator(state: FactoryState) -> dict:
         t0 = tracer.now_ms()
         it = state["iteration"]
-        ev: Evaluation = await _structured(L.chat_model("evaluator"), Evaluation).ainvoke(
+        ev: Evaluation = await _structured(L.chat_model("evaluator", models), Evaluation).ainvoke(
             [
                 SystemMessage(
                     "You are a strict evaluator (LLM-as-judge). Score each rubric criterion from 0 "
@@ -325,7 +329,9 @@ def build_graph(mission: Mission, tools: list[BaseTool], tracer: Tracer):
     # ---------------------------------------------------------------- final report
     async def report(state: FactoryState) -> dict:
         t0 = tracer.now_ms()
-        final: FinalReport = await _structured(L.chat_model("supervisor"), FinalReport).ainvoke(
+        final: FinalReport = await _structured(
+            L.chat_model("supervisor", models), FinalReport
+        ).ainvoke(
             [
                 SystemMessage(
                     "You are the supervisor. Write the final answer for the human "

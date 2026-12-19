@@ -124,7 +124,7 @@ export interface LogAnalysis {
   slow_routes: { route: string; p95_ms: number; requests: number }[];
   hypothesis: string;
   summary: OpsSummary;
-  ai: { enabled: boolean; text: string; model?: string; error?: string };
+  ai: { enabled: boolean; text: string; model?: string; provider?: string; error?: string };
 }
 
 export interface PipelineRun {
@@ -414,10 +414,11 @@ export const ops = {
   summary: (windowS = 300) => request<OpsSummary>(`/ops/summary${qs({ window_s: windowS })}`),
   logs: (f: { window_s?: number; level?: string; route?: string; min_status?: number; q?: string; limit?: number }) =>
     request<{ count: number; logs: LogEntry[] }>(`/ops/logs${qs(f)}`),
-  analyze: (windowS = 900, useAi = true) =>
-    request<LogAnalysis>(`/ops/logs/analyze${qs({ window_s: windowS, use_ai: useAi })}`, {
-      method: "POST",
-    }),
+  analyze: (windowS = 900, useAi = true, provider?: string, model?: string) =>
+    request<LogAnalysis>(
+      `/ops/logs/analyze${qs({ window_s: windowS, use_ai: useAi, provider, model })}`,
+      { method: "POST" },
+    ),
   setChaos: (body: { enabled: boolean; latency_ms: number; error_rate: number }) =>
     request("/ops/chaos", { method: "POST", body: JSON.stringify(body) }),
   devops: () => request<DevOpsOverview>("/ops/devops"),
@@ -455,9 +456,46 @@ export interface Mission {
   tags: string[];
 }
 
-export interface MissionCatalog {
+export type ProviderId = "anthropic" | "bedrock";
+
+export interface ModelChoice {
+  id: string; // "mix" or an Anthropic model id
+  name: string;
+  model?: string; // provider-specific id, e.g. us.anthropic.claude-sonnet-5-5
+}
+
+export interface ProviderInfo {
+  id: ProviderId;
+  name: string;
+  available: boolean;
+  hint: string;
+  region?: string;
+  credentials?: string;
+  verified?: boolean;
+  models: ModelChoice[];
+}
+
+export interface ProviderListing {
+  default: ProviderId;
+  providers: ProviderInfo[];
+}
+
+export interface CompareRow {
   provider: string;
-  ready: string | null;
+  provider_name: string;
+  model_plan: string;
+  model_name: string;
+  runs: number;
+  goal_met_rate: number;
+  avg_duration_s: number | null;
+  avg_tokens: number | null;
+  avg_cost_usd: number | null;
+  avg_eval_score: number | null;
+  avg_iterations: number | null;
+  latest_run: number;
+}
+
+export interface MissionCatalog extends ProviderListing {
   settings: { max_iterations: number; eval_threshold: number; max_tool_steps: number };
   agents: AgentInfo[];
   missions: Mission[];
@@ -470,6 +508,8 @@ export interface AgentRun {
   goal: string;
   status: RunStatus;
   provider: string;
+  model_plan: string;
+  model_name: string;
   iterations: number;
   eval_score: number | null;
   goal_met: boolean;
@@ -528,10 +568,13 @@ export const agents = {
   missions: () => request<MissionCatalog>("/agents/missions"),
   runs: () => request<AgentRun[]>("/agents/runs"),
   run: (id: number) => request<AgentRunDetail>(`/agents/runs/${id}`),
-  start: (mission: string) =>
+  start: (mission: string, provider: ProviderId, model: string) =>
     request<{ id: number; status: RunStatus }>("/agents/runs", {
       method: "POST",
-      body: JSON.stringify({ mission }),
+      body: JSON.stringify({ mission, provider, model }),
     }),
+  providers: (refresh = false) => request<ProviderListing>(`/agents/providers${qs({ refresh })}`),
+  compare: (mission?: string) =>
+    request<{ mission: string | null; rows: CompareRow[] }>(`/agents/compare${qs({ mission })}`),
   stats: () => request<AgentStats>("/agents/stats"),
 };

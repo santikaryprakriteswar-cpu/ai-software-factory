@@ -4,17 +4,19 @@ import agentStats from "./data/agent_stats.json";
 import b2b from "./data/b2b.json";
 import b2bDme from "./data/b2b_dme.json";
 import b2c from "./data/b2c.json";
+import compare from "./data/compare.json";
 import delivery from "./data/delivery.json";
 import meta from "./data/meta.json";
 import missions from "./data/missions.json";
 import overview from "./data/overview.json";
 import providers from "./data/providers.json";
+import providerListing from "./data/agent_providers.json";
 import run from "./data/run.json";
 import runs from "./data/runs.json";
 import value12m from "./data/value_12m.json";
 import value30d from "./data/value_30d.json";
 
-export { b2b, b2bDme, meta, run, value12m, value30d };
+export { b2b, b2bDme, meta, providerListing, run, value12m, value30d };
 
 const dora = {
   deployments: 40, deployment_frequency_per_week: 9, lead_time_hours: 20,
@@ -49,6 +51,8 @@ const routes: [RegExp, unknown][] = [
   [/\/insights\/b2c/, b2c],
   [/\/insights\/providers/, providers],
   [/\/agents\/missions/, missions],
+  [/\/agents\/providers/, providerListing],
+  [/\/agents\/compare/, compare],
   [/\/agents\/runs\/\d+/, run],
   [/\/agents\/runs$/, runs],
   [/\/agents\/stats/, agentStats],
@@ -65,12 +69,12 @@ const routes: [RegExp, unknown][] = [
   [/./, []],
 ];
 
-export function mockApi() {
+export function mockApi(overrides: [RegExp, unknown][] = []) {
   return vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
     const url = String(input);
     if (init?.method === "POST" && /\/agents\/runs$/.test(url))
       return Promise.resolve(new Response(JSON.stringify({ id: run.id, status: "queued" }), { status: 202 }));
-    const body = routes.find(([re]) => re.test(url))![1];
+    const body = [...overrides, ...routes].find(([re]) => re.test(url))![1];
     return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
   });
 }
