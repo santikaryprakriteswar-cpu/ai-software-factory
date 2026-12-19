@@ -77,19 +77,19 @@
     {
       "label": "Incident drill: start",
       "type": "shell",
-      "command": "curl -s -X POST localhost:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":true,\"latency_ms\":800,\"error_rate\":0.2}'",
+      "command": "curl -s -X POST 127.0.0.1:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":true,\"latency_ms\":800,\"error_rate\":0.2}'",
       "problemMatcher": [],
       "windows": {
-        "command": "Invoke-RestMethod -Method Post -Uri http://localhost:8000/ops/chaos -ContentType 'application/json' -Body '{\"enabled\":true,\"latency_ms\":800,\"error_rate\":0.2}'"
+        "command": "Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ops/chaos -ContentType 'application/json' -Body '{\"enabled\":true,\"latency_ms\":800,\"error_rate\":0.2}'"
       }
     },
     {
       "label": "Incident drill: stop",
       "type": "shell",
-      "command": "curl -s -X POST localhost:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":false}'",
+      "command": "curl -s -X POST 127.0.0.1:8000/ops/chaos -H 'content-type: application/json' -d '{\"enabled\":false}'",
       "problemMatcher": [],
       "windows": {
-        "command": "Invoke-RestMethod -Method Post -Uri http://localhost:8000/ops/chaos -ContentType 'application/json' -Body '{\"enabled\":false}'"
+        "command": "Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ops/chaos -ContentType 'application/json' -Body '{\"enabled\":false}'"
       }
     }
   ]

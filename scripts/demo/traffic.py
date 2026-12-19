@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 import os
 
-API = os.environ.get("DEVPULSE_API", "http://localhost:8000")
+API = os.environ.get("DEVPULSE_API", "http://127.0.0.1:8000")
 PATHS = ["/tasks", "/tasks?status=todo", "/telehealth/providers", "/telehealth/appointments",
          "/trials", "/trials/1/progress", "/tasks/999999"]
 

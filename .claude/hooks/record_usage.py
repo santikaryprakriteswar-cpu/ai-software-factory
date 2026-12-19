@@ -13,7 +13,7 @@ import subprocess
 import sys
 import urllib.request
 
-API = os.environ.get("DEVPULSE_API", "http://localhost:8000")
+API = os.environ.get("DEVPULSE_API", "http://127.0.0.1:8000")
 
 
 def main() -> None:

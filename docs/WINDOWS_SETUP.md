@@ -104,6 +104,22 @@ python scripts\demo\seed_demo.py                         # synthetic data + samp
 python scripts\demo\traffic.py --seconds 120 --rps 5     # 2 minutes of traffic for Operations / Log Analyzer
 ```
 
+The seed script prints a progress line for each step with the elapsed time, and finishes in a
+few seconds. Example:
+
+```
+[  0.0s] Seeding demo data into http://127.0.0.1:8000
+[  0.0s] Telehealth: providers and patients
+[  0.1s] Telehealth: appointments
+[  0.1s] Clinical trials: 3 trials and 89 enrolled subjects (the slowest step)
+...
+[  0.9s] Done.
+```
+
+> The scripts talk to the API at **`127.0.0.1`**, not `localhost`. On Windows, `localhost`
+> tries IPv6 first and waits about 2 seconds per request before falling back, because the API
+> listens on IPv4 only. Keep `127.0.0.1` if you ever set `DEVPULSE_API` yourself.
+
 Refresh http://localhost:5173. The Business Value, DevOps, Operations and Log Analyzer screens
 now have data. (The before/after numbers are **sample data** and are labeled that way.)
 
@@ -142,8 +158,8 @@ The VS Code tasks (**Terminal → Run Task…**) also work on Windows without `m
 | Lint the API | `apps\api` (venv active) | `ruff check .` |
 | Seed demo data | repo root (venv active) | `python scripts\demo\seed_demo.py` |
 | Generate traffic | repo root (venv active) | `python scripts\demo\traffic.py --seconds 120 --rps 5` |
-| Start incident drill | any | `Invoke-RestMethod -Method Post -Uri http://localhost:8000/ops/chaos -ContentType 'application/json' -Body '{"enabled":true,"latency_ms":800,"error_rate":0.2}'` |
-| Stop incident drill | any | `Invoke-RestMethod -Method Post -Uri http://localhost:8000/ops/chaos -ContentType 'application/json' -Body '{"enabled":false}'` |
+| Start incident drill | any | `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ops/chaos -ContentType 'application/json' -Body '{"enabled":true,"latency_ms":800,"error_rate":0.2}'` |
+| Stop incident drill | any | `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ops/chaos -ContentType 'application/json' -Body '{"enabled":false}'` |
 | Leave the venv | any | `deactivate` |
 
 ## Adding or upgrading a Python package
@@ -170,7 +186,8 @@ pip install -r requirements.txt
 | `Activate.ps1 cannot be loaded because running scripts is disabled` | Do Step 2. |
 | `uvicorn` / `pytest` "is not recognized" | The venv is not active. Run `.\.venv\Scripts\Activate.ps1` in `apps\api`. |
 | `No module named app` | You are not in `apps\api`. `cd` there first. |
-| Port 8000 or 5173 already in use | Close the other window running it, or use `--port 8001` (then set `$env:API_URL="http://localhost:8001"` before `npm run dev`). |
+| Port 8000 or 5173 already in use | Close the other window running it, or use `--port 8001` (then set `$env:API_URL="http://127.0.0.1:8001"` before `npm run dev`). |
+| Seeding or traffic is slow (about 2 s per request) | Something is pointing at `localhost` instead of `127.0.0.1`. Check `$env:DEVPULSE_API` (`Remove-Item Env:DEVPULSE_API` to clear it). |
 | Web screens are empty | The API (Step 5) is not running, or Step 7 has not been run yet. |
 | `devpulse` shows *failed* in `/mcp` | Do the `.mcp.json` edit in Step 8.4 and make sure the API is running. |
 | Claude Code hook errors mention `python` | Python is not on PATH. Re-run the Python installer and tick *Add python.exe to PATH*. |

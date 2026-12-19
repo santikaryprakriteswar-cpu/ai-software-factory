@@ -15,7 +15,7 @@ try:  # MCP Python SDK 2.x
 except ImportError:  # SDK 1.x
     from mcp.server.fastmcp import FastMCP as MCPServer  # type: ignore[no-redef]
 
-API = os.environ.get("DEVPULSE_API", "http://localhost:8000")
+API = os.environ.get("DEVPULSE_API", "http://127.0.0.1:8000")
 mcp = MCPServer("devpulse")
 
 

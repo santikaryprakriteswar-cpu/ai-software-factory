@@ -9,7 +9,7 @@ export default defineConfig({
     proxy: {
       // In dev, /api/* is forwarded to the FastAPI service.
       "/api": {
-        target: process.env.API_URL ?? "http://localhost:8000",
+        target: process.env.API_URL ?? "http://127.0.0.1:8000",
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/api/, ""),
       },
