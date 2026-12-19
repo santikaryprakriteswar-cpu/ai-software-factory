@@ -400,25 +400,29 @@
    "train": "Cirventis Platform",
    "pi": "PI 2026.1",
    "status": "released",
-   "cut_date": "2026-03-17",
-   "release_date": "2026-03-31",
-   "hardening_days": 11,
+   "cut_date": "2026-03-12",
+   "release_date": "2026-03-29",
+   "pi_end": "2026-03-25",
+   "within_pi": false,
+   "days_cut_to_release": 17,
+   "ip_stabilization_days": 7.8,
    "objectives_accepted": 20,
+   "stretch_accepted": 5,
    "objectives_committed": 20,
-   "predictability": 0.581,
+   "predictability": 0.669,
    "dependencies_open": 2,
    "escaped_defects": 9,
    "first_pass_gate_rate": 0.83,
-   "lead_hours_build_to_prod": 292.4,
-   "evidence_automated_share": 0.14,
-   "validation_doc_hours": 276,
+   "lead_hours_build_to_prod": 213.9,
+   "evidence_automated_share": 0.12,
+   "validation_doc_hours": 280,
    "validation_doc_hours_manual": 320,
    "stages": [
     {
      "id": "build",
      "name": "Build",
      "status": "passed",
-     "hours": 1.7,
+     "hours": 2.1,
      "gates": [
       {
        "name": "Unit and integration tests",
@@ -441,7 +445,7 @@
      "id": "qa",
      "name": "QA",
      "status": "passed",
-     "hours": 98.8,
+     "hours": 82.8,
      "gates": [
       {
        "name": "Automated regression suite",
@@ -451,7 +455,7 @@
       {
        "name": "Operational qualification (OQ) tests",
        "status": "passed",
-       "attempts": 1
+       "attempts": 2
       },
       {
        "name": "Requirement-to-test trace complete",
@@ -464,7 +468,7 @@
      "id": "staging",
      "name": "Staging",
      "status": "passed",
-     "hours": 149.1,
+     "hours": 86.7,
      "gates": [
       {
        "name": "Performance qualification (PQ) run",
@@ -474,7 +478,7 @@
       {
        "name": "Security review of PHI-touching changes",
        "status": "passed",
-       "attempts": 2
+       "attempts": 1
       },
       {
        "name": "Release notes and known issues",
@@ -487,7 +491,7 @@
      "id": "production",
      "name": "Production",
      "status": "passed",
-     "hours": 42.8,
+     "hours": 42.3,
      "gates": [
       {
        "name": "QA approval (Part 11 e-signature)",
@@ -513,25 +517,29 @@
    "train": "Cirventis Platform",
    "pi": "PI 2026.2",
    "status": "released",
-   "cut_date": "2026-06-16",
-   "release_date": "2026-06-30",
-   "hardening_days": 7,
+   "cut_date": "2026-06-04",
+   "release_date": "2026-06-15",
+   "pi_end": "2026-06-17",
+   "within_pi": true,
+   "days_cut_to_release": 11,
+   "ip_stabilization_days": 4.4,
    "objectives_accepted": 20,
+   "stretch_accepted": 5,
    "objectives_committed": 20,
-   "predictability": 0.7,
+   "predictability": 0.8,
    "dependencies_open": 3,
-   "escaped_defects": 5,
-   "first_pass_gate_rate": 1.0,
-   "lead_hours_build_to_prod": 141.5,
-   "evidence_automated_share": 0.55,
-   "validation_doc_hours": 143,
+   "escaped_defects": 6,
+   "first_pass_gate_rate": 0.92,
+   "lead_hours_build_to_prod": 142.3,
+   "evidence_automated_share": 0.5,
+   "validation_doc_hours": 160,
    "validation_doc_hours_manual": 320,
    "stages": [
     {
      "id": "build",
      "name": "Build",
      "status": "passed",
-     "hours": 1.0,
+     "hours": 0.8,
      "gates": [
       {
        "name": "Unit and integration tests",
@@ -541,7 +549,7 @@
       {
        "name": "Static analysis (SAST)",
        "status": "passed",
-       "attempts": 1
+       "attempts": 2
       },
       {
        "name": "Dependency and licence scan",
@@ -554,7 +562,7 @@
      "id": "qa",
      "name": "QA",
      "status": "passed",
-     "hours": 50.3,
+     "hours": 44.4,
      "gates": [
       {
        "name": "Automated regression suite",
@@ -577,7 +585,7 @@
      "id": "staging",
      "name": "Staging",
      "status": "passed",
-     "hours": 68.7,
+     "hours": 65.2,
      "gates": [
       {
        "name": "Performance qualification (PQ) run",
@@ -600,7 +608,7 @@
      "id": "production",
      "name": "Production",
      "status": "passed",
-     "hours": 21.5,
+     "hours": 31.9,
      "gates": [
       {
        "name": "QA approval (Part 11 e-signature)",
@@ -626,25 +634,29 @@
    "train": "Cirventis Platform",
    "pi": "PI 2026.3",
    "status": "released",
-   "cut_date": "2026-09-16",
-   "release_date": "2026-09-30",
-   "hardening_days": 5,
+   "cut_date": "2026-08-27",
+   "release_date": "2026-09-03",
+   "pi_end": "2026-09-09",
+   "within_pi": true,
+   "days_cut_to_release": 7,
+   "ip_stabilization_days": 2.0,
    "objectives_accepted": 20,
+   "stretch_accepted": 5,
    "objectives_committed": 20,
-   "predictability": 0.81,
+   "predictability": 0.934,
    "dependencies_open": 3,
    "escaped_defects": 4,
    "first_pass_gate_rate": 0.92,
-   "lead_hours_build_to_prod": 67.5,
-   "evidence_automated_share": 0.8,
-   "validation_doc_hours": 64,
+   "lead_hours_build_to_prod": 115.5,
+   "evidence_automated_share": 0.75,
+   "validation_doc_hours": 80,
    "validation_doc_hours_manual": 320,
    "stages": [
     {
      "id": "build",
      "name": "Build",
      "status": "passed",
-     "hours": 0.7,
+     "hours": 0.9,
      "gates": [
       {
        "name": "Unit and integration tests",
@@ -667,12 +679,12 @@
      "id": "qa",
      "name": "QA",
      "status": "passed",
-     "hours": 21.7,
+     "hours": 28.3,
      "gates": [
       {
        "name": "Automated regression suite",
        "status": "passed",
-       "attempts": 1
+       "attempts": 2
       },
       {
        "name": "Operational qualification (OQ) tests",
@@ -690,7 +702,7 @@
      "id": "staging",
      "name": "Staging",
      "status": "passed",
-     "hours": 30.7,
+     "hours": 73.3,
      "gates": [
       {
        "name": "Performance qualification (PQ) run",
@@ -705,7 +717,7 @@
       {
        "name": "Release notes and known issues",
        "status": "passed",
-       "attempts": 2
+       "attempts": 1
       }
      ]
     },
@@ -713,7 +725,7 @@
      "id": "production",
      "name": "Production",
      "status": "passed",
-     "hours": 14.4,
+     "hours": 13.0,
      "gates": [
       {
        "name": "QA approval (Part 11 e-signature)",
@@ -738,19 +750,23 @@
    "version": "26.4.0",
    "train": "Cirventis Platform",
    "pi": "PI 2026.4",
-   "status": "hardening",
-   "cut_date": "2026-12-17",
-   "release_date": "2026-12-31",
-   "hardening_days": 3,
-   "objectives_accepted": 17,
+   "status": "released",
+   "cut_date": "2026-11-19",
+   "release_date": "2026-11-22",
+   "pi_end": "2026-12-02",
+   "within_pi": true,
+   "days_cut_to_release": 3,
+   "ip_stabilization_days": 0.9,
+   "objectives_accepted": 20,
+   "stretch_accepted": 5,
    "objectives_committed": 20,
-   "predictability": 0.796,
+   "predictability": 0.983,
    "dependencies_open": 1,
-   "escaped_defects": null,
+   "escaped_defects": 3,
    "first_pass_gate_rate": 1.0,
-   "lead_hours_build_to_prod": 26.8,
-   "evidence_automated_share": 0.95,
-   "validation_doc_hours": 16,
+   "lead_hours_build_to_prod": 36.4,
+   "evidence_automated_share": 0.91,
+   "validation_doc_hours": 27,
    "validation_doc_hours_manual": 320,
    "stages": [
     {
@@ -780,7 +796,7 @@
      "id": "qa",
      "name": "QA",
      "status": "passed",
-     "hours": 6.6,
+     "hours": 12.3,
      "gates": [
       {
        "name": "Automated regression suite",
@@ -803,7 +819,7 @@
      "id": "staging",
      "name": "Staging",
      "status": "passed",
-     "hours": 19.8,
+     "hours": 17.4,
      "gates": [
       {
        "name": "Performance qualification (PQ) run",
@@ -818,6 +834,123 @@
       {
        "name": "Release notes and known issues",
        "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "production",
+     "name": "Production",
+     "status": "passed",
+     "hours": 6.3,
+     "gates": [
+      {
+       "name": "QA approval (Part 11 e-signature)",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Change record approved",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Canary health checks",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "version": "26.5.0",
+   "train": "Cirventis Platform",
+   "pi": "PI 2026.5",
+   "status": "building",
+   "cut_date": "2027-02-11",
+   "release_date": "2027-02-13",
+   "pi_end": "2027-02-24",
+   "within_pi": true,
+   "days_cut_to_release": 2,
+   "ip_stabilization_days": 0.5,
+   "objectives_accepted": 5,
+   "stretch_accepted": 0,
+   "objectives_committed": 20,
+   "predictability": 0.949,
+   "dependencies_open": 0,
+   "escaped_defects": null,
+   "first_pass_gate_rate": 0.92,
+   "lead_hours_build_to_prod": 0.5,
+   "evidence_automated_share": 0.95,
+   "validation_doc_hours": 16,
+   "validation_doc_hours_manual": 320,
+   "stages": [
+    {
+     "id": "build",
+     "name": "Build",
+     "status": "passed",
+     "hours": 0.5,
+     "gates": [
+      {
+       "name": "Unit and integration tests",
+       "status": "passed",
+       "attempts": 1
+      },
+      {
+       "name": "Static analysis (SAST)",
+       "status": "passed",
+       "attempts": 2
+      },
+      {
+       "name": "Dependency and licence scan",
+       "status": "passed",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "qa",
+     "name": "QA",
+     "status": "pending",
+     "hours": null,
+     "gates": [
+      {
+       "name": "Automated regression suite",
+       "status": "pending",
+       "attempts": 1
+      },
+      {
+       "name": "Operational qualification (OQ) tests",
+       "status": "pending",
+       "attempts": 1
+      },
+      {
+       "name": "Requirement-to-test trace complete",
+       "status": "pending",
+       "attempts": 1
+      }
+     ]
+    },
+    {
+     "id": "staging",
+     "name": "Staging",
+     "status": "pending",
+     "hours": null,
+     "gates": [
+      {
+       "name": "Performance qualification (PQ) run",
+       "status": "pending",
+       "attempts": 1
+      },
+      {
+       "name": "Security review of PHI-touching changes",
+       "status": "pending",
+       "attempts": 1
+      },
+      {
+       "name": "Release notes and known issues",
+       "status": "pending",
        "attempts": 1
       }
      ]
@@ -849,24 +982,24 @@
   }
  ],
  "readiness": {
-  "release": "26.4.0",
-  "release_date": "2026-12-31",
-  "score": 0.29,
+  "release": "26.5.0",
+  "release_date": "2027-02-13",
+  "score": 0.43,
   "decision": "on track",
   "items": [
    {
     "check": "Committed PI objectives accepted",
-    "value": "17/20",
+    "value": "5/20",
     "status": "warn"
    },
    {
     "check": "Cross-team dependencies late or missed",
-    "value": "1",
-    "status": "warn"
+    "value": "0",
+    "status": "ok"
    },
    {
     "check": "Requirements fully traced",
-    "value": "60%",
+    "value": "25%",
     "status": "warn"
    },
    {
@@ -881,7 +1014,7 @@
    },
    {
     "check": "Pipeline gates passed",
-    "value": "3/4 stages",
+    "value": "1/4 stages",
     "status": "warn"
    },
    {

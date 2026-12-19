@@ -8,7 +8,7 @@ import { useAsync } from "../components/useAsync";
 const KEYS: FilterKey[] = ["range", "team"];
 const days = (n: number | null | undefined) => (n == null ? "–" : `${n.toFixed(1)} d`);
 const hrs = (h: number | null) => (h == null ? "–" : h >= 48 ? `${(h / 24).toFixed(1)} d` : `${h.toFixed(1)} h`);
-const STATUS: Record<TrainRelease["status"], string> = { released: "Released", hardening: "Hardening (IP iteration)", building: "In development" };
+const STATUS: Record<TrainRelease["status"], string> = { released: "Released", validating: "Release candidate in the gates", building: "In development" };
 
 export function ReleaseFlowPage() {
   const { filters } = useFilters();
@@ -29,7 +29,7 @@ export function ReleaseFlowPage() {
     <section>
       <PageHeader
         title="Release flow: Kanban and the PI release train"
-        sub="Two operating modes on one delivery platform. Sustaining flows continuously behind feature flags; cross-product releases ship on the quarterly PI train. One build is promoted through every gate, and each gate's result becomes validation evidence."
+        sub="Two operating modes on one delivery platform. Sustaining flows continuously behind feature flags; cross-product releases ride the PI release train: develop on cadence, release on demand. One build is promoted through every gate, and each gate's result becomes validation evidence."
       />
       <FilterBar keys={KEYS} />
       {res.error && <p role="alert">Could not load release flow: {res.error}</p>}
@@ -54,9 +54,13 @@ export function ReleaseFlowPage() {
                 points={d.kanban.weeks.map((w) => ({ label: w.label, value: w.done }))}
               />
             </Panel>
-            <Panel title={`Cross-product: ${d.train} release train`} sub="One release per Program Increment: cut at the start of the IP iteration, hardened, released at PI end.">
+            <Panel title={`Cross-product: ${d.train} release train`} sub="12-week PIs: five two-week iterations, then an Innovation & Planning (IP) iteration. The release candidate is code complete at the end of iteration 5 and ships as soon as its gates pass.">
               <div className="hero-stats compact-stats">
-                <Stat label="Hardening" value={last ? `${last.hardening_days} d` : "–"} sub={first ? `from ${first.hardening_days} d in ${first.version}` : ""} />
+                <Stat
+                  label="Code complete → released"
+                  value={<span data-testid="cut-to-release">{last ? `${last.days_cut_to_release} d` : "–"}</span>}
+                  sub={first ? `from ${first.days_cut_to_release} d in ${first.version}; IP days spent stabilising ${last?.ip_stabilization_days} (target 0)` : ""}
+                />
                 <Stat
                   label="Validation docs per release"
                   value={<span data-testid="doc-hours">{last ? `${last.validation_doc_hours} h` : "–"}</span>}
@@ -65,7 +69,7 @@ export function ReleaseFlowPage() {
                 <Stat label="Escaped defects" value={last?.escaped_defects ?? "–"} sub={first ? `first 30 days; ${first.escaped_defects} in ${first.version}` : ""} />
               </div>
               <p className="small muted">
-                Teams merge to main daily; unfinished work ships dark behind feature flags, so the quarterly release is a decision, not a big-bang merge.
+                Teams merge to main daily; unfinished work ships dark behind feature flags, so a release is a decision, not a big-bang merge. The IP iteration is for innovation, inspect &amp; adapt and PI planning; stabilisation work that spills into it is SAFe&apos;s &ldquo;hardening&rdquo; failure pattern, tracked here to drive it to zero.
               </p>
             </Panel>
           </div>
@@ -76,8 +80,8 @@ export function ReleaseFlowPage() {
                 <tr>
                   <th>Release</th>
                   <th>Status</th>
-                  <th className="num">Cut → release</th>
-                  <th className="num">Hardening</th>
+                  <th className="num">Code complete → released</th>
+                  <th className="num">IP days stabilising</th>
                   <th className="num">PI objectives</th>
                   <th className="num">Gates first pass</th>
                   <th className="num">Build → prod</th>
@@ -94,9 +98,15 @@ export function ReleaseFlowPage() {
                       <div className="small muted">{r.pi}</div>
                     </td>
                     <td>{STATUS[r.status]}</td>
-                    <td className="num">{r.cut_date.slice(5)} → {r.release_date.slice(5)}</td>
-                    <td className="num">{r.hardening_days} d</td>
-                    <td className="num">{r.objectives_accepted}/{r.objectives_committed}</td>
+                    <td className="num">
+                      {r.cut_date.slice(5)} → {r.release_date.slice(5)} ({r.days_cut_to_release} d)
+                      {!r.within_pi && <div className="small bad-text">after PI end</div>}
+                    </td>
+                    <td className={`num ${r.ip_stabilization_days > 2 ? "bad-text" : ""}`}>{r.ip_stabilization_days} d</td>
+                    <td className="num">
+                      {r.objectives_accepted}/{r.objectives_committed}
+                      {r.stretch_accepted > 0 && <div className="small muted">+{r.stretch_accepted} stretch</div>}
+                    </td>
                     <td className="num">{pct(r.first_pass_gate_rate, 0)}</td>
                     <td className="num">{hrs(r.lead_hours_build_to_prod)}</td>
                     <td className="num">{r.escaped_defects ?? "–"}</td>

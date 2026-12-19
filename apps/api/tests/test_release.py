@@ -22,11 +22,20 @@ def test_release_train_one_release_per_pi(history):
     f = history.get("/release/flow").json()
     rels = f["releases"]
     assert [r["version"] for r in rels][:2] == ["26.1.0", "26.2.0"]
+    # SAFe: 12-week PIs (5 two-week iterations + IP), release on demand after code complete.
+    pis = history.get("/insights/investment").json()["pis"]
+    from datetime import date
+
+    span = date.fromisoformat(pis[0]["to"]) - date.fromisoformat(pis[0]["from"])
+    assert span.days + 1 == 84
     done = [r for r in rels if r["status"] == "released"]
     assert done and all(len(r["stages"]) == 4 for r in rels)
     assert all(s["status"] == "passed" for s in done[0]["stages"])
-    # The storyline: hardening shrinks and the pipeline assembles more of the evidence.
-    assert done[-1]["hardening_days"] < done[0]["hardening_days"]
+    # The storyline: IP stabilisation (the "hardening" anti-pattern) goes to ~0, releases land
+    # sooner after code complete, and the pipeline assembles more of the evidence.
+    assert done[-1]["ip_stabilization_days"] < done[0]["ip_stabilization_days"]
+    assert done[-1]["days_cut_to_release"] < done[0]["days_cut_to_release"]
+    assert all("hardening" not in r["status"] for r in rels)
     assert done[-1]["validation_doc_hours"] < done[0]["validation_doc_hours"]
     r = f["readiness"]
     if r:

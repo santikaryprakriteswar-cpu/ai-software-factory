@@ -11,9 +11,11 @@ split? Both investment types get **the same scorecard**, so they can be compared
 | DORA keys | deploys per week, change lead time, change fail rate, recovery time |
 | AI | share of items with an AI-assisted PR, and engineer hours Claude Code gave back |
 
-Plus a **SAFe Program Increment** rollup: one PI per quarter, PI objectives per team with
-planned vs actual business value, **PI predictability** (actual ÷ planned business value of
-committed objectives; SAFe's healthy band is 80–100%), and cross-team dependencies raised at PI
+Plus a **SAFe Program Increment** rollup: 12-week PIs (five two-week iterations + an
+Innovation & Planning iteration), PI objectives per team with planned vs actual business value,
+**PI predictability** as SAFe defines it (business value achieved by all objectives, committed
+and stretch, ÷ planned business value of committed objectives; can exceed 100%, and 80–100% is
+the healthy band), and cross-team dependencies raised at PI
 planning (on time, late, missed).
 
 ![Investment Mix tab](screenshots/13-investment.png)
@@ -39,12 +41,12 @@ the two screens always agree: every hour saved is credited to exactly one invest
 - AI does the reproduce-fix-test loop on defects, dependency upgrades and flaky tests, so
   sustaining gets cheaper and faster; capacity moves to new products and falls below the 40%
   sustaining target in most months from August.
-- PI predictability rises from below 60% to the SAFe 80–100% band; dependency misses drop.
+- PI predictability rises from about 67% into the SAFe 80–100% band; dependency misses drop.
 
 ## How this maps to Cytel (talk track)
 
 Cytel runs legacy statistical software that must be sustained and validated, builds new
-products alongside it, and ships cross-product releases quarterly on SAFe PIs. The same
+products alongside it, and ships cross-product releases on the SAFe PI cadence. The same
 scorecard answers their CDO's questions: what does sustaining cost us, is it shrinking, where did
 the freed capacity go, and are PI commitments getting more predictable?
 

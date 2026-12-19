@@ -514,8 +514,10 @@ export interface ProgramIncrement {
   committed: number;
   stretch: number;
   accepted: number;
+  stretch_accepted: number;
   planned_bv: number;
   actual_bv: number;
+  actual_bv_stretch: number;
   predictability: number | null;
   objectives_met: number;
   dependencies: number;
@@ -906,11 +908,15 @@ export interface TrainRelease {
   version: string;
   train: string;
   pi: string;
-  status: "released" | "hardening" | "building";
+  status: "released" | "validating" | "building";
   cut_date: string;
   release_date: string;
-  hardening_days: number;
+  pi_end: string;
+  within_pi: boolean;
+  days_cut_to_release: number;
+  ip_stabilization_days: number;
   objectives_accepted: number;
+  stretch_accepted: number;
   objectives_committed: number;
   predictability: number | null;
   dependencies_open: number;

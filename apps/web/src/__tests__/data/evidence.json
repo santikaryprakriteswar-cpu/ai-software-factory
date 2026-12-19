@@ -1,53 +1,53 @@
 {
- "release": "26.3.0",
+ "release": "26.4.0",
  "train": "Cirventis Platform",
- "pi": "PI 2026.3",
+ "pi": "PI 2026.4",
  "status": "released",
- "generated_at": "2026-12-19T22:09:05",
+ "generated_at": "2026-12-19T22:32:02",
  "summary": {
   "requirements": 20,
   "traced_complete": 20,
   "trace_coverage": 1.0,
-  "stories": 54,
-  "pull_requests": 54,
+  "stories": 56,
+  "pull_requests": 56,
   "reviewed_share": 1.0,
-  "tests_executed": 916,
+  "tests_executed": 936,
   "high_impact_requirements": 8,
   "approvals_signed": 20,
   "deviations": 0,
   "deviations_open": 0,
-  "assembled_by_pipeline": 0.8,
-  "doc_hours": 64,
+  "assembled_by_pipeline": 0.9,
+  "doc_hours": 27,
   "doc_hours_manual": 320
  },
  "matrix": [
   {
-   "requirement": "REQ-26.3-001",
-   "title": "Upgrade Cirventis Doctor to React 19 and Node 24",
+   "requirement": "REQ-26.4-001",
+   "title": "Clinician queue triage with AI-drafted notes",
    "team": "Cirventis Doctor",
-   "investment": "sustaining",
+   "investment": "new",
    "gxp_impact": "high",
    "stories": [
-    "DOC-1137",
-    "DOC-1138"
+    "DOC-1186",
+    "DOC-1190"
    ],
    "pull_requests": [
     {
-     "id": "PR-4227",
+     "id": "PR-3048",
      "author": "doctor-eng-1",
      "reviewer": "doctor-eng-2",
      "ai_review": true
     },
     {
-     "id": "PR-9822",
-     "author": "doctor-eng-2",
-     "reviewer": "doctor-eng-3",
+     "id": "PR-7268",
+     "author": "doctor-eng-1",
+     "reviewer": "doctor-eng-2",
      "ai_review": true
     }
    ],
    "tests": {
-    "unit": 54,
-    "oq": 18,
+    "unit": 33,
+    "oq": 11,
     "pq": 2,
     "passed": true,
     "first_run_failures": 0
@@ -55,40 +55,33 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-002",
-   "title": "Retire legacy scheduling service",
+   "requirement": "REQ-26.4-002",
+   "title": "Async consult templates for dermatology",
    "team": "Cirventis Doctor",
-   "investment": "sustaining",
+   "investment": "new",
    "gxp_impact": "high",
    "stories": [
-    "DOC-1139",
-    "DOC-1141",
-    "DOC-1142"
+    "DOC-1191",
+    "DOC-1193"
    ],
    "pull_requests": [
     {
-     "id": "PR-5732",
-     "author": "doctor-eng-2",
-     "reviewer": "doctor-eng-3",
-     "ai_review": true
-    },
-    {
-     "id": "PR-1417",
+     "id": "PR-2995",
      "author": "doctor-eng-1",
      "reviewer": "doctor-eng-2",
      "ai_review": true
     },
     {
-     "id": "PR-4081",
-     "author": "doctor-eng-2",
-     "reviewer": "doctor-eng-3",
+     "id": "PR-2835",
+     "author": "doctor-eng-3",
+     "reviewer": "doctor-eng-1",
      "ai_review": true
     }
    ],
@@ -102,80 +95,101 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-003",
-   "title": "Clinician queue triage with AI-drafted notes",
+   "requirement": "REQ-26.4-003",
+   "title": "Upgrade Cirventis Doctor to React 19 and Node 24",
    "team": "Cirventis Doctor",
-   "investment": "new",
+   "investment": "sustaining",
    "gxp_impact": "high",
    "stories": [
-    "DOC-1136",
-    "DOC-1140"
+    "DOC-1187",
+    "DOC-1188",
+    "DOC-1189",
+    "DOC-1192"
    ],
    "pull_requests": [
     {
-     "id": "PR-2900",
+     "id": "PR-9020",
      "author": "doctor-eng-3",
      "reviewer": "doctor-eng-1",
      "ai_review": false
     },
     {
-     "id": "PR-7596",
-     "author": "doctor-eng-3",
-     "reviewer": "doctor-eng-1",
+     "id": "PR-1366",
+     "author": "doctor-eng-1",
+     "reviewer": "doctor-eng-2",
      "ai_review": true
-    }
-   ],
-   "tests": {
-    "unit": 54,
-    "oq": 18,
-    "pq": 2,
-    "passed": true,
-    "first_run_failures": 0
-   },
-   "approval": {
-    "by": "qa-lead",
-    "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
-    "e_signature": true
-   },
-   "trace": "complete",
-   "assembled_by": "pipeline"
-  },
-  {
-   "requirement": "REQ-26.3-004",
-   "title": "Async consult templates for dermatology",
-   "team": "Cirventis Doctor",
-   "investment": "new",
-   "gxp_impact": "high",
-   "stories": [
-    "DOC-1145",
-    "DOC-1146",
-    "DOC-1148"
-   ],
-   "pull_requests": [
+    },
     {
-     "id": "PR-9607",
+     "id": "PR-1631",
      "author": "doctor-eng-2",
      "reviewer": "doctor-eng-3",
      "ai_review": true
     },
     {
-     "id": "PR-1439",
+     "id": "PR-5198",
+     "author": "doctor-eng-2",
+     "reviewer": "doctor-eng-3",
+     "ai_review": true
+    }
+   ],
+   "tests": {
+    "unit": 48,
+    "oq": 16,
+    "pq": 2,
+    "passed": true,
+    "first_run_failures": 0
+   },
+   "approval": {
+    "by": "qa-lead",
+    "meaning": "Approved: verified against requirement",
+    "at": "2026-11-21T16:00",
+    "e_signature": true
+   },
+   "trace": "complete",
+   "assembled_by": "pipeline"
+  },
+  {
+   "requirement": "REQ-26.4-004",
+   "title": "Close HIPAA audit findings in clinical notes",
+   "team": "Cirventis Doctor",
+   "investment": "sustaining",
+   "gxp_impact": "high",
+   "stories": [
+    "DOC-1194",
+    "DOC-1196",
+    "DOC-1197",
+    "DOC-1198"
+   ],
+   "pull_requests": [
+    {
+     "id": "PR-4358",
+     "author": "doctor-eng-1",
+     "reviewer": "doctor-eng-2",
+     "ai_review": true
+    },
+    {
+     "id": "PR-2251",
      "author": "doctor-eng-3",
      "reviewer": "doctor-eng-1",
      "ai_review": true
     },
     {
-     "id": "PR-6200",
-     "author": "doctor-eng-1",
-     "reviewer": "doctor-eng-2",
+     "id": "PR-5575",
+     "author": "doctor-eng-2",
+     "reviewer": "doctor-eng-3",
+     "ai_review": true
+    },
+    {
+     "id": "PR-2715",
+     "author": "doctor-eng-3",
+     "reviewer": "doctor-eng-1",
      "ai_review": true
     }
    ],
@@ -189,86 +203,39 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-005",
-   "title": "HelixVM men's health program launch in 6 new states",
+   "requirement": "REQ-26.4-005",
+   "title": "Patient app: lab results and messaging",
    "team": "HelixVM Patient Experience",
    "investment": "new",
    "gxp_impact": "high",
    "stories": [
-    "HVM-1103",
-    "HVM-1113",
-    "HVM-1119"
+    "HVM-1159",
+    "HVM-1160"
    ],
    "pull_requests": [
     {
-     "id": "PR-1692",
-     "author": "helixvm-eng-1",
-     "reviewer": "helixvm-eng-2",
-     "ai_review": true
-    },
-    {
-     "id": "PR-2272",
+     "id": "PR-5062",
      "author": "helixvm-eng-2",
      "reviewer": "helixvm-eng-3",
      "ai_review": true
     },
     {
-     "id": "PR-8356",
-     "author": "helixvm-eng-2",
-     "reviewer": "helixvm-eng-3",
-     "ai_review": true
-    }
-   ],
-   "tests": {
-    "unit": 18,
-    "oq": 6,
-    "pq": 2,
-    "passed": true,
-    "first_run_failures": 0
-   },
-   "approval": {
-    "by": "qa-lead",
-    "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
-    "e_signature": true
-   },
-   "trace": "complete",
-   "assembled_by": "pipeline"
-  },
-  {
-   "requirement": "REQ-26.3-006",
-   "title": "Scheduling conflict defects (HVM-1412) and test coverage",
-   "team": "HelixVM Patient Experience",
-   "investment": "sustaining",
-   "gxp_impact": "high",
-   "stories": [
-    "HVM-1100",
-    "HVM-1101"
-   ],
-   "pull_requests": [
-    {
-     "id": "PR-5961",
+     "id": "PR-6387",
      "author": "helixvm-eng-3",
      "reviewer": "helixvm-eng-1",
-     "ai_review": false
-    },
-    {
-     "id": "PR-1930",
-     "author": "helixvm-eng-1",
-     "reviewer": "helixvm-eng-2",
      "ai_review": true
     }
    ],
    "tests": {
-    "unit": 54,
-    "oq": 18,
+    "unit": 27,
+    "oq": 9,
     "pq": 2,
     "passed": true,
     "first_run_failures": 0
@@ -276,53 +243,46 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-007",
+   "requirement": "REQ-26.4-006",
    "title": "Weight-loss program refill subscriptions",
    "team": "HelixVM Patient Experience",
    "investment": "new",
    "gxp_impact": "high",
    "stories": [
-    "HVM-1120",
-    "HVM-1121",
-    "HVM-1122",
-    "HVM-1123"
+    "HVM-1165",
+    "HVM-1166",
+    "HVM-1169"
    ],
    "pull_requests": [
     {
-     "id": "PR-8050",
-     "author": "helixvm-eng-3",
-     "reviewer": "helixvm-eng-1",
+     "id": "PR-9346",
+     "author": "helixvm-eng-1",
+     "reviewer": "helixvm-eng-2",
      "ai_review": true
     },
     {
-     "id": "PR-6118",
+     "id": "PR-4396",
      "author": "helixvm-eng-2",
      "reviewer": "helixvm-eng-3",
      "ai_review": true
     },
     {
-     "id": "PR-8099",
-     "author": "helixvm-eng-2",
-     "reviewer": "helixvm-eng-3",
-     "ai_review": true
-    },
-    {
-     "id": "PR-6542",
-     "author": "helixvm-eng-3",
-     "reviewer": "helixvm-eng-1",
+     "id": "PR-5346",
+     "author": "helixvm-eng-1",
+     "reviewer": "helixvm-eng-2",
      "ai_review": true
     }
    ],
    "tests": {
-    "unit": 30,
-    "oq": 10,
+    "unit": 21,
+    "oq": 7,
     "pq": 2,
     "passed": true,
     "first_run_failures": 0
@@ -330,46 +290,39 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-008",
-   "title": "Insurance eligibility check at intake",
+   "requirement": "REQ-26.4-007",
+   "title": "HelixVM men's health program launch in 6 new states",
    "team": "HelixVM Patient Experience",
    "investment": "new",
    "gxp_impact": "high",
    "stories": [
-    "HVM-1126",
-    "HVM-1127",
-    "HVM-1129"
+    "HVM-1172",
+    "HVM-1173"
    ],
    "pull_requests": [
     {
-     "id": "PR-4574",
-     "author": "helixvm-eng-3",
-     "reviewer": "helixvm-eng-1",
+     "id": "PR-4528",
+     "author": "helixvm-eng-1",
+     "reviewer": "helixvm-eng-2",
      "ai_review": true
     },
     {
-     "id": "PR-2500",
-     "author": "helixvm-eng-2",
-     "reviewer": "helixvm-eng-3",
-     "ai_review": true
-    },
-    {
-     "id": "PR-3927",
-     "author": "helixvm-eng-2",
-     "reviewer": "helixvm-eng-3",
+     "id": "PR-4675",
+     "author": "helixvm-eng-1",
+     "reviewer": "helixvm-eng-2",
      "ai_review": true
     }
    ],
    "tests": {
-    "unit": 27,
-    "oq": 9,
+    "unit": 30,
+    "oq": 10,
     "pq": 2,
     "passed": true,
     "first_run_failures": 0
@@ -377,140 +330,100 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-009",
-   "title": "Payer integration error budget back to target",
-   "team": "Integrations & Fulfillment",
+   "requirement": "REQ-26.4-008",
+   "title": "Fix eligibility age-floor rules (HVM-1418) and add rule tests",
+   "team": "HelixVM Patient Experience",
    "investment": "sustaining",
-   "gxp_impact": "medium",
+   "gxp_impact": "high",
    "stories": [
-    "INT-1061",
-    "INT-1062"
+    "HVM-1161",
+    "HVM-1162",
+    "HVM-1163",
+    "HVM-1164"
    ],
    "pull_requests": [
     {
-     "id": "PR-3571",
-     "author": "integrations-eng-1",
-     "reviewer": "integrations-eng-2",
+     "id": "PR-7741",
+     "author": "helixvm-eng-1",
+     "reviewer": "helixvm-eng-2",
      "ai_review": true
     },
     {
-     "id": "PR-3726",
-     "author": "integrations-eng-2",
-     "reviewer": "integrations-eng-1",
-     "ai_review": true
-    }
-   ],
-   "tests": {
-    "unit": 42,
-    "oq": 14,
-    "pq": 1,
-    "passed": true,
-    "first_run_failures": 0
-   },
-   "approval": {
-    "by": "qa-lead",
-    "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
-    "e_signature": true
-   },
-   "trace": "complete",
-   "assembled_by": "pipeline"
-  },
-  {
-   "requirement": "REQ-26.3-010",
-   "title": "EHR export for partner clinics",
-   "team": "Integrations & Fulfillment",
-   "investment": "new",
-   "gxp_impact": "medium",
-   "stories": [
-    "INT-1065",
-    "INT-1069",
-    "INT-1070",
-    "INT-1073"
-   ],
-   "pull_requests": [
-    {
-     "id": "PR-9059",
-     "author": "integrations-eng-1",
-     "reviewer": "integrations-eng-2",
-     "ai_review": true
-    },
-    {
-     "id": "PR-3859",
-     "author": "integrations-eng-1",
-     "reviewer": "integrations-eng-2",
-     "ai_review": true
-    },
-    {
-     "id": "PR-8777",
-     "author": "integrations-eng-2",
-     "reviewer": "integrations-eng-1",
-     "ai_review": true
-    },
-    {
-     "id": "PR-6892",
-     "author": "integrations-eng-2",
-     "reviewer": "integrations-eng-1",
+     "id": "PR-2340",
+     "author": "helixvm-eng-1",
+     "reviewer": "helixvm-eng-2",
      "ai_review": false
+    },
+    {
+     "id": "PR-8845",
+     "author": "helixvm-eng-2",
+     "reviewer": "helixvm-eng-3",
+     "ai_review": true
+    },
+    {
+     "id": "PR-7363",
+     "author": "helixvm-eng-3",
+     "reviewer": "helixvm-eng-1",
+     "ai_review": true
     }
    ],
    "tests": {
     "unit": 30,
     "oq": 10,
-    "pq": 1,
+    "pq": 2,
     "passed": true,
     "first_run_failures": 0
    },
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-011",
+   "requirement": "REQ-26.4-009",
    "title": "Real-time insurance verification with payer APIs",
    "team": "Integrations & Fulfillment",
    "investment": "new",
    "gxp_impact": "medium",
    "stories": [
-    "INT-1074",
-    "INT-1075",
-    "INT-1078"
+    "INT-1095",
+    "INT-1098",
+    "INT-1101"
    ],
    "pull_requests": [
     {
-     "id": "PR-2697",
+     "id": "PR-4263",
      "author": "integrations-eng-1",
      "reviewer": "integrations-eng-2",
      "ai_review": true
     },
     {
-     "id": "PR-3844",
+     "id": "PR-7839",
      "author": "integrations-eng-2",
      "reviewer": "integrations-eng-1",
-     "ai_review": false
+     "ai_review": true
     },
     {
-     "id": "PR-5211",
+     "id": "PR-8411",
      "author": "integrations-eng-1",
      "reviewer": "integrations-eng-2",
      "ai_review": true
     }
    ],
    "tests": {
-    "unit": 27,
-    "oq": 9,
+    "unit": 36,
+    "oq": 12,
     "pq": 1,
     "passed": true,
     "first_run_failures": 0
@@ -518,80 +431,40 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
-    "e_signature": true
-   },
-   "trace": "complete",
-   "assembled_by": "manual"
-  },
-  {
-   "requirement": "REQ-26.3-012",
-   "title": "Shipment tracking for fulfillment partners",
-   "team": "Integrations & Fulfillment",
-   "investment": "new",
-   "gxp_impact": "medium",
-   "stories": [
-    "INT-1082",
-    "INT-1083"
-   ],
-   "pull_requests": [
-    {
-     "id": "PR-2746",
-     "author": "integrations-eng-2",
-     "reviewer": "integrations-eng-1",
-     "ai_review": true
-    },
-    {
-     "id": "PR-2964",
-     "author": "integrations-eng-1",
-     "reviewer": "integrations-eng-2",
-     "ai_review": true
-    }
-   ],
-   "tests": {
-    "unit": 18,
-    "oq": 6,
-    "pq": 1,
-    "passed": true,
-    "first_run_failures": 0
-   },
-   "approval": {
-    "by": "qa-lead",
-    "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-013",
-   "title": "Lab partner order routing (B2B)",
-   "team": "Marketplace & Partner APIs",
+   "requirement": "REQ-26.4-010",
+   "title": "EHR export for partner clinics",
+   "team": "Integrations & Fulfillment",
    "investment": "new",
    "gxp_impact": "medium",
    "stories": [
-    "MKT-1151",
-    "MKT-1152",
-    "MKT-1153"
+    "INT-1105",
+    "INT-1106",
+    "INT-1107"
    ],
    "pull_requests": [
     {
-     "id": "PR-9527",
-     "author": "marketplace-eng-4",
-     "reviewer": "marketplace-eng-1",
+     "id": "PR-5687",
+     "author": "integrations-eng-2",
+     "reviewer": "integrations-eng-1",
+     "ai_review": false
+    },
+    {
+     "id": "PR-8802",
+     "author": "integrations-eng-2",
+     "reviewer": "integrations-eng-1",
      "ai_review": true
     },
     {
-     "id": "PR-5756",
-     "author": "marketplace-eng-1",
-     "reviewer": "marketplace-eng-2",
-     "ai_review": true
-    },
-    {
-     "id": "PR-2693",
-     "author": "marketplace-eng-2",
-     "reviewer": "marketplace-eng-3",
+     "id": "PR-3475",
+     "author": "integrations-eng-1",
+     "reviewer": "integrations-eng-2",
      "ai_review": true
     }
    ],
@@ -605,31 +478,259 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-014",
-   "title": "Cut partner order-sync defects by half",
+   "requirement": "REQ-26.4-011",
+   "title": "Shipment tracking for fulfillment partners",
+   "team": "Integrations & Fulfillment",
+   "investment": "new",
+   "gxp_impact": "medium",
+   "stories": [
+    "INT-1110",
+    "INT-1112",
+    "INT-1113",
+    "INT-1115"
+   ],
+   "pull_requests": [
+    {
+     "id": "PR-2594",
+     "author": "integrations-eng-2",
+     "reviewer": "integrations-eng-1",
+     "ai_review": false
+    },
+    {
+     "id": "PR-5775",
+     "author": "integrations-eng-1",
+     "reviewer": "integrations-eng-2",
+     "ai_review": true
+    },
+    {
+     "id": "PR-6317",
+     "author": "integrations-eng-2",
+     "reviewer": "integrations-eng-1",
+     "ai_review": true
+    },
+    {
+     "id": "PR-5320",
+     "author": "integrations-eng-1",
+     "reviewer": "integrations-eng-2",
+     "ai_review": false
+    }
+   ],
+   "tests": {
+    "unit": 51,
+    "oq": 17,
+    "pq": 1,
+    "passed": true,
+    "first_run_failures": 0
+   },
+   "approval": {
+    "by": "qa-lead",
+    "meaning": "Approved: verified against requirement",
+    "at": "2026-11-21T16:00",
+    "e_signature": true
+   },
+   "trace": "complete",
+   "assembled_by": "manual"
+  },
+  {
+   "requirement": "REQ-26.4-012",
+   "title": "Replace legacy SFTP batch feeds with APIs",
+   "team": "Integrations & Fulfillment",
+   "investment": "sustaining",
+   "gxp_impact": "medium",
+   "stories": [
+    "INT-1096",
+    "INT-1097"
+   ],
+   "pull_requests": [
+    {
+     "id": "PR-9607",
+     "author": "integrations-eng-2",
+     "reviewer": "integrations-eng-1",
+     "ai_review": true
+    },
+    {
+     "id": "PR-2060",
+     "author": "integrations-eng-2",
+     "reviewer": "integrations-eng-1",
+     "ai_review": false
+    }
+   ],
+   "tests": {
+    "unit": 36,
+    "oq": 12,
+    "pq": 1,
+    "passed": true,
+    "first_run_failures": 0
+   },
+   "approval": {
+    "by": "qa-lead",
+    "meaning": "Approved: verified against requirement",
+    "at": "2026-11-21T16:00",
+    "e_signature": true
+   },
+   "trace": "complete",
+   "assembled_by": "pipeline"
+  },
+  {
+   "requirement": "REQ-26.4-013",
+   "title": "Retire Partner API v1 and migrate remaining partners",
    "team": "Marketplace & Partner APIs",
    "investment": "sustaining",
    "gxp_impact": "medium",
    "stories": [
-    "MKT-1154",
-    "MKT-1155"
+    "MKT-1220",
+    "MKT-1221"
    ],
    "pull_requests": [
     {
-     "id": "PR-9996",
+     "id": "PR-3612",
+     "author": "marketplace-eng-4",
+     "reviewer": "marketplace-eng-1",
+     "ai_review": true
+    },
+    {
+     "id": "PR-8118",
+     "author": "marketplace-eng-1",
+     "reviewer": "marketplace-eng-2",
+     "ai_review": true
+    }
+   ],
+   "tests": {
+    "unit": 30,
+    "oq": 10,
+    "pq": 1,
+    "passed": true,
+    "first_run_failures": 0
+   },
+   "approval": {
+    "by": "qa-lead",
+    "meaning": "Approved: verified against requirement",
+    "at": "2026-11-21T16:00",
+    "e_signature": true
+   },
+   "trace": "complete",
+   "assembled_by": "pipeline"
+  },
+  {
+   "requirement": "REQ-26.4-014",
+   "title": "Pharmacy partner pricing and formulary sync",
+   "team": "Marketplace & Partner APIs",
+   "investment": "new",
+   "gxp_impact": "medium",
+   "stories": [
+    "MKT-1219",
+    "MKT-1222",
+    "MKT-1223"
+   ],
+   "pull_requests": [
+    {
+     "id": "PR-6214",
+     "author": "marketplace-eng-3",
+     "reviewer": "marketplace-eng-4",
+     "ai_review": true
+    },
+    {
+     "id": "PR-8341",
+     "author": "marketplace-eng-2",
+     "reviewer": "marketplace-eng-3",
+     "ai_review": true
+    },
+    {
+     "id": "PR-6629",
+     "author": "marketplace-eng-4",
+     "reviewer": "marketplace-eng-1",
+     "ai_review": true
+    }
+   ],
+   "tests": {
+    "unit": 51,
+    "oq": 17,
+    "pq": 1,
+    "passed": true,
+    "first_run_failures": 0
+   },
+   "approval": {
+    "by": "qa-lead",
+    "meaning": "Approved: verified against requirement",
+    "at": "2026-11-21T16:00",
+    "e_signature": true
+   },
+   "trace": "complete",
+   "assembled_by": "pipeline"
+  },
+  {
+   "requirement": "REQ-26.4-015",
+   "title": "DME partner self-serve onboarding portal",
+   "team": "Marketplace & Partner APIs",
+   "investment": "new",
+   "gxp_impact": "medium",
+   "stories": [
+    "MKT-1224",
+    "MKT-1225"
+   ],
+   "pull_requests": [
+    {
+     "id": "PR-2919",
      "author": "marketplace-eng-1",
      "reviewer": "marketplace-eng-2",
      "ai_review": true
     },
     {
-     "id": "PR-2188",
+     "id": "PR-4215",
+     "author": "marketplace-eng-3",
+     "reviewer": "marketplace-eng-4",
+     "ai_review": true
+    }
+   ],
+   "tests": {
+    "unit": 24,
+    "oq": 8,
+    "pq": 1,
+    "passed": true,
+    "first_run_failures": 0
+   },
+   "approval": {
+    "by": "qa-lead",
+    "meaning": "Approved: verified against requirement",
+    "at": "2026-11-21T16:00",
+    "e_signature": true
+   },
+   "trace": "complete",
+   "assembled_by": "pipeline"
+  },
+  {
+   "requirement": "REQ-26.4-016",
+   "title": "Partner API v3 with webhooks for order status",
+   "team": "Marketplace & Partner APIs",
+   "investment": "new",
+   "gxp_impact": "medium",
+   "stories": [
+    "MKT-1227",
+    "MKT-1229",
+    "MKT-1230"
+   ],
+   "pull_requests": [
+    {
+     "id": "PR-8296",
+     "author": "marketplace-eng-3",
+     "reviewer": "marketplace-eng-4",
+     "ai_review": true
+    },
+    {
+     "id": "PR-6989",
+     "author": "marketplace-eng-1",
+     "reviewer": "marketplace-eng-2",
+     "ai_review": true
+    },
+    {
+     "id": "PR-4095",
      "author": "marketplace-eng-2",
      "reviewer": "marketplace-eng-3",
      "ai_review": true
@@ -645,167 +746,40 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-015",
-   "title": "Pharmacy partner pricing and formulary sync",
-   "team": "Marketplace & Partner APIs",
+   "requirement": "REQ-26.4-017",
+   "title": "Self-service preview environments per PR",
+   "team": "Platform, Data & SRE",
    "investment": "new",
    "gxp_impact": "medium",
    "stories": [
-    "MKT-1156",
-    "MKT-1157"
+    "PLT-1104",
+    "PLT-1105",
+    "PLT-1109"
    ],
    "pull_requests": [
     {
-     "id": "PR-1473",
-     "author": "marketplace-eng-1",
-     "reviewer": "marketplace-eng-2",
-     "ai_review": true
-    },
-    {
-     "id": "PR-8608",
-     "author": "marketplace-eng-4",
-     "reviewer": "marketplace-eng-1",
-     "ai_review": true
-    }
-   ],
-   "tests": {
-    "unit": 21,
-    "oq": 7,
-    "pq": 1,
-    "passed": true,
-    "first_run_failures": 0
-   },
-   "approval": {
-    "by": "qa-lead",
-    "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
-    "e_signature": true
-   },
-   "trace": "complete",
-   "assembled_by": "manual"
-  },
-  {
-   "requirement": "REQ-26.3-016",
-   "title": "Partner API v3 with webhooks for order status",
-   "team": "Marketplace & Partner APIs",
-   "investment": "new",
-   "gxp_impact": "medium",
-   "stories": [
-    "MKT-1158",
-    "MKT-1160",
-    "MKT-1161",
-    "MKT-1164"
-   ],
-   "pull_requests": [
-    {
-     "id": "PR-7978",
-     "author": "marketplace-eng-3",
-     "reviewer": "marketplace-eng-4",
-     "ai_review": true
-    },
-    {
-     "id": "PR-3283",
-     "author": "marketplace-eng-4",
-     "reviewer": "marketplace-eng-1",
-     "ai_review": false
-    },
-    {
-     "id": "PR-9027",
-     "author": "marketplace-eng-2",
-     "reviewer": "marketplace-eng-3",
-     "ai_review": true
-    },
-    {
-     "id": "PR-1828",
-     "author": "marketplace-eng-4",
-     "reviewer": "marketplace-eng-1",
-     "ai_review": false
-    }
-   ],
-   "tests": {
-    "unit": 54,
-    "oq": 18,
-    "pq": 1,
-    "passed": true,
-    "first_run_failures": 0
-   },
-   "approval": {
-    "by": "qa-lead",
-    "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
-    "e_signature": true
-   },
-   "trace": "complete",
-   "assembled_by": "pipeline"
-  },
-  {
-   "requirement": "REQ-26.3-017",
-   "title": "Reduce flaky tests below 1%",
-   "team": "Platform, Data & SRE",
-   "investment": "sustaining",
-   "gxp_impact": "medium",
-   "stories": [
-    "PLT-1063",
-    "PLT-1064"
-   ],
-   "pull_requests": [
-    {
-     "id": "PR-5682",
+     "id": "PR-7295",
      "author": "platform-eng-2",
      "reviewer": "platform-eng-1",
      "ai_review": true
     },
     {
-     "id": "PR-9200",
-     "author": "platform-eng-2",
-     "reviewer": "platform-eng-1",
-     "ai_review": true
-    }
-   ],
-   "tests": {
-    "unit": 21,
-    "oq": 7,
-    "pq": 1,
-    "passed": true,
-    "first_run_failures": 0
-   },
-   "approval": {
-    "by": "qa-lead",
-    "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
-    "e_signature": true
-   },
-   "trace": "complete",
-   "assembled_by": "pipeline"
-  },
-  {
-   "requirement": "REQ-26.3-018",
-   "title": "Patch cadence: critical CVEs fixed within 7 days",
-   "team": "Platform, Data & SRE",
-   "investment": "sustaining",
-   "gxp_impact": "medium",
-   "stories": [
-    "PLT-1066",
-    "PLT-1067"
-   ],
-   "pull_requests": [
-    {
-     "id": "PR-2824",
-     "author": "platform-eng-2",
-     "reviewer": "platform-eng-1",
-     "ai_review": true
-    },
-    {
-     "id": "PR-7831",
+     "id": "PR-4918",
      "author": "platform-eng-1",
      "reviewer": "platform-eng-2",
+     "ai_review": false
+    },
+    {
+     "id": "PR-4109",
+     "author": "platform-eng-2",
+     "reviewer": "platform-eng-1",
      "ai_review": true
     }
    ],
@@ -819,53 +793,46 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "pipeline"
   },
   {
-   "requirement": "REQ-26.3-019",
-   "title": "Self-service preview environments per PR",
+   "requirement": "REQ-26.4-018",
+   "title": "Engineering metrics: DORA + AI value dashboard",
    "team": "Platform, Data & SRE",
    "investment": "new",
    "gxp_impact": "medium",
    "stories": [
-    "PLT-1065",
-    "PLT-1069",
-    "PLT-1073",
-    "PLT-1081"
+    "PLT-1110",
+    "PLT-1112",
+    "PLT-1115"
    ],
    "pull_requests": [
     {
-     "id": "PR-6618",
+     "id": "PR-5430",
      "author": "platform-eng-2",
      "reviewer": "platform-eng-1",
      "ai_review": true
     },
     {
-     "id": "PR-2732",
+     "id": "PR-8586",
      "author": "platform-eng-2",
      "reviewer": "platform-eng-1",
      "ai_review": true
     },
     {
-     "id": "PR-7454",
-     "author": "platform-eng-1",
-     "reviewer": "platform-eng-2",
-     "ai_review": false
-    },
-    {
-     "id": "PR-7655",
+     "id": "PR-8757",
      "author": "platform-eng-1",
      "reviewer": "platform-eng-2",
      "ai_review": true
     }
    ],
    "tests": {
-    "unit": 18,
-    "oq": 6,
+    "unit": 30,
+    "oq": 10,
     "pq": 1,
     "passed": true,
     "first_run_failures": 0
@@ -873,31 +840,31 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
    "assembled_by": "manual"
   },
   {
-   "requirement": "REQ-26.3-020",
-   "title": "Engineering metrics: DORA + AI value dashboard",
+   "requirement": "REQ-26.4-019",
+   "title": "DevPulse agent factory on Amazon Bedrock",
    "team": "Platform, Data & SRE",
    "investment": "new",
    "gxp_impact": "medium",
    "stories": [
-    "PLT-1083",
-    "PLT-1087"
+    "PLT-1117",
+    "PLT-1118"
    ],
    "pull_requests": [
     {
-     "id": "PR-2717",
-     "author": "platform-eng-2",
-     "reviewer": "platform-eng-1",
+     "id": "PR-9929",
+     "author": "platform-eng-1",
+     "reviewer": "platform-eng-2",
      "ai_review": true
     },
     {
-     "id": "PR-1297",
+     "id": "PR-7304",
      "author": "platform-eng-1",
      "reviewer": "platform-eng-2",
      "ai_review": true
@@ -913,11 +880,58 @@
    "approval": {
     "by": "qa-lead",
     "meaning": "Approved: verified against requirement",
-    "at": "2026-09-29T16:00",
+    "at": "2026-11-21T16:00",
     "e_signature": true
    },
    "trace": "complete",
-   "assembled_by": "manual"
+   "assembled_by": "pipeline"
+  },
+  {
+   "requirement": "REQ-26.4-020",
+   "title": "PostgreSQL 17 upgrade and failover drill",
+   "team": "Platform, Data & SRE",
+   "investment": "sustaining",
+   "gxp_impact": "medium",
+   "stories": [
+    "PLT-1103",
+    "PLT-1106",
+    "PLT-1107"
+   ],
+   "pull_requests": [
+    {
+     "id": "PR-3597",
+     "author": "platform-eng-1",
+     "reviewer": "platform-eng-2",
+     "ai_review": true
+    },
+    {
+     "id": "PR-7086",
+     "author": "platform-eng-1",
+     "reviewer": "platform-eng-2",
+     "ai_review": true
+    },
+    {
+     "id": "PR-7963",
+     "author": "platform-eng-2",
+     "reviewer": "platform-eng-1",
+     "ai_review": true
+    }
+   ],
+   "tests": {
+    "unit": 36,
+    "oq": 12,
+    "pq": 1,
+    "passed": true,
+    "first_run_failures": 0
+   },
+   "approval": {
+    "by": "qa-lead",
+    "meaning": "Approved: verified against requirement",
+    "at": "2026-11-21T16:00",
+    "e_signature": true
+   },
+   "trace": "complete",
+   "assembled_by": "pipeline"
   }
  ],
  "deviations": []

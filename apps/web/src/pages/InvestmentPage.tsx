@@ -182,7 +182,7 @@ export function InvestmentPage() {
 
           <Panel
             title="Program Increments (SAFe)"
-            sub="One PI per quarter: 5 development iterations plus an innovation & planning iteration, ending in the quarterly release. Predictability = actual / planned business value of committed objectives."
+            sub="12-week PIs: five two-week development iterations plus an Innovation & Planning iteration. Predictability (SAFe) = business value achieved by all objectives, committed and stretch, ÷ planned business value of committed objectives; 80–100% is healthy."
           >
             <table className="compact" aria-label="Program Increments">
               <thead>
@@ -208,8 +208,11 @@ export function InvestmentPage() {
                       {pct(p.predictability, 0)}
                       {p.status === "current" && <div className="small muted">accepted so far</div>}
                     </td>
-                    <td className="num">{p.accepted}/{p.committed} accepted · {p.stretch} stretch</td>
-                    <td className="num">{p.actual_bv} / {p.planned_bv}</td>
+                    <td className="num">{p.accepted}/{p.committed} accepted · {p.stretch_accepted}/{p.stretch} stretch</td>
+                    <td className="num">
+                      {p.actual_bv} / {p.planned_bv}
+                      {p.actual_bv_stretch > 0 && <div className="small muted">incl. {p.actual_bv_stretch} from stretch</div>}
+                    </td>
                     <td className="num">
                       {p.dependencies_on_time}/{p.dependencies}
                       {p.dependencies_missed > 0 && <span className="small bad-text"> · {p.dependencies_missed} missed</span>}

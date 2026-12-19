@@ -192,11 +192,16 @@ sustaining_cfr_factor = { start = 1.2, end = 0.95 }
 ai_categories = { sustaining = ["Bug fixing", "Sustaining", "SRE & incidents", "DevOps"], new = ["Feature delivery", "Partner onboarding"] }
 target_sustaining_capacity = 0.40          # [est] leadership target: at most 40% of capacity on sustaining
 
-[engineering.pi]                          # SAFe Program Increments (one per quarter). [est]
+[engineering.pi]                          # SAFe Program Increments. [est]
 # PI predictability = actual business value / planned business value of committed PI objectives
 # (SAFe target band 80-100%). In production these come from Jira Align / Jira Plans; the
 # history loader follows these curves.
-weeks = 13                                # 5 two-week iterations + 1 IP iteration, quarterly release
+# A PI is 12 weeks (SAFe: 8-12): five two-week development iterations, then one Innovation &
+# Planning (IP) iteration for innovation, inspect & adapt and PI planning. The IP iteration is
+# not for hardening; stabilisation work spilling into it is tracked as a failure pattern.
+iterations = 5
+iteration_weeks = 2
+ip_weeks = 2
 committed_per_team = 4
 stretch_per_team = 1                      # uncommitted objectives (not counted in predictability)
 predictability = { start = 0.66, end = 0.92 }
@@ -213,10 +218,10 @@ platform = { new = ["Self-service preview environments per PR", "DevPulse agent 
 
 [release]                                 # Release Flow screen. [est] until wired to CI/Jira
 # Two operating modes on one platform: sustaining flows continuously (Kanban, behind feature
-# flags), cross-product releases ship on the quarterly PI release train. One build is promoted
+# flags), cross-product releases ride the PI release train: develop on cadence, release on
+# demand once the gates pass (at least once per PI). One build is promoted
 # through every stage; each gate's result is kept as validation evidence (GxP / CSV).
 train = "Cirventis Platform"              # the cross-product release
-ip_iteration_days = 14                    # hardening + innovation & planning before release
 kanban_sle_percentile = 85                # service level expectation for sustaining items
 stages = [
   { id = "build",      name = "Build",      gates = ["Unit and integration tests", "Static analysis (SAST)", "Dependency and licence scan"] },
@@ -225,7 +230,9 @@ stages = [
   { id = "production", name = "Production", gates = ["QA approval (Part 11 e-signature)", "Change record approved", "Canary health checks"] },
 ]
 stage_hours = { build = { start = 1.5, end = 0.4 }, qa = { start = 70, end = 9 }, staging = { start = 110, end = 18 }, production = { start = 46, end = 5 } }
-hardening_days = { start = 12, end = 3 }          # [est] days spent stabilising the release branch
+# [est] days of the IP iteration spent stabilising the release candidate: SAFe's "hardening"
+# failure pattern. Target 0: the gates run on every merge, so the candidate is releasable.
+ip_stabilization_days = { start = 8, end = 0.5 }
 validation_doc_hours_by_hand = 320          # [est] hours to assemble one release's validation docs by hand
 evidence_automated = { start = 0.15, end = 0.95 } # [est] share of evidence the pipeline assembles
 escaped_defects = { start = 9, end = 2 }          # [est] defects found in the first 30 days

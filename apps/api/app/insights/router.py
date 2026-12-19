@@ -213,7 +213,7 @@ def investment(
     objs = INV.objectives(db, t)
     team_names = {x["id"]: x["name"] for x in eng["teams"]}
     pi_rows = []
-    for pi in INV.pis(tl):
+    for pi in INV.pis(tl, None, cfg):
         mine = [o for o in objs if o.pi == pi["id"]]
         sc = period(_dt(pi["from"]), _dt(pi["to"]) + timedelta(days=1))
         pi_rows.append(

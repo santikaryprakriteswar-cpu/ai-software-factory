@@ -2,8 +2,11 @@
 
   * Sustaining runs as a Kanban flow: continuous delivery behind feature flags, managed by
     throughput, cycle-time percentiles (a service level expectation) and WIP.
-  * Cross-product releases run on the quarterly PI release train: teams merge to main daily,
-    the release is cut at the start of the IP iteration, hardened, and shipped at PI end.
+  * Cross-product releases ride the PI release train (12-week PIs: five two-week iterations plus
+    an Innovation & Planning iteration). Teams merge to main daily; the release candidate is
+    code complete at the end of the last development iteration and is released on demand as
+    soon as its gates pass. Stabilisation work spilling into the IP iteration is SAFe's
+    "hardening" failure pattern, measured here so it can be driven to zero.
   * One build is promoted through every stage. Each gate's result is kept, so the validation
     evidence pack (GxP / computerized system validation) assembles itself: requirement ->
     stories -> reviewed PRs -> tests -> approvals.
@@ -15,6 +18,7 @@ items so the same release always shows the same evidence.
 """
 
 import hashlib
+import math
 import random
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
@@ -114,17 +118,30 @@ def releases(db: Session, cfg: dict, tl: Timeline) -> list[dict]:
     today = catalog.today()
     objs = list(db.scalars(select(PIObjective)).all())
     out = []
-    for pi in INV.pis(tl, today):
+    for pi in INV.pis(tl, today, cfg):
         mine = [o for o in objs if o.pi == pi["id"]]
         summary = INV.pi_summary(mine)
-        cut = pi["to"] - timedelta(days=rc["ip_iteration_days"])
+        # Code complete at the end of the last development iteration; the release candidate is
+        # promoted through the gates and released on demand once they pass.
+        cut = pi["ip_from"]
         p = _pi_progress(cfg, tl, cut)
         rng = _rng("release", pi["id"])
-        status = "released" if pi["to"] < today else ("hardening" if cut <= today else "building")
         first_pass = level(rc["first_pass_gates"], p)
+        stabilise = max(0.0, level(rc["ip_stabilization_days"], p) * rng.uniform(0.8, 1.2))
+        hours = {
+            st["id"]: level(rc["stage_hours"][st["id"]], p) * rng.lognormvariate(0, 0.2)
+            for st in rc["stages"]
+        }
+        release_day = cut + timedelta(days=math.ceil(stabilise + sum(hours.values()) / 24))
+        if release_day < today:
+            status = "released"
+        elif cut <= today:
+            status = "validating"
+        else:
+            status = "building"
         stages = []
         for st in rc["stages"]:
-            reached = status == "released" or (status == "hardening" and st["id"] != "production")
+            reached = status == "released" or (status == "validating" and st["id"] != "production")
             if status == "building":
                 reached = st["id"] == "build"
             gates = []
@@ -133,13 +150,12 @@ def releases(db: Session, cfg: dict, tl: Timeline) -> list[dict]:
                 gates.append(
                     {"name": g, "status": "passed" if reached else "pending", "attempts": attempts}
                 )
-            hours = level(rc["stage_hours"][st["id"]], p) * rng.lognormvariate(0, 0.2)
             stages.append(
                 {
                     "id": st["id"],
                     "name": st["name"],
                     "status": "passed" if reached else "pending",
-                    "hours": round(hours, 1) if reached else None,
+                    "hours": round(hours[st["id"]], 1) if reached else None,
                     "gates": gates,
                 }
             )
@@ -152,9 +168,13 @@ def releases(db: Session, cfg: dict, tl: Timeline) -> list[dict]:
                 "pi": pi["id"],
                 "status": status,
                 "cut_date": cut.isoformat(),
-                "release_date": pi["to"].isoformat(),
-                "hardening_days": round(level(rc["hardening_days"], p) * rng.uniform(0.85, 1.15)),
+                "release_date": release_day.isoformat(),
+                "pi_end": pi["to"].isoformat(),
+                "within_pi": release_day <= pi["to"],
+                "days_cut_to_release": (release_day - cut).days,
+                "ip_stabilization_days": round(stabilise, 1),
                 "objectives_accepted": summary["accepted"],
+                "stretch_accepted": summary["stretch_accepted"],
                 "objectives_committed": summary["committed"],
                 "predictability": summary["predictability"],
                 "dependencies_open": summary["dependencies_late"] + summary["dependencies_missed"],
@@ -196,7 +216,7 @@ def evidence(db: Session, cfg: dict, tl: Timeline, rel: dict) -> dict:
     """Traceability matrix for one release: requirement -> stories -> PRs -> tests -> approval."""
     teams = {t["id"]: t for t in cfg["engineering"]["teams"]}
     _, kind_to = INV._types(cfg)
-    pi = next(p for p in INV.pis(tl) if p["id"] == rel["pi"])
+    pi = next(p for p in INV.pis(tl, None, cfg) if p["id"] == rel["pi"])
     objs = db.scalars(
         select(PIObjective).where(PIObjective.pi == rel["pi"], PIObjective.committed.is_(True))
     ).all()
@@ -393,7 +413,7 @@ def evidence_markdown(ev: dict) -> str:
 
 
 def readiness(db: Session, rel: dict, ev: dict, cfg: dict, tl: Timeline) -> dict:
-    pi = next(p for p in INV.pis(tl) if p["id"] == rel["pi"])
+    pi = next(p for p in INV.pis(tl, None, cfg) if p["id"] == rel["pi"])
     open_incidents = db.scalars(
         select(Incident).where(
             Incident.resolved_at.is_(None),

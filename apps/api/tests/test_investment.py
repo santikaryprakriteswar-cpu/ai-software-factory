@@ -58,6 +58,8 @@ def test_program_increments_predictability_and_dependencies(history):
     assert done and all(0 < p["predictability"] <= 1.2 for p in done)
     p = done[-1]
     assert p["committed"] > 0 and p["stretch"] > 0 and p["dependencies"] > 0
+    # SAFe predictability counts value delivered by stretch objectives too.
+    assert p["actual_bv_stretch"] > 0 and p["actual_bv"] >= p["actual_bv_stretch"]
     assert (
         p["dependencies_on_time"] + p["dependencies_late"] + p["dependencies_missed"]
         == p["dependencies"]

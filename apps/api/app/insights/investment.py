@@ -28,33 +28,39 @@ from app.ops import dora as D
 # ------------------------------------------------------------------ program increments
 
 
-def pis(tl: Timeline, today: date | None = None) -> list[dict]:
-    """Quarterly PIs across the measurement year that have started."""
-    today = today or catalog.today()
-    out = []
-    starts = tl.month_starts
-    for i in range(0, len(starts), 3):
-        start = starts[i]
-        nxt = starts[i + 3] if i + 3 < len(starts) else _add_months(start, 3)
-        end = nxt - timedelta(days=1)
-        if start > today:
-            break
-        q = (start.month - 1) // 3 + 1
-        out.append(
-            {
-                "id": f"PI {start.year}.{q}",
-                "index": i // 3,
-                "from": start,
-                "to": end,
-                "status": "done" if end < today else "current",
-            }
-        )
-    return out
-
-
 def _add_months(d: date, n: int) -> date:
     m = d.month - 1 + n
     return date(d.year + m // 12, m % 12 + 1, 1)
+
+
+def pi_shape(cfg: dict | None = None) -> dict:
+    pc = (cfg or catalog.load())["engineering"]["pi"]
+    dev = pc["iterations"] * pc["iteration_weeks"] * 7
+    return {"dev_days": dev, "ip_days": pc["ip_weeks"] * 7, "days": dev + pc["ip_weeks"] * 7}
+
+
+def pis(tl: Timeline, today: date | None = None, cfg: dict | None = None) -> list[dict]:
+    """Back-to-back PIs (5 two-week iterations + IP = 12 weeks) from the start of measurement,
+    up to the one in progress."""
+    today = today or catalog.today()
+    shape = pi_shape(cfg)
+    year_end = _add_months(tl.start, tl.months)
+    out = []
+    start, n = tl.start, 1
+    while start <= today and start < year_end:
+        end = start + timedelta(days=shape["days"] - 1)
+        out.append(
+            {
+                "id": f"PI {tl.start.year}.{n}",
+                "index": n - 1,
+                "from": start,
+                "to": end,
+                "ip_from": start + timedelta(days=shape["dev_days"]),
+                "status": "done" if end < today else "current",
+            }
+        )
+        start, n = end + timedelta(days=1), n + 1
+    return out
 
 
 def clear_pi(db: Session) -> None:
@@ -69,7 +75,7 @@ def load_pi_history(db: Session, cfg: dict, tl: Timeline, rng: random.Random) ->
     teams = [t["id"] for t in eng["teams"]]
     today = catalog.today()
     n = 0
-    for pi in pis(tl, today):
+    for pi in pis(tl, today, cfg):
         mid = pi["from"] + (pi["to"] - pi["from"]) / 2
         p = curve_at(cfg["curves"]["engineering_impact"], tl.position(min(mid, tl.end)))
         predict = level(pc["predictability"], p)
@@ -126,22 +132,32 @@ def load_pi_history(db: Session, cfg: dict, tl: Timeline, rng: random.Random) ->
 
 
 def pi_summary(objs: Sequence[PIObjective]) -> dict:
+    """SAFe program predictability: business value actually achieved by ALL objectives
+    (committed and stretch) / planned business value of the committed objectives. It can
+    exceed 100%; 80-100% is the healthy band. For a PI in progress, only objectives already
+    accepted count on both sides."""
     committed = [o for o in objs if o.committed]
-    closed = [o for o in committed if o.actual_bv is not None]
+    closed = [o for o in objs if o.actual_bv is not None]
+    closed_committed = [o for o in closed if o.committed]
     planned = sum(o.planned_bv for o in committed)
-    planned_closed = sum(o.planned_bv for o in closed)
-    actual = sum(o.actual_bv or 0 for o in closed)
+    planned_closed = sum(o.planned_bv for o in closed_committed)
+    actual_committed = sum(o.actual_bv or 0 for o in closed_committed)
+    actual_stretch = sum(o.actual_bv or 0 for o in closed if not o.committed)
+    actual = actual_committed + actual_stretch
     deps = [o for o in objs if o.depends_on]
     return {
         "objectives": len(objs),
         "committed": len(committed),
         "stretch": len(objs) - len(committed),
-        "accepted": len(closed),
+        "accepted": len(closed_committed),
+        "stretch_accepted": sum(1 for o in closed if not o.committed and (o.actual_bv or 0) > 0),
         "planned_bv": planned,
         "actual_bv": actual,
-        # SAFe: actual / planned BV of committed objectives. In-progress PI: of those closed so far.
+        "actual_bv_stretch": actual_stretch,
         "predictability": round(actual / planned_closed, 3) if planned_closed else None,
-        "objectives_met": sum(1 for o in closed if (o.actual_bv or 0) >= 0.8 * o.planned_bv),
+        "objectives_met": sum(
+            1 for o in closed_committed if (o.actual_bv or 0) >= 0.8 * o.planned_bv
+        ),
         "dependencies": len(deps),
         "dependencies_on_time": sum(1 for o in deps if o.dependency_status == "on_time"),
         "dependencies_late": sum(1 for o in deps if o.dependency_status == "late"),

@@ -17,7 +17,7 @@ business KPIs**, and runs a **LangGraph multi-agent software factory** with full
 | **Provider Network** | Physician throughput, chart prep, SOAP-note readiness, admin load, live visit schedule |
 | **Agent Trace** | LangGraph supervisor → developer / QA / DevOps agents → evaluator loop over MCP tools: every model call, MCP call, token and dollar; runs on Anthropic, Bedrock, OpenAI or local Ollama models, with a Model evaluation bake-off |
 | **Evaluation** | Six versioned golden datasets (bug localization, release gate, incident triage, story readiness, test gaps, judge calibration), viewable case by case; any model graded with precision, recall, F1, specificity and kappa, every answer traced; leaderboard |
-| **Release Flow** | Kanban flow for sustaining, the quarterly PI release train for cross-product releases, a promotion pipeline with gates, release readiness, and a GxP validation evidence pack per release (traceability matrix, downloadable report) |
+| **Release Flow** | Kanban flow for sustaining, the PI release train (12-week PIs, release on demand) for cross-product releases, a promotion pipeline with gates, release readiness, and a GxP validation evidence pack per release (traceability matrix, downloadable report) |
 | **Delivery (DORA)** | The four keys month by month against the DORA clusters, plus a *Live from GitHub* panel: the four keys and their tiers computed from the connected repo's Actions runs, PRs and incident issues |
 | **Reliability (SRE)** · **Log Analyzer** | Live SLOs, error-budget burn, incident drill, log clustering and a Claude read-out |
 | **Engineering Backlog** | Jira-synced board the engineers and agents work from |

@@ -62,16 +62,19 @@ Details: [AGENT_FACTORY.md](AGENT_FACTORY.md).
 2. Scorecard: same DORA keys, velocity and cost for both. "Legacy changes used to fail twice
    as often. AI-written regression tests closed that gap."
 3. Hours AI gave back on sustaining: ties to the Business Value screen, same events.
-4. Program Increments: predictability from below 60% into the SAFe 80–100% band; click a PI to
+4. Program Increments: predictability from about 67% into the SAFe 80–100% band (stretch
+   objectives count, as SAFe defines it); click a PI to
    see objectives, business value and cross-team dependencies.
-"For Cytel: legacy products that must be sustained and validated, new products, quarterly
-PI releases. This is the view I'd run the portfolio on from day one."
+"For Cytel: legacy products that must be sustained and validated, new products, releases on
+the PI cadence. This is the view I'd run the portfolio on from day one."
 Details: [INVESTMENT_MIX.md](INVESTMENT_MIX.md).
 
 ## 0b3. Kanban for sustaining, release train for products, evidence for free (5 min) · *Validation cost*
 **Screen:** Release Flow.
 1. Left: sustaining on Kanban (85% of items done within ~4 days). Right: the PI release train.
-2. Releases table: hardening 11 → 5 days, evidence automated 14% → 80%, validation hours 276 → 64.
+2. Releases table: code complete → released 17 → 3 days (26.1 shipped after its PI ended), IP
+   days spent stabilising 8 → under 1 (SAFe's "hardening" failure pattern), evidence automated
+   12% → 91%, validation hours 280 → 27.
 3. Promotion pipeline: one build, four stages, OQ/PQ and e-signature gates.
 4. Evidence pack: traceability matrix, then **Download validation summary report**.
 "In a validated environment the documentation is the bottleneck. Here it is a by-product."
