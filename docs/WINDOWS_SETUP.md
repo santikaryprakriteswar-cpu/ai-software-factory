@@ -331,6 +331,44 @@ If a run fails, the error is on screen and in the API window; send both. If a ru
 
 ---
 
+## Step 16. Connect Jira (real Atlassian site needed)
+
+The VS Code demo starts from a Jira ticket and ends back in it. This needs a real Jira Cloud
+site (the free plan is enough). Nothing here is simulated.
+
+1. On atlassian.com create a free Jira site and a **Scrum** software project. Use the key
+   **HVM** so ticket keys match the HelixVM story (or keep `DP`).
+2. Create an API token at id.atlassian.com → Security → API tokens.
+3. In `.env` (repo root): `JIRA_BASE_URL=https://<your-site>.atlassian.net`, `JIRA_EMAIL=`,
+   `JIRA_API_TOKEN=`, `JIRA_PROJECT_KEY=HVM`.
+4. Load the demo backlog (bugs and stories, with acceptance criteria):
+   ```powershell
+   apps\api\.venv\Scripts\python.exe scripts\jira\seed.py --dry-run
+   apps\api\.venv\Scripts\python.exe scripts\jira\seed.py
+   ```
+   It prints the real keys. Note the keys of the eligibility bug, *Reschedule an appointment*
+   and *Provider daily schedule endpoint*: you type those in the demo.
+5. In VS Code, Claude panel → `/mcp` → **atlassian** → sign in with the same Atlassian
+   account. Test: *"Read <KEY> from Jira and summarise the acceptance criteria."*
+6. Optional, for PR → Jira transitions from GitHub: add `JIRA_BASE_URL`, `JIRA_EMAIL`,
+   `JIRA_API_TOKEN` as **Actions secrets** on the GitHub repo from Step 14. The *Jira Sync*
+   workflow then moves the ticket to In Review when the PR opens and to Done when it merges.
+
+## Step 17. Add Codex to the same repo (optional, for the "two agents" part)
+
+The repo is already set up for both agents: rules in `AGENTS.md` (Claude Code imports it
+from `CLAUDE.md`), Codex skills in `.agents\skills\`, Codex MCP servers in `.codex\config.toml`.
+
+1. Install the **Codex** extension (publisher OpenAI, id `openai.chatgpt`; it is in the
+   recommended extensions). Sign in with a ChatGPT plan or an OpenAI API key.
+2. Open `.codex\config.toml` and change the devpulse command to
+   `apps/api/.venv/Scripts/python.exe` (same edit as Step 8.4). If Codex can't start it,
+   use the full path, e.g. `C:/Users/<you>/devpulse/apps/api/.venv/Scripts/python.exe`.
+3. When Codex asks whether to trust the project, say yes (it only reads `.codex\config.toml`
+   for trusted projects). Then type `/mcp` in the Codex panel: devpulse and atlassian should
+   be listed. Click **Authenticate** on atlassian.
+4. Test: type `/skills` in the Codex panel. `fix-bug` and `implement-ticket` should be listed.
+
 ## Everyday commands (cheat sheet)
 
 | What | Where | Command |
