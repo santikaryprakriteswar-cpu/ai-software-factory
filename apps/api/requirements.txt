@@ -20,7 +20,7 @@ prometheus-client==0.27.0   # /metrics endpoint for SRE dashboards
 opentelemetry-sdk==1.45.3
 opentelemetry-exporter-otlp-proto-http==1.45.3   # Jaeger, Grafana Tempo, Datadog, Honeycomb ...
 opentelemetry-instrumentation-fastapi==0.66b3
-opentelemetry-instrumentation-httpx==0.66b3
+opentelemetry-instrumentation-httpx==0.67b2
 azure-monitor-opentelemetry-exporter==1.0.0b61   # Azure Monitor / Application Insights
 boto3==1.45.5               # Amazon Bedrock (only used when you pick Bedrock)
 
