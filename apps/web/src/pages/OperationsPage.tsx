@@ -35,7 +35,7 @@ export function OperationsPage() {
               tone={s.slo.latency_ok ? "good" : "bad"} sub={`p50 ${s.p50_ms} ms`} />
             <Stat label="Throughput" value={`${s.rps} rps`} sub={`${s.requests} requests`} />
             <Stat label="Version" value={s.version}
-              sub={`${s.environment} · up ${Math.round(s.uptime_s / 60)} min`} />
+              sub={`up ${Math.round(s.uptime_s / 60)} min`} />
           </div>
 
           <div className={`chaos ${s.chaos.enabled ? "on" : ""}`}>

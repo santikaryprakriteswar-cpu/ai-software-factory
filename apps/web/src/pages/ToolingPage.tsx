@@ -31,7 +31,7 @@ export function ToolingPage() {
               sub={`${usd(d.totals.cost_per_engineer_month)} per engineer · from ${usd(d.totals.cost_month_jan)} in January`}
             />
             <Stat
-              label="Value per dollar"
+              label="Value per tool dollar"
               value={d.totals.value_per_dollar == null ? "–" : `${d.totals.value_per_dollar}×`}
               sub={`${d.totals.hours_saved.toLocaleString("en-US")} engineer hours saved for ${usdShort(d.totals.cost_range)}`}
               tone="good"

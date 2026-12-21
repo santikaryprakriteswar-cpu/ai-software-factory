@@ -1,5 +1,5 @@
 import { api, insights } from "../api";
-import { ColumnTrend, LineTrend } from "../components/charts";
+import { ColumnTrend, LineTrend, volumePoints } from "../components/charts";
 import { FilterBar, pick, useFilters, type FilterKey } from "../components/filters";
 import { KpiTile, Loading, PageHeader, Panel, num } from "../components/ui";
 import { useAsync } from "../components/useAsync";
@@ -42,7 +42,7 @@ export function ProvidersPage() {
           </div>
           <div className="grid-2">
             <Panel title="Encounters" sub="B2B medical orders + HelixVM visits handled by the network">
-              <ColumnTrend label="Encounters by period" points={d.trend.map((t) => ({ label: t.label, value: Number(t.encounters) }))} format={(n) => num(n)} />
+              <ColumnTrend label="Encounters by period" points={volumePoints(d.trend, (t) => Number(t.encounters))} format={(n) => num(n)} />
             </Panel>
             <div className="grid-2 tight">
               <Panel title="Physician throughput" sub="Encounters per physician-hour">

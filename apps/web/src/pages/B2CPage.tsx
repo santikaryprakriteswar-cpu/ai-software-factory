@@ -1,5 +1,5 @@
 import { insights } from "../api";
-import { BarList, ColumnTrend, DataTable, Funnel } from "../components/charts";
+import { BarList, ColumnTrend, DataTable, Funnel, volumePoints } from "../components/charts";
 import { FilterBar, pick, useFilters, type FilterKey } from "../components/filters";
 import { KpiTile, Loading, PageHeader, Panel, num, usdShort } from "../components/ui";
 import { useAsync } from "../components/useAsync";
@@ -35,7 +35,7 @@ export function B2CPage() {
             <Panel title="Completed visits" sub="Check-ins that ended with an Rx or care plan">
               <ColumnTrend
                 label="Completed visits by period"
-                points={d.trend.map((t) => ({ label: t.label, value: Number(t.visits) }))}
+                points={volumePoints(d.trend, (t) => Number(t.visits))}
                 format={(n) => num(n)}
                 color={2}
               />

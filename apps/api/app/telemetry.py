@@ -48,7 +48,7 @@ except ImportError as _e:  # pragma: no cover - exercised by test_telemetry_miss
     SpanProcessor = object  # type: ignore[assignment,misc]
     log.warning("Tracing is off: %s", MISSING_REASON)
 
-EXCLUDED = "metrics,health,ready,observability,ops/summary,ops/history"
+EXCLUDED = "metrics,health,ready,observability,ops/summary,ops/history,insights/meta"
 _state: dict[str, Any] = {
     "provider": None,
     "azure": False,

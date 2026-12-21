@@ -18,8 +18,8 @@
    "share_jan": 0.214,
    "cost_month_now": 2600,
    "cost_range": 26000,
-   "hours_saved": 2156,
-   "cost_per_hour_saved": 12.06,
+   "hours_saved": 2104,
+   "cost_per_hour_saved": 12.36,
    "measured_runs": 0,
    "measured_cost_usd": 0.0
   },
@@ -29,7 +29,7 @@
    "vendor": "AWS",
    "category": "Agents in the pipeline",
    "status": "standard",
-   "why": "CI triage, sustaining sweep and incident agents run inside our AWS account: IAM, data residency, one AWS bill.",
+   "why": "CI triage, sustaining sweep and incident agents use Claude through Bedrock: IAM-scoped access and data residency. Claude is also offered in Microsoft Foundry on Azure, so the agents are not tied to one cloud.",
    "retired": null,
    "share_now": 0.8,
    "share_jan": 0.0,
@@ -108,7 +108,7 @@
    "copilot_share": 0.86,
    "copilot_cost": 228,
    "total_cost": 828,
-   "hours_saved": 8.8
+   "hours_saved": 11.1
   },
   {
    "month": "2026-02",
@@ -125,7 +125,7 @@
    "copilot_share": 0.86,
    "copilot_cost": 228,
    "total_cost": 1428,
-   "hours_saved": 23.4
+   "hours_saved": 27.1
   },
   {
    "month": "2026-03",
@@ -142,7 +142,7 @@
    "copilot_share": 0.71,
    "copilot_cost": 190,
    "total_cost": 2190,
-   "hours_saved": 105.5
+   "hours_saved": 95.3
   },
   {
    "month": "2026-04",
@@ -159,7 +159,7 @@
    "copilot_share": 0.5,
    "copilot_cost": 133,
    "total_cost": 2333,
-   "hours_saved": 136.5
+   "hours_saved": 129.8
   },
   {
    "month": "2026-05",
@@ -176,7 +176,7 @@
    "copilot_share": 0.14,
    "copilot_cost": 38,
    "total_cost": 2238,
-   "hours_saved": 148.4
+   "hours_saved": 154.4
   },
   {
    "month": "2026-06",
@@ -193,7 +193,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 2400,
-   "hours_saved": 220.8
+   "hours_saved": 220.9
   },
   {
    "month": "2026-07",
@@ -210,7 +210,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 2400,
-   "hours_saved": 198.9
+   "hours_saved": 197.5
   },
   {
    "month": "2026-08",
@@ -227,7 +227,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 2600,
-   "hours_saved": 221.5
+   "hours_saved": 219.0
   },
   {
    "month": "2026-09",
@@ -244,7 +244,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 2840,
-   "hours_saved": 265.6
+   "hours_saved": 269.3
   },
   {
    "month": "2026-10",
@@ -261,7 +261,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 3110,
-   "hours_saved": 295.1
+   "hours_saved": 297.4
   },
   {
    "month": "2026-11",
@@ -278,7 +278,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 3300,
-   "hours_saved": 322.4
+   "hours_saved": 319.7
   },
   {
    "month": "2026-12",
@@ -295,12 +295,12 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 3450,
-   "hours_saved": 209.2
+   "hours_saved": 162.9
   }
  ],
  "principles": [
   "One standard coding agent, so skills, hooks and guardrails are written once.",
-  "Agents that run without a person in the loop run in our own cloud account (Bedrock).",
+  "Agents that run without a person in the loop run inside our own cloud tenancy, behind our identity, network and audit controls.",
   "Every model is benchmarked on the same golden datasets before it is approved.",
   "Keep a second vendor in pilot and an open-weight option, so price and capability stay negotiable.",
   "Cost is tracked per tool and per hour saved, not per seat."
@@ -310,7 +310,7 @@
   "cost_month_jan": 828,
   "cost_range": 29117,
   "cost_per_engineer_month": 246,
-  "hours_saved": 2156,
-  "value_per_dollar": 7.0
+  "hours_saved": 2104,
+  "value_per_dollar": 6.9
  }
 }

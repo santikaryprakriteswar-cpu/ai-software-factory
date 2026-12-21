@@ -117,7 +117,7 @@ export default function App() {
             ))}
           </nav>
           <div className="sidebar-foot">
-            <span className="env-dot" aria-hidden /> {org?.environment ?? "Production"} · {org?.cloud_region ?? "AWS"}
+            <span className="env-dot" aria-hidden /> {org?.environment ?? "Production"} · {org?.cloud_region ?? "Azure"}
           </div>
         </aside>
         <div className="content">

@@ -29,7 +29,7 @@ Keep the rest as backup or for an engineering deep-dive.
    cost per engineer per month, net value against engineering payroll, capacity freed.
 4. **May, Wave 2: skills, hooks, MCP.** Time saved per engineer climbs toward the DX benchmark.
 5. **July, partner-onboarding kit.** Value compounds: about $50k cumulative by July.
-6. **September onward.** Agents in the pipeline on Bedrock; run-rate about $336k a year at
+6. **September onward.** Agents in the pipeline on Bedrock; run-rate about $333k a year at
    roughly 12× return on AI spend.
 **For a PE audience:** lead with "paid back in month 3, 4.3× return on tools plus training
 in year one". Investors don't wait two quarters for a J-curve to turn.

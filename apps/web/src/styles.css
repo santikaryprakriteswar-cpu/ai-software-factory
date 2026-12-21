@@ -166,6 +166,8 @@ tr.selected td { background: #eef5fd; }
 .chart .col.s2 { fill: var(--s2); }
 .chart .col.s3 { fill: var(--s3); }
 .chart .col.hl { opacity: 0.8; }
+.chart .col.partial { opacity: 0.45; }
+.chart-note { margin: 0.2rem 0 0; font-size: 0.72rem; color: var(--ink-3, #6b7280); }
 .chart .line { fill: none; stroke: var(--s1); stroke-width: 2; }
 .chart .pt { fill: var(--s1); stroke: #fff; stroke-width: 1.5; }
 .chart .pt.dim { opacity: 0.35; }

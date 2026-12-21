@@ -430,7 +430,7 @@ def controls(db: Session, inv: dict[str, Any]) -> list[dict[str, Any]]:
         "DP-1",
         "No patient data reaches a model",
         None,
-        "Policy: agents see code, logs and synthetic test data only. "
+        "Policy: agents see code, logs and synthetic patient records only. "
         "Attested, not machine-checked.",
         "apps/api/app/models.py (no PHI), CLAUDE.md",
     )

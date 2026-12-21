@@ -34,9 +34,14 @@ def test_uptime_per_service_against_slo(history):
         assert 0.99 < s["availability"] <= 1
         assert s["budget_minutes"] > 0 and s["incidents"] >= 0
     months = r["months"]
+
     # Storyline: availability improves and detection gets faster as observability lands.
-    assert months[-1]["availability"] > months[0]["availability"]
-    assert months[-1]["mttd_minutes"] < months[0]["mttd_minutes"]
+    def avg(ms, k):
+        return sum(m[k] for m in ms) / len(ms)
+
+    # the story, quarter against quarter (single months are noisy)
+    assert avg(months[-3:], "availability") > avg(months[:3], "availability")
+    assert avg(months[-3:], "mttd_minutes") < avg(months[:3], "mttd_minutes")
     assert all(p["up"] for p in r["probes"]) and r["probes"][0]["status_code"] == 200
     assert r["recent"] and r["recent"][0]["service"]
 

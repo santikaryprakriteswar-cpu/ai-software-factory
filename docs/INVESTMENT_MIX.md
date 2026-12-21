@@ -36,12 +36,14 @@ the two screens always agree: every hour saved is credited to exactly one invest
 
 ## The storyline in the defaults
 
-- January: about 70% of capacity on sustaining; legacy changes fail about twice as often as new
-  work (no regression tests on old code).
+- Baseline is the first Program Increment (PI 2026.1, 12 weeks), not a single month: one month
+  holds too few deploys per type for a fair change fail or recovery rate. In PI 2026.1 about half
+  of capacity went to sustaining, and legacy changes failed almost twice as often as new work
+  (19% vs 11%, no regression tests on old code).
 - AI does the reproduce-fix-test loop on defects, dependency upgrades and flaky tests, so
   sustaining gets cheaper and faster; capacity moves to new products and falls below the 40%
   sustaining target in most months from August.
-- PI predictability rises from about 67% into the SAFe 80–100% band; dependency misses drop.
+- PI predictability rises from about 72% into the SAFe 80–100% band; dependency misses drop.
 
 ## How this maps to Cytel (talk track)
 

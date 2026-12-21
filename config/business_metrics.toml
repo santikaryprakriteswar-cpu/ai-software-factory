@@ -23,7 +23,7 @@ company = "Cirventis"                 # [site]
 b2c_brand = "HelixVM"                 # [site]
 headquarters = "Jupiter, FL"          # [site]
 environment = "Production"
-cloud_region = "AWS us-east-1"        # [est]
+cloud_region = "Azure East US"        # [est] shown in the header next to "Production"; any text works (e.g. "AWS us-east-1")
 states_covered = 50                   # [site] "50-state provider network"
 measurement_start = "2026-01-01"      # [est] first month we measured (baseline month)
 months = 12                           # months of history
@@ -378,9 +378,9 @@ owners = { supervisor = "Head of Engineering", developer = "Engineering Manager,
 # Model approvals. approved = may run in the delivery pipeline; pilot = evaluation and benchmarks
 # only; blocked = not allowed. Models not listed here count as pilot.
 models = [
-  { id = "claude-haiku-5-5",  status = "approved", reviewed = "2026-11-17", data = "Source code, logs, synthetic test data. No PHI." },
-  { id = "claude-sonnet-5-5", status = "approved", reviewed = "2026-11-17", data = "Source code, logs, synthetic test data. No PHI." },
-  { id = "claude-opus-5-5",   status = "approved", reviewed = "2026-11-17", data = "Source code, logs, synthetic test data. No PHI." },
+  { id = "claude-haiku-5-5",  status = "approved", reviewed = "2026-11-17", data = "Source code, logs and synthetic patient records. No PHI." },
+  { id = "claude-sonnet-5-5", status = "approved", reviewed = "2026-11-17", data = "Source code, logs and synthetic patient records. No PHI." },
+  { id = "claude-opus-5-5",   status = "approved", reviewed = "2026-11-17", data = "Source code, logs and synthetic patient records. No PHI." },
   { id = "gpt-6-luna",        status = "pilot",    reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
   { id = "gpt-6.1-terra",     status = "pilot",    reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
   { id = "gpt-6.2-sol",       status = "pilot",    reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
@@ -444,7 +444,7 @@ eval     = [0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.07, 0.
 retiring = [0.86, 0.86, 0.71, 0.50, 0.14, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00]
 principles = [
   "One standard coding agent, so skills, hooks and guardrails are written once.",
-  "Agents that run without a person in the loop run in our own cloud account (Bedrock).",
+  "Agents that run without a person in the loop run inside our own cloud tenancy, behind our identity, network and audit controls.",
   "Every model is benchmarked on the same golden datasets before it is approved.",
   "Keep a second vendor in pilot and an open-weight option, so price and capability stay negotiable.",
   "Cost is tracked per tool and per hour saved, not per seat.",
@@ -470,7 +470,7 @@ status = "standard"
 seat_usd_month = 0
 api_usd_month = { start = 0, end = 640 }  # [est] check the AWS bill
 adoption = "pipeline"
-why = "CI triage, sustaining sweep and incident agents run inside our AWS account: IAM, data residency, one AWS bill."
+why = "CI triage, sustaining sweep and incident agents use Claude through Bedrock: IAM-scoped access and data residency. Claude is also offered in Microsoft Foundry on Azure, so the agents are not tied to one cloud."
 
 [[tooling.tools]]
 id = "codex"

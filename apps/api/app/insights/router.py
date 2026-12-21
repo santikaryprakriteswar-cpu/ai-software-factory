@@ -171,7 +171,10 @@ def investment(
         return INV.scorecard(tasks, deploys, incidents, span, cfg, tl)
 
     start, end = E.range_bounds(range, tl)
-    b0, b1 = E.baseline_bounds(tl)
+    # Baseline = the first Program Increment (12 weeks). A single month holds too few
+    # deploys per investment type to give a fair change fail or recovery rate.
+    first_pi = INV.pis(tl, cfg=cfg)[0]
+    b0, b1 = first_pi["from"], first_pi["to"]
     current = period(_dt(start), _dt(end) + timedelta(days=1))
     baseline = period(_dt(b0), _dt(b1) + timedelta(days=1))
 

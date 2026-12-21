@@ -37,6 +37,7 @@ export function InvestmentPage() {
   const params = pick(filters, KEYS);
   const res = useAsync(() => insights.investment(params), [params.range, params.team]);
   const d = res.data;
+  const basePi = d?.pis[0]?.id ?? "the first PI";
   const [piId, setPiId] = useState<string | null>(null);
   useEffect(() => {
     if (d && !d.pis.some((p) => p.id === piId)) setPiId(d.pis.filter((p) => p.status === "done").at(-1)?.id ?? d.pis.at(-1)?.id ?? null);
@@ -65,7 +66,7 @@ export function InvestmentPage() {
               value={<span data-testid="sustaining-share">{pct(d.current.sustaining.capacity_share, 0)}</span>}
               sub={
                 <>
-                  from {pct(d.baseline.sustaining.capacity_share, 0)} in January
+                  from {pct(d.baseline.sustaining.capacity_share, 0)} in {basePi}
                   {target != null && <> · target ≤ {pct(target, 0)}</>}
                 </>
               }
@@ -73,7 +74,7 @@ export function InvestmentPage() {
             <Stat
               label="Capacity on new products"
               value={pct(d.current.new.capacity_share, 0)}
-              sub={<>from {pct(d.baseline.new.capacity_share, 0)} in January</>}
+              sub={<>from {pct(d.baseline.new.capacity_share, 0)} in {basePi}</>}
             />
             <Stat
               label="Sustaining hours AI gave back"
@@ -110,16 +111,16 @@ export function InvestmentPage() {
 
           <Panel
             title="Same scorecard for both"
-            sub={`January baseline → selected range${d.team ? ` · ${d.team}` : ""}. Arrows show the change; green is better.`}
+            sub={`Baseline = first Program Increment (${basePi}, 12 weeks) → selected range${d.team ? ` · ${d.team}` : ""}. Arrows show the change; green is better.`}
           >
             <table className="compact scorecard" aria-label="Investment scorecard">
               <thead>
                 <tr>
                   <th>Metric</th>
-                  <th className="num"><span className="inv-head"><span className="sw s1" />New: Jan</span></th>
+                  <th className="num"><span className="inv-head"><span className="sw s1" />New: {basePi}</span></th>
                   <th className="num">Now</th>
                   <th className="num">Change</th>
-                  <th className="num"><span className="inv-head"><span className="sw s2" />Sustaining: Jan</span></th>
+                  <th className="num"><span className="inv-head"><span className="sw s2" />Sustaining: {basePi}</span></th>
                   <th className="num">Now</th>
                   <th className="num">Change</th>
                 </tr>
@@ -205,8 +206,8 @@ export function InvestmentPage() {
                       <div className="small muted">{p.status === "current" ? "in progress" : `${p.from.slice(5)} → ${p.to.slice(5)}`}</div>
                     </td>
                     <td className={`num ${predClass(p, d.pi_target)}`}>
-                      {pct(p.predictability, 0)}
-                      {p.status === "current" && <div className="small muted">accepted so far</div>}
+                      {p.status === "current" ? "–" : pct(p.predictability, 0)}
+                      {p.status === "current" && <div className="small muted">in progress</div>}
                     </td>
                     <td className="num">{p.accepted}/{p.committed} accepted · {p.stretch_accepted}/{p.stretch} stretch</td>
                     <td className="num">

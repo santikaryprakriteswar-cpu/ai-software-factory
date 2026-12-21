@@ -1,5 +1,5 @@
 import { insights } from "../api";
-import { BarList, ColumnTrend, DataTable, Funnel } from "../components/charts";
+import { BarList, ColumnTrend, DataTable, Funnel, volumePoints } from "../components/charts";
 import { FilterBar, pick, useFilters, type FilterKey } from "../components/filters";
 import { KpiTile, Loading, PageHeader, Panel, num, pct, usdShort } from "../components/ui";
 import { useAsync } from "../components/useAsync";
@@ -40,7 +40,7 @@ export function B2BPage() {
             <Panel title="Claim-ready orders" sub="Signed medical orders delivered to partners">
               <ColumnTrend
                 label="Claim-ready orders by period"
-                points={d.trend.map((t) => ({ label: t.label, value: Number(t.orders) }))}
+                points={volumePoints(d.trend, (t) => Number(t.orders))}
                 format={(n) => num(n)}
               />
               <DataTable

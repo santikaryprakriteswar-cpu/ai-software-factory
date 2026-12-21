@@ -197,6 +197,26 @@ export interface SeriesPoint {
   label: string;
   value: number | null;
   dim?: boolean;
+  /** Month still in progress: value projected to the full month, drawn lighter. */
+  partial?: boolean;
+}
+
+/** Monthly volumes; the current month is projected from its days so far, so a half-finished
+ * month does not read as a drop. Non-monthly periods are passed through unchanged. */
+export function volumePoints<T extends { label: string; period?: string; days?: number | string }>(
+  trend: T[],
+  get: (t: T) => number,
+): SeriesPoint[] {
+  return trend.map((t) => {
+    const v = get(t);
+    const m = /^(\d{4})-(\d{2})$/.exec(String(t.period ?? ""));
+    const days = Number(t.days ?? 0);
+    if (!m || !days) return { label: t.label, value: v };
+    const full = new Date(Number(m[1]), Number(m[2]), 0).getDate();
+    return days < full
+      ? { label: `${t.label}*`, value: Math.round((v * full) / days), partial: true }
+      : { label: t.label, value: v };
+  });
 }
 
 /** Column trend for volumes (orders, visits, encounters). */
@@ -238,7 +258,7 @@ export function ColumnTrend({
           const cx = pad.l + step * i + step / 2;
           return (
             <g key={`${p.label}-${i}`} className={p.dim ? "dim" : ""}>
-              <rect className={`col s${color} ${hover === i ? "hl" : ""}`} x={cx - bw / 2} y={y(p.value ?? 0)}
+              <rect className={`col s${color} ${hover === i ? "hl" : ""} ${p.partial ? "partial" : ""}`} x={cx - bw / 2} y={y(p.value ?? 0)}
                 width={bw} height={Math.max(ih - (y(p.value ?? 0) - pad.t), 0)} rx={3} />
               {i % every === 0 && (
                 <text className="axis" x={cx} y={H - 8} textAnchor="middle">
@@ -254,8 +274,10 @@ export function ColumnTrend({
         <Tooltip x={pad.l + step * hover + step / 2} y={8}>
           <strong>{points[hover].label}</strong>
           <div>{format(points[hover].value!)}</div>
+          {points[hover].partial && <div className="muted">projected from month to date</div>}
         </Tooltip>
       )}
+      {points.some((p) => p.partial) && <p className="chart-note">* current month, projected from month to date</p>}
     </div>
   );
 }

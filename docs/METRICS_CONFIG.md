@@ -78,8 +78,8 @@ For each month:
 - **Run-rate** uses the last full month × 12. ROI = gross ÷ (AI spend + training).
 
 With the defaults: cumulative net bottoms out around −$7k in February, turns positive
-in March (payback in month 3, the bar a PE owner expects), ends the year around +$158k
-(4.3× return on AI tools + training), and the run-rate is about $336k a year at 12×
+in March (payback in month 3, the bar a PE owner expects), ends the year around +$155k
+(4.3× return on AI tools + training), and the run-rate is about $333k a year at 12×
 ROI. Change any input and every screen follows.
 
 ## How to answer "how did you measure that?"

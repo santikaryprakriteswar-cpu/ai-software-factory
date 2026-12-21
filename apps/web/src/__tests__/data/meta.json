@@ -3,7 +3,7 @@
   "company": "Cirventis",
   "b2c_brand": "HelixVM",
   "environment": "Production",
-  "cloud_region": "AWS us-east-1",
+  "cloud_region": "Azure East US",
   "headquarters": "Jupiter, FL",
   "states_covered": 50
  },
