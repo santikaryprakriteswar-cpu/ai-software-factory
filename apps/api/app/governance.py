@@ -9,7 +9,6 @@ import json
 import re
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
-from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
@@ -18,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.agents.missions import AGENT_ROLES, AGENT_TOOLS, MISSIONS
 from app.agents.providers import LABELS, bedrock_id
+from app.config import REPO_ROOT
 from app.db import get_db
 from app.evals.datasets import all_datasets
 from app.factory.agents import FACTORY_ACTIONS, FACTORY_ROLES, FACTORY_TOOLS
@@ -26,7 +26,7 @@ from app.models import AgentRun, AgentSpan, AuditEvent, EvalRun
 
 router = APIRouter(prefix="/governance", tags=["governance"])
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = REPO_ROOT  # same resolution as config.py; parents[3] breaks inside the container image
 MCP_SERVER = REPO / "mcp-server" / "devpulse_server.py"
 
 # What each MCP tool can do. "read" = reads data; "execute" = runs something in a sandbox;
