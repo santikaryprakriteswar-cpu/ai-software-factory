@@ -63,13 +63,14 @@ def config(push: bool = True) -> dict[str, Any]:
 def stories() -> dict[str, Any]:
     j = JI.client()
     ok, detail = j.ready()
+    base = {"detail": detail, "default_key": j.default_key, "allow_write": j.allow_write}
     if not ok:
-        return {"ready": False, "detail": detail, "stories": []}
+        return {**base, "ready": False, "stories": []}
     try:
         items = j.open_stories()
     except JI.JiraError as exc:
         raise HTTPException(502, str(exc)) from exc
-    return {"ready": True, "detail": detail, "stories": items}
+    return {**base, "ready": True, "stories": items}
 
 
 def _row(r: FactoryRun, ar: AgentRun | None) -> dict[str, Any]:

@@ -228,11 +228,10 @@ async def _execute(fid: int, phase: str, notes: str) -> None:
             return {}
         cur = store.get(fid)
         assert cur is not None
-        if cur.push:  # the story is now being built; a workflow without the status is fine
+        jira = JI.client()
+        if cur.push and jira.allow_write:  # being built now; a workflow without it is fine
             try:
-                moved = await asyncio.to_thread(
-                    JI.client().transition, cur.issue_key, ["In Progress"]
-                )
+                moved = await asyncio.to_thread(jira.transition, cur.issue_key, ["In Progress"])
                 tracer.span(
                     "tool", "requirements", target="jira", name="transition", content={"to": moved}
                 )

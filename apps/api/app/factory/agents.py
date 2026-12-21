@@ -10,6 +10,7 @@ STAGES = (
     "requirements",
     "approval",
     "architecture",
+    "reproduce",  # Bugs only: the regression test must fail on the current code first
     "development",
     "testing",
     "review",
@@ -22,7 +23,10 @@ FACTORY_ROLES: dict[str, str] = {
     "requirements": "Requirements agent: turns the Jira story into testable acceptance scenarios.",
     "architect": "Architecture agent: impact analysis, files to change, API contract, test plan.",
     "coder": "Coding agent: implements the design on the factory branch.",
-    "tester": "Test agent: writes one test per scenario, runs pytest, ruff and mypy.",
+    "tester": (
+        "Test agent: writes one test per scenario (for a bug, before the fix), runs pytest, "
+        "ruff and mypy."
+    ),
     "reviewer": (
         "Reviewer agent: reviews the diff against the spec and AGENTS.md; can send it back."
     ),

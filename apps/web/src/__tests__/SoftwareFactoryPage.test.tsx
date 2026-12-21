@@ -9,7 +9,7 @@ const config = {
   git: { ready: true, detail: "origin → github.com/cirventis/helixvm.git · PRs target main" },
   can_start: true,
   settings: { max_review_rounds: 2, max_ci_fixes: 1 },
-  stages: ["intake", "requirements", "approval", "architecture", "development", "testing", "review", "pr", "ci", "jira"],
+  stages: ["intake", "requirements", "approval", "architecture", "reproduce", "development", "testing", "review", "pr", "ci", "jira"],
   agents: [
     { id: "requirements", name: "Requirements agent", role: "Requirements agent: specs", tools: [], model: "claude-sonnet-5-5" },
     { id: "coder", name: "Coding agent", role: "Coding agent: code", tools: ["write_file"], model: "claude-sonnet-5-5" },
@@ -80,7 +80,7 @@ function mockFetch(calls: { url: string; init?: RequestInit }[]) {
     const body = url.includes("/factory/config")
       ? config
       : url.includes("/factory/stories")
-        ? { ready: true, detail: "", stories: [story] }
+        ? { ready: true, detail: "", default_key: "HVM-12", allow_write: false, stories: [{ ...story, key: "HVM-3", summary: "Other" }, story] }
         : url.endsWith("/factory/runs")
           ? [base]
           : url.includes("/approve")
@@ -104,6 +104,9 @@ describe("SoftwareFactoryPage", () => {
     expect((await screen.findAllByText(/cirventis\/helixvm/)).length).toBe(2);
     expect(await screen.findByRole("option", { name: /HVM-12 · Reschedule an appointment/ })).toBeInTheDocument();
     expect(await screen.findByText("Move to a free slot")).toBeInTheDocument();
+    // JIRA_ISSUE_KEY preselects the story; read-only Jira is stated.
+    expect((screen.getByLabelText("Jira story") as HTMLSelectElement).value).toBe("HVM-12");
+    expect(screen.getByText(/Jira is read-only/)).toBeInTheDocument();
     expect(screen.getByText("risk medium")).toBeInTheDocument();
     const stages = screen.getByRole("list", { name: "Factory stages" });
     expect(within(stages).getByText("Spec sign-off")).toBeInTheDocument();

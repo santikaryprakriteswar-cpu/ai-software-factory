@@ -1,7 +1,8 @@
 # Jira <-> GitHub traceability. Put the Jira key (e.g. DP-12) in the branch name or PR title.
 #   PR opened/ready  -> comment on Jira issue + transition to "In Review"
 #   PR merged        -> comment + transition to "Done"
-# Secrets: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN
+# Secrets: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN (+ JIRA_TOKEN_SCOPED, JIRA_CLOUD_ID for a
+# token with scopes)
 name: Jira Sync
 on:
   pull_request:
@@ -21,6 +22,8 @@ jobs:
           JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
           JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_TOKEN_SCOPED: ${{ secrets.JIRA_TOKEN_SCOPED }}
+          JIRA_CLOUD_ID: ${{ secrets.JIRA_CLOUD_ID }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
           PR_URL: ${{ github.event.pull_request.html_url }}

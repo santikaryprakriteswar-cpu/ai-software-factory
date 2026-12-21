@@ -221,7 +221,9 @@ def build_spec_graph(ctx: Ctx, key: str) -> Any:
             "Given/When/Then scenarios numbered AC-1, AC-2, ... Cover the happy path, every "
             "rule in the acceptance criteria and the main error cases (status codes). Put UI "
             "work in its own scenario. Do not invent requirements the story does not imply: "
-            "list them as open questions instead.",
+            "list them as open questions instead. For a Bug: write the scenarios as the "
+            "EXPECTED behaviour (from expected vs actual), one scenario per defect case, plus "
+            "scenarios that guard the behaviour that must not change.",
             human,
         )
         ctx.tracer.span("node", "requirements", name="spec", content=spec.model_dump())
@@ -309,8 +311,12 @@ def traceability(ws: Workspace, spec: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def gate(tests: dict, lint: dict, trace: list[dict], review: dict) -> tuple[bool, list[str]]:
+def gate(
+    tests: dict, lint: dict, trace: list[dict], review: dict, repro: dict | None = None
+) -> tuple[bool, list[str]]:
     reasons = []
+    if repro is not None and not repro.get("reproduced"):
+        reasons.append("bug not reproduced: no regression test failed before the fix")
     if tests.get("exit_code") != 0 or tests.get("failed") or tests.get("errors"):
         reasons.append(f"tests not green: {tests.get('summary') or tests.get('exit_code')}")
     if not lint.get("ok"):
@@ -366,6 +372,16 @@ def pr_body(
         f"{tests.get('errors', 0)} errors, {tests.get('skipped', 0)} skipped"
     )
     signed = f"**{run.approved_by or 'unknown'}** on {str(run.approved_at)[:16]} UTC"
+    repro = art.get("reproduce")
+    repro_line = ""
+    if repro and repro.get("reproduced"):
+        names = ", ".join(f"`{t.split('::')[-1]}`" for t in repro["failing_before_fix"])
+        repro_line = (
+            f"- Bug reproduced first: {names} failed on the unfixed code "
+            f"(commit {repro['commit'][:7]}) and pass now\n"
+        )
+    elif repro:
+        repro_line = "- Bug reproduced first: **no** regression test failed before the fix\n"
     return f"""Implements [{story["key"]}]({story.get("url", "")}): {story["summary"]}
 
 {text.summary}
@@ -381,7 +397,7 @@ Spec signed off by {signed}.
 {rows}
 
 ## Evidence
-- Tests (pytest, JUnit counts): {counts}
+{repro_line}- Tests (pytest, JUnit counts): {counts}
 - ruff: {ok("ruff")} · format: {ok("format")} · mypy: {ok("mypy")}
 - Review rounds: {len(art["rounds"])} · reviewer verdict: **{review["verdict"]}**
 
@@ -441,6 +457,76 @@ def build_pipeline(ctx: Ctx) -> Any:
         ctx.end("architecture", note=f"{len(design.files)} files")
         return {"round": 0, "feedback": "", "ci_fixes": 0}
 
+    def is_bug() -> bool:
+        return str(ctx.art().get("story", {}).get("type", "")).lower() in ("bug", "defect")
+
+    async def reproduce(state: BuildState) -> dict:
+        """Bugs: the test agent writes the regression tests first; the factory runs them on the
+        unchanged code and records which fail. A bug that no test reproduces is not 'fixed'."""
+        if not is_bug():
+            ctx.begin("reproduce")
+            ctx.end("reproduce", "skipped", "Stories skip this step")
+            return {}
+        ctx.begin("reproduce", "Regression test before the fix")
+        art = ctx.art()
+        story = art["story"]
+        await ctx.react(
+            "tester",
+            "This is a bug. Write the regression tests NOW, before anyone fixes the code. Do "
+            "not change application code. Use the existing fixtures and helpers. Every test's "
+            'docstring starts with its scenario id, e.g. "AC-1: ...". Tests for the defect must '
+            "FAIL on the current code; tests guarding existing behaviour must pass. Run "
+            "run_tests to confirm, then report which tests fail and why.",
+            f"Bug {story['key']}: {story['summary']}\n\n{story['description']}\n\nSpec:\n"
+            f"{_spec_text(art['spec'])}\n\nDesign test plan:\n"
+            + "\n".join(
+                f"- {t['scenario_id']}: {t['test_name']} in {t['file']}"
+                for t in art["design"]["test_plan"]
+            ),
+        )
+        ctx.tracer.step("Test agent: running the regression tests on the unfixed code")
+        tests = await blocking(ctx.tracer, ws.run_tests)
+        trace = traceability(ws, art["spec"])
+        new_tests = {t.split("::")[-1] for row in trace for t in row["tests"]}
+        failing_new = [f for f in tests.get("failing", []) if f.split("::")[-1] in new_tests]
+        repro = {
+            "reproduced": bool(failing_new),
+            "failing_before_fix": failing_new,
+            "tests": tests,
+            "traceability": trace,
+            "commit": "",
+        }
+        if failing_new:  # keep the red test as its own commit: the history shows test-first
+            repro["commit"] = await blocking(
+                ctx.tracer,
+                ws.commit,
+                f"{story['key']}: add failing regression test\n\nReproduces the bug before "
+                f"the fix.\n\nRefs: {story['key']}",
+            )
+        ctx.tracer.span(
+            "eval",
+            "tester",
+            name="reproduced" if failing_new else "not reproduced",
+            status="pass" if failing_new else "retry",
+            content=repro,
+        )
+        ctx.tracer.message(
+            "tester",
+            "coder",
+            f"Reproduced: {', '.join(failing_new)} fail on the current code."
+            if failing_new
+            else "The regression tests pass on the current code: not reproduced.",
+        )
+        store.update(ctx.run_id, art={"reproduce": repro})
+        ctx.end(
+            "reproduce",
+            "done" if failing_new else "failed",
+            f"{len(failing_new)} failing test(s) before the fix"
+            if failing_new
+            else "Not reproduced",
+        )
+        return {}
+
     async def development(state: BuildState) -> dict:
         rnd = state.get("round", 0) + 1
         ctx.tracer.iteration = rnd
@@ -451,6 +537,13 @@ def build_pipeline(ctx: Ctx) -> Any:
             f"Story {key}: {art['story']['summary']}\n\nApproved spec:\n{_spec_text(art['spec'])}"
             f"\n\nDesign:\n{_design_text(art['design'])}\n\nRepository rules:\n{rules}"
         )
+        repro = art.get("reproduce")
+        if repro and repro.get("reproduced"):
+            task += (
+                "\n\nThis is a bug. These regression tests fail on the current code and must "
+                f"pass after your fix: {', '.join(repro['failing_before_fix'])}. Fix the "
+                "application code; do not change or weaken those tests."
+            )
         if fb:
             task += f"\n\nThe change was sent back. Fix this first:\n{fb}"
         report = await ctx.react(
@@ -537,7 +630,8 @@ def build_pipeline(ctx: Ctx) -> Any:
             f"{json.dumps(cur['lint'])[:3000]}\nTraceability: {json.dumps(cur['traceability'])}"
             f"\n\nDiff:\n{diff[:60000]}",
         )
-        ok, reasons = gate(cur["tests"], cur["lint"], cur["traceability"], rv.model_dump())
+        repro = art.get("reproduce") if is_bug() else None
+        ok, reasons = gate(cur["tests"], cur["lint"], cur["traceability"], rv.model_dump(), repro)
         cur.update(review=rv.model_dump(), gate={"ok": ok, "reasons": reasons})
         store.update(
             ctx.run_id,
@@ -770,6 +864,20 @@ def build_pipeline(ctx: Ctx) -> Any:
             f"Acceptance criteria and tests:\n\n{trace}"
         )
         j = JI.client()
+        if not j.allow_write:
+            # Read-only Jira: keep the comment the factory would have posted, send nothing.
+            store.update(
+                ctx.run_id,
+                art={"jira": {"comment": comment, "moved_to": None, "read_only": True}},
+            )
+            ctx.tracer.span(
+                "node",
+                "ci",
+                name="jira read-only",
+                content={"skipped": "JIRA_ALLOW_WRITE=false", "comment": comment},
+            )
+            ctx.end("jira", "skipped", "Read-only Jira (JIRA_ALLOW_WRITE=false): not sent")
+            return {}
         t0 = ctx.tracer.now_ms()
         await blocking(ctx.tracer, j.comment, key, comment)
         moved = None
@@ -791,6 +899,7 @@ def build_pipeline(ctx: Ctx) -> Any:
     g = StateGraph(BuildState)
     for name, fn in (
         ("architecture", architecture),
+        ("reproduce", reproduce),
         ("development", development),
         ("testing", testing),
         ("review", review),
@@ -801,7 +910,8 @@ def build_pipeline(ctx: Ctx) -> Any:
     ):
         g.add_node(name, fn)
     g.add_edge(START, "architecture")
-    g.add_edge("architecture", "development")
+    g.add_edge("architecture", "reproduce")
+    g.add_edge("reproduce", "development")
     g.add_edge("development", "testing")
     g.add_edge("testing", "review")
     g.add_conditional_edges("review", after_review, ["development", "pr"])

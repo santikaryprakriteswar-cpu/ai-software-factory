@@ -348,9 +348,17 @@ site (the free plan is enough). Nothing here is simulated.
 
 1. On atlassian.com create a free Jira site and a **Scrum** software project. Use the key
    **HVM** so ticket keys match the HelixVM story (or keep `DP`).
-2. Create an API token at id.atlassian.com → Security → API tokens.
+2. Create an API token at id.atlassian.com → Security → API tokens. Either kind works:
+   * **Create API token**: leave `JIRA_TOKEN_SCOPED=false`.
+   * **Create API token with scopes** (app *Jira*, scopes `read:jira-work` and, if the factory
+     may comment and move tickets, `write:jira-work`): set `JIRA_TOKEN_SCOPED=true`. Scoped
+     tokens only work through `api.atlassian.com`; the app finds your site's cloud ID itself
+     (or set `JIRA_CLOUD_ID`, from `https://<your-site>.atlassian.net/_edge/tenant_info`).
 3. In `.env` (repo root): `JIRA_BASE_URL=https://<your-site>.atlassian.net`, `JIRA_EMAIL=`,
-   `JIRA_API_TOKEN=`, `JIRA_PROJECT_KEY=HVM`.
+   `JIRA_API_TOKEN=`, `JIRA_PROJECT_KEY=HVM` (or your project's key, e.g. `ASF`). Optional:
+   `JIRA_ALLOW_WRITE=false` keeps everything read-only (no comments, no status changes, and
+   `seed.py` refuses to create issues), and `JIRA_ISSUE_KEY=ASF-2` preselects that ticket on
+   the **Jira to PR** screen.
 4. Load the demo backlog (bugs and stories, with acceptance criteria):
    ```powershell
    apps\api\.venv\Scripts\python.exe scripts\jira\seed.py --dry-run
@@ -430,23 +438,31 @@ the PR yourself. Needs Step 14 (repo on GitHub with CI) and Step 16 (Jira with t
    FACTORY_GIT_REMOTE=origin
    ```
    `GITHUB_REPOSITORY` and the `JIRA_*` lines from Steps 14 and 16 are reused.
-4. Optional, so the agents can move the story: in Jira, **Project settings → Workflow**, add an
+4. Optional, so the agents can move the story (needs `JIRA_ALLOW_WRITE=true`): in Jira, **Project settings → Workflow**, add an
    **In Review** status (the default Scrum workflow only has To Do, In Progress and Done).
    Without it the factory still comments on the story; it just doesn't move it.
 5. Restart the API (Ctrl+C in its window, then the Step 5 command). Open **Jira to PR**. The
    three dots at the top (Jira, GitHub, Git remote) must be green; each red one says what is
    missing.
-6. First a rehearsal: pick *Reschedule an appointment*, Provider *Anthropic API*, Model
+6. Create the ticket to work on. To leave your existing issues untouched, create a new **Bug**
+   by hand with the text in [SOFTWARE_FACTORY.md](SOFTWARE_FACTORY.md#the-demo-bug) (*Back-to-back
+   telehealth visits are rejected as double-booked*) and put its key in `.env` as
+   `JIRA_ISSUE_KEY=ASF-2`. Restart the API.
+7. First a rehearsal: pick that ticket, Provider *Anthropic API*, Model
    *Recommended mix*, **untick** *Push the branch and open the pull request*, then **Start the
    factory**. After about a minute the spec appears. Type your name in *Signed off by* and
    click **Approve spec and build**. Wait for *finished* (5 to 15 minutes; the test agent runs
    the full API suite and mypy more than once). Check the stages, the rounds, **Show diff** and
    the pull request description. Nothing leaves your laptop in this mode.
-7. Then the real run: same story with the box **ticked**. The PR agent pushes
+   For a Bug there is an extra step, **Reproduce bug**: the test agent writes the regression
+   tests first, and the factory runs them on the unchanged code. They must fail, and that red
+   commit is kept on the branch, before the coding agent fixes anything.
+8. Then the real run: same ticket with the box **ticked**. The PR agent pushes
    `factory/HVM-…` and opens the PR; the CI agent waits for GitHub Actions and, if CI goes red,
    sends one fix back to the coding agent. The story gets a comment with the PR link and the
-   scenario → test list, and moves to In Progress, then In Review.
-8. Review and merge the PR on github.com yourself. With the Step 16.6 *Jira Sync* secrets set,
+   scenario → test list, and moves to In Progress, then In Review. With
+   `JIRA_ALLOW_WRITE=false` Jira is left alone; the screen shows the comment it would have posted.
+9. Review and merge the PR on github.com yourself. With the Step 16.6 *Jira Sync* secrets set,
    the merge moves the story to Done, and the merged change shows up on **Delivery (DORA) →
    Live from GitHub**.
 

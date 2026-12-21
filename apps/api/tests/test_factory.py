@@ -170,6 +170,10 @@ class Fake(BaseChatModel):
 
 
 class FakeJira:
+    allow_write = True
+    default_key = ""
+    issue_type = "Story"
+
     def __init__(self) -> None:
         self.comments: list[tuple[str, str]] = []
         self.moves: list[str] = []
@@ -181,7 +185,7 @@ class FakeJira:
         return {
             "key": key,
             "summary": "Visit length rule",
-            "type": "Story",
+            "type": self.issue_type,
             "status": "To Do",
             "labels": [],
             "description": "Acceptance: lengths in minutes; reject reversed.",
@@ -534,3 +538,188 @@ def test_draft_pr_falls_back_to_wip_on_free_plans(monkeypatch):
     monkeypatch.setattr(gh, "repo", "a/b")
     res = gh.open_pr("factory/HVM-1-x", "main", "HVM-1: x", "body", draft=True)
     assert res["number"] == 5 and sent[-1]["title"] == "WIP: HVM-1: x" and not sent[-1]["draft"]
+
+
+def test_read_only_jira_sends_nothing_but_keeps_the_comment(client, factory):
+    factory["jira"].allow_write = False
+    fid = client.post(
+        "/factory/runs", json={"issue_key": "HVM-7", "provider": "anthropic", "model": "mix"}
+    ).json()["id"]
+    _wait(client, fid, ("awaiting_approval",))
+    client.post(f"/factory/runs/{fid}/approve", json={"approver": "Santi"})
+    run = _wait(client, fid, ("succeeded",))
+    assert factory["jira"].comments == [] and factory["jira"].moves == []
+    assert factory["gh"].prs  # GitHub side unaffected
+    art = run["artifacts"]
+    assert art["jira"]["read_only"] and "pull/42" in art["jira"]["comment"]
+    assert art["stages"]["jira"]["status"] == "skipped"
+    assert "JIRA_ALLOW_WRITE" in art["stages"]["jira"]["note"]
+
+
+def _jira_env(monkeypatch, **kw):
+    base = {
+        "JIRA_BASE_URL": "https://helix-vm.atlassian.net",
+        "JIRA_EMAIL": "me@example.com",
+        "JIRA_API_TOKEN": "tok",
+        "JIRA_PROJECT_KEY": "ASF",
+        "JIRA_CLOUD_ID": "",
+        "JIRA_TOKEN_SCOPED": "",
+        "JIRA_ALLOW_WRITE": "",
+        "JIRA_ISSUE_KEY": "",
+    }
+    for k, v in {**base, **kw}.items():
+        monkeypatch.setenv(k, v)
+
+
+def test_jira_scoped_token_uses_the_atlassian_api_gateway(monkeypatch):
+    _jira_env(
+        monkeypatch, JIRA_TOKEN_SCOPED="true", JIRA_ALLOW_WRITE="false", JIRA_ISSUE_KEY="asf-1"
+    )
+    seen = []
+
+    class Resp:
+        def __init__(self, status, body):
+            self.status_code, self._body = status, body
+            self.content = json.dumps(body).encode()
+            self.text = json.dumps(body)
+
+        def json(self):
+            return self._body
+
+        def raise_for_status(self):
+            pass
+
+    def fake_get(url, timeout):
+        seen.append(("tenant", url))
+        return Resp(200, {"cloudId": "c-123"})
+
+    def fake_request(method, url, json=None, auth=None, headers=None, timeout=None):
+        seen.append((method, url))
+        if "/search/jql" in url:
+            return Resp(200, {"issues": []})
+        return Resp(
+            200,
+            {
+                "key": "ASF-1",
+                "fields": {
+                    "summary": "First story",
+                    "issuetype": {"name": "Story"},
+                    "status": {"name": "To Do"},
+                },
+            },
+        )
+
+    monkeypatch.setattr(JI.httpx, "get", fake_get)
+    monkeypatch.setattr(JI.httpx, "request", fake_request)
+    j = JI.Jira()
+    ok, detail = j.ready()
+    assert ok and "scoped token" in detail and "read-only" in detail
+    assert j.default_key == "ASF-1" and j.project == "ASF" and not j.allow_write
+    stories = j.open_stories()
+    # The default story is listed first even when the search does not return it.
+    assert stories[0]["key"] == "ASF-1"
+    assert stories[0]["url"] == "https://helix-vm.atlassian.net/browse/ASF-1"
+    assert seen[0] == ("tenant", "https://helix-vm.atlassian.net/_edge/tenant_info")
+    assert seen[1] == ("POST", "https://api.atlassian.com/ex/jira/c-123/rest/api/3/search/jql")
+    assert seen[2][1].startswith("https://api.atlassian.com/ex/jira/c-123/rest/api/3/issue/ASF-1")
+    with pytest.raises(JI.JiraError, match="JIRA_ALLOW_WRITE=false"):
+        j.comment("ASF-1", "hello")
+    assert len(seen) == 3  # nothing was sent
+
+
+def test_jira_classic_token_and_given_cloud_id(monkeypatch):
+    _jira_env(monkeypatch)
+    j = JI.Jira()
+    assert j.api_root() == "https://helix-vm.atlassian.net" and j.allow_write
+    _jira_env(monkeypatch, JIRA_TOKEN_SCOPED="true", JIRA_CLOUD_ID="abc")
+    assert JI.Jira().api_root() == "https://api.atlassian.com/ex/jira/abc"
+
+
+BUGGY = '''"""Visit length rules."""
+
+
+def visit_minutes(start: int, end: int) -> int:
+    """Minutes between two minute-of-day values."""
+    return end - start + 1
+'''
+
+BUG_TESTS = '''from app.visits import visit_minutes
+
+
+def test_ac1_exact_length() -> None:
+    """AC-1: a 09:00-09:30 visit is 30 minutes, not 31."""
+    assert visit_minutes(540, 570) == 30
+
+
+def test_ac2_zero_length() -> None:
+    """AC-2: a visit that ends when it starts is 0 minutes."""
+    assert visit_minutes(540, 540) == 0
+'''
+
+
+def test_bug_is_reproduced_with_a_failing_test_before_the_fix(client, factory):
+    repo = factory["repo"]
+    (repo / "apps/api/app/visits.py").write_text(BUGGY)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "visits")
+    factory["jira"].issue_type = "Bug"
+    q = factory["queue"]
+    q["architect"] = ["Fix the off-by-one in visit_minutes.", q["architect"][2]]
+    q["tester"] = [
+        _call("write_file", path="apps/api/tests/test_visits.py", content=BUG_TESTS),
+        "AC-1 and AC-2 fail on the current code.",
+        "Tests unchanged.",
+    ]
+    q["coder"] = [
+        _call(
+            "edit_file",
+            path="apps/api/app/visits.py",
+            old_text="end - start + 1",
+            new_text="end - start",
+        ),
+        "Removed the off-by-one.",
+    ]
+    q["reviewer"] = [q["reviewer"][1]]
+    fid = client.post(
+        "/factory/runs",
+        json={"issue_key": "HVM-7", "provider": "anthropic", "model": "mix", "push": False},
+    ).json()["id"]
+    _wait(client, fid, ("awaiting_approval",))
+    client.post(f"/factory/runs/{fid}/approve", json={"approver": "Santi"})
+    run = _wait(client, fid, ("succeeded",))
+    art = run["artifacts"]
+    rep = art["reproduce"]
+    assert rep["reproduced"] and {f.split("::")[-1] for f in rep["failing_before_fix"]} == {
+        "test_ac1_exact_length",
+        "test_ac2_zero_length",
+    }
+    assert art["stages"]["reproduce"]["status"] == "done"
+    last = art["rounds"][-1]
+    assert last["tests"]["failed"] == 0 and last["gate"]["ok"]
+    assert "Bug reproduced first" in art["pr"]["body"]
+    log = _git(repo, "log", "--format=%s", run["branch"])
+    assert log.splitlines()[1].endswith("add failing regression test")
+
+
+def test_story_skips_the_reproduce_step(client, factory):
+    fid = client.post(
+        "/factory/runs",
+        json={"issue_key": "HVM-7", "provider": "anthropic", "model": "mix", "push": False},
+    ).json()["id"]
+    _wait(client, fid, ("awaiting_approval",))
+    client.post(f"/factory/runs/{fid}/approve", json={"approver": "Santi"})
+    run = _wait(client, fid, ("succeeded",))
+    assert run["artifacts"]["stages"]["reproduce"]["status"] == "skipped"
+    assert "reproduce" not in run["artifacts"]
+
+
+def test_bug_gate_needs_a_reproduction():
+    green = {"exit_code": 0, "failed": 0, "errors": 0}
+    ok, why = PL.gate(
+        green,
+        {"ok": True},
+        [{"scenario": "AC-1", "tests": ["t"]}],
+        {"verdict": "approve", "findings": []},
+        {"reproduced": False},
+    )
+    assert not ok and "not reproduced" in why[0]

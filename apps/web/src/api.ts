@@ -1468,7 +1468,8 @@ export interface FactoryArtifacts {
   files?: string[];
   pr?: { title: string; body: string; commit: string; draft: boolean; pushed: boolean; url?: string; number?: number };
   ci?: { checks?: FactoryCheck[]; state?: string; failures?: { checks: string[]; log: string }[]; fixes?: { report: string; commit: string }[] };
-  jira?: { comment: string; moved_to: string | null };
+  jira?: { comment: string; moved_to: string | null; read_only?: boolean };
+  reproduce?: { reproduced: boolean; failing_before_fix: string[]; tests: FactoryTests; commit: string };
   stages?: Record<string, FactoryStage>;
 }
 export interface FactoryRunDetail extends FactoryRun {
@@ -1479,7 +1480,8 @@ export interface FactoryRunDetail extends FactoryRun {
 
 export const factory = {
   config: (push = true) => request<FactoryConfig>(`/factory/config${qs({ push })}`),
-  stories: () => request<{ ready: boolean; detail: string; stories: JiraStory[] }>("/factory/stories"),
+  stories: () =>
+    request<{ ready: boolean; detail: string; default_key: string; allow_write: boolean; stories: JiraStory[] }>("/factory/stories"),
   runs: () => request<FactoryRun[]>("/factory/runs"),
   run: (id: number) => request<FactoryRunDetail>(`/factory/runs/${id}`),
   start: (issue_key: string, provider: ProviderId, model: string, push: boolean) =>

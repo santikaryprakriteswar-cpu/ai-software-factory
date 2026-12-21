@@ -16,6 +16,7 @@ const STAGE_LABEL: Record<string, string> = {
   requirements: "Requirements",
   approval: "Spec sign-off",
   architecture: "Architecture",
+  reproduce: "Reproduce bug",
   development: "Development",
   testing: "Tests",
   review: "Review",
@@ -28,6 +29,7 @@ const STAGE_AGENT: Record<string, string> = {
   requirements: "Requirements agent",
   approval: "Product owner",
   architecture: "Architecture agent",
+  reproduce: "Test agent",
   development: "Coding agent",
   testing: "Test agent",
   review: "Reviewer agent",
@@ -68,6 +70,7 @@ function StartPanel({ cfg, onStarted }: { cfg: FactoryConfig | null; onStarted: 
   const [storyErr, setStoryErr] = useState("");
   const [key, setKey] = useState("");
   const [push, setPush] = useState(true);
+  const [readOnly, setReadOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -75,8 +78,9 @@ function StartPanel({ cfg, onStarted }: { cfg: FactoryConfig | null; onStarted: 
     factory.stories().then(
       (r) => {
         setStories(r.stories);
-        const pick = r.stories.find((s) => /reschedule/i.test(s.summary)) ?? r.stories[0];
-        if (pick) setKey((k) => k || pick.key);
+        setReadOnly(!r.allow_write);
+        const pick = r.stories.find((s) => s.key === r.default_key) ?? r.stories[0];
+        setKey((k) => k || pick?.key || r.default_key || "");
       },
       (e: Error) => {
         setStories([]);
@@ -137,6 +141,12 @@ function StartPanel({ cfg, onStarted }: { cfg: FactoryConfig | null; onStarted: 
         </button>
       </div>
       {storyErr && <p className="muted small">Jira: {storyErr}</p>}
+      {readOnly && (
+        <p className="small muted">
+          Jira is read-only (JIRA_ALLOW_WRITE=false): the factory reads the story but does not comment on it or move it. The comment it
+          would post is shown on the run.
+        </p>
+      )}
       {story && (
         <details style={{ marginTop: "0.5rem" }}>
           <summary className="small">
@@ -332,6 +342,35 @@ function DesignPanel({ run }: { run: FactoryRunDetail }) {
   );
 }
 
+function ReproducePanel({ run }: { run: FactoryRunDetail }) {
+  const r = run.artifacts.reproduce;
+  if (!r) return null;
+  return (
+    <Panel
+      title="Bug reproduced before the fix"
+      sub={
+        r.reproduced
+          ? "The test agent wrote the regression tests first. The factory ran them on the unchanged code and they failed, as they should."
+          : "None of the new regression tests failed on the unchanged code, so the bug is not proven. The PR will say so."
+      }
+      actions={<span className={`pill ${r.reproduced ? "ok" : "blocked"}`}>{r.reproduced ? "reproduced" : "not reproduced"}</span>}
+    >
+      <ul className="small">
+        {r.failing_before_fix.map((t) => (
+          <li key={t}>
+            <code>{t}</code> failed before the fix
+          </li>
+        ))}
+      </ul>
+      {r.commit && (
+        <p className="small muted">
+          Red test committed on its own as <code>{r.commit.slice(0, 7)}</code>, so the branch history shows the test came first.
+        </p>
+      )}
+    </Panel>
+  );
+}
+
 function RoundPanel({ r, last }: { r: FactoryRound; last: boolean }) {
   const t = r.tests;
   const green = t.exit_code === 0 && !t.failed && !t.errors;
@@ -437,7 +476,11 @@ function DeliveryPanel({ run }: { run: FactoryRunDetail }) {
           sub={pr.title}
         />
         <Stat label="CI (GitHub Actions)" value={run.ci_status || (pr.pushed ? "waiting" : "not run")} sub={run.ci_fixes ? `${run.ci_fixes} fix pushed by the factory` : ""} />
-        <Stat label="Jira" value={jira?.moved_to ?? (jira ? "commented" : pr.pushed ? "pending" : "unchanged")} sub={run.issue_key} />
+        <Stat
+          label="Jira"
+          value={jira?.read_only ? "read-only" : (jira?.moved_to ?? (jira ? "commented" : pr.pushed ? "pending" : "unchanged"))}
+          sub={jira?.read_only ? `${run.issue_key}: comment prepared, not sent` : run.issue_key}
+        />
       </div>
       {(ci?.checks ?? []).length > 0 && (
         <table className="compact" style={{ marginTop: "0.75rem" }}>
@@ -471,7 +514,7 @@ function DeliveryPanel({ run }: { run: FactoryRunDetail }) {
       </details>
       {jira && (
         <details>
-          <summary className="small">Jira comment</summary>
+          <summary className="small">{jira.read_only ? "Jira comment (not sent: read-only)" : "Jira comment"}</summary>
           <pre className="small" style={{ whiteSpace: "pre-wrap" }}>{jira.comment}</pre>
         </details>
       )}
@@ -575,6 +618,7 @@ function RunView({ id, onChanged }: { id: number; onChanged: () => void }) {
       </Panel>
       <SpecPanel run={run} onChanged={changed} />
       <DesignPanel run={run} />
+      <ReproducePanel run={run} />
       {[...rounds].reverse().map((r, i) => (
         <RoundPanel key={r.round} r={r} last={i === 0} />
       ))}

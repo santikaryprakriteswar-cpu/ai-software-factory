@@ -10,6 +10,10 @@ WINDOWS_SETUP Step 19.
 Jira story ──► Requirements agent ──► [ person signs off the spec ] ──► Architecture agent
                      ▲  send back with notes                                  │
                                                                               ▼
+                                   Bugs only: Test agent writes the regression tests, the
+                                   factory runs them on the unfixed code: they must FAIL
+                                                                              │
+                                                                              ▼
             ┌────────────── Coding agent ◄── review findings (max 2 rounds) ──┐
             │                    │                                           │
             │                    ▼                                           │
@@ -52,6 +56,8 @@ coding agent with the reasons (up to `max_review_rounds`), and after the last ro
 a **draft** PR with the reasons in its description.
 
 1. pytest is green: counts come from the JUnit report of a run the factory starts itself.
+   For a **Bug**, at least one new regression test must also have failed on the unfixed code
+   (the *Reproduce bug* step); that red commit stays in the branch history.
 2. ruff, ruff format and mypy are clean (the same checks as `.github/workflows/ci.yml`).
 3. Every scenario has a test: read from the test code on the branch (`AC-n` in the test's
    docstring or name), not from what an agent says.
@@ -77,6 +83,46 @@ the test counts, lint results, review rounds and findings, the design and the mo
 The Jira story gets the same scenario → test list. Together with the Release Flow evidence pack
 this gives story → requirement → test → PR → CI → release traceability without anyone writing it
 by hand.
+
+## The demo bug
+
+A real telehealth defect in this repo: the conflict check treats a visit that starts exactly
+when the previous one ends as an overlap. Create it by hand in Jira so existing issues stay
+untouched, then set `JIRA_ISSUE_KEY` to its key.
+
+* **Issue type:** Bug · **Priority:** High · **Labels:** `telehealth`, `scheduling`
+* **Summary:** Back-to-back telehealth visits are rejected as double-booked
+* **Description:**
+
+```
+Clinicians cannot book virtual visits back to back. A visit that starts exactly when the previous one ends (09:00-09:30, then 09:30-10:00) is rejected as "provider already booked". Care coordinators work around it by leaving gaps between visits, which costs about one visit slot per clinician per session and delays patients.
+
+Steps to reproduce
+1. Create a provider and a patient.
+2. Book a visit for the provider on 2027-01-10 from 09:00 to 09:30 (POST /telehealth/appointments).
+3. Book the same provider from 09:30 to 10:00.
+
+Expected: the second visit is booked (201 Created).
+Actual: 409 Conflict "provider already booked (appointment 1)". A visit ending exactly at 09:00 (08:30-09:00) is rejected the same way.
+
+Acceptance criteria
+AC-1 A visit that starts exactly when the provider's previous visit ends is booked.
+AC-2 A visit that ends exactly when the provider's next visit starts is booked.
+AC-3 A visit that overlaps an existing visit by any amount is still rejected with 409.
+AC-4 A cancelled visit never blocks a new booking.
+```
+
+AC-1 and AC-2 fail on today's code; AC-3 and AC-4 guard behaviour that must not change. The
+same defect is what the Agent Trace mission *fix-scheduling-bug* analyses (it only proposes a
+patch). Once the factory's PR is merged, that mission will find the bug already fixed.
+
+## Jira access modes
+
+| `.env` | Effect |
+|---|---|
+| `JIRA_TOKEN_SCOPED=true` | Calls `https://api.atlassian.com/ex/jira/<cloud id>`, as tokens with scopes require. `JIRA_CLOUD_ID` blank = looked up from `<site>/_edge/tenant_info` |
+| `JIRA_ALLOW_WRITE=false` | Reads only. No comment, no In Progress / In Review; the run shows the comment it would have posted. `seed.py` refuses to create issues |
+| `JIRA_ISSUE_KEY=ASF-2` | Preselected on the screen, listed first even if the search doesn't return it |
 
 ## Cloud and tools
 
