@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import __version__
+from app import __version__, telemetry
 from app.agents.providers import clean_aws_env
 from app.agents.router import router as agents_router
 from app.agents.runner import fail_interrupted_runs
@@ -17,8 +17,10 @@ from app.db import Base, engine, ensure_columns
 from app.evals import runner as eval_runner
 from app.evals.router import router as evals_router
 from app.governance import router as governance_router
+from app.insights.observe import router as observe_router
 from app.insights.release import router as release_router
 from app.insights.router import router as insights_router
+from app.insights.uptime import router as uptime_router
 from app.integrations import jira_webhook
 from app.observability import (
     LATENCY,
@@ -42,6 +44,8 @@ QUIET_PREFIXES = (
     "/insights/",
     "/agents/",
     "/governance",
+    "/uptime",
+    "/observability",
     "/health",
     "/ready",
 )
@@ -157,8 +161,11 @@ def create_app() -> FastAPI:
         evals_router,
         release_router,
         governance_router,
+        uptime_router,
+        observe_router,
     ):
         app.include_router(r)
+    telemetry.instrument(app, engine)
     return app
 
 

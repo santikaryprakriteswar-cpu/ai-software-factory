@@ -1,0 +1,212 @@
+{
+ "trace_id": "ea2efe160e0f2a18a833652dbd417daa",
+ "duration_ms": 8.98,
+ "spans": [
+  {
+   "span_id": "50b59965a6b31e91",
+   "parent_id": null,
+   "name": "GET /uptime",
+   "depth": 0,
+   "offset_ms": 0.0,
+   "duration_ms": 8.98,
+   "status": "unset",
+   "attributes": {
+    "http.scheme": "http",
+    "http.host": "testserver",
+    "net.host.port": 80,
+    "http.flavor": "1.1",
+    "http.target": "/uptime",
+    "http.url": "http://testserver/uptime?range=90d",
+    "http.method": "GET",
+    "http.server_name": "testserver",
+    "http.user_agent": "testclient",
+    "net.peer.ip": "testclient",
+    "net.peer.port": 50000,
+    "http.route": "/uptime",
+    "http.status_code": 200
+   }
+  },
+  {
+   "span_id": "cdf29e1ea318e41d",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 1.64,
+   "duration_ms": 0.04,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "3079f2def63d4574",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 2.53,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "f31abc40b97bf6dd",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 2.96,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "7e892d3ea179b40f",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 3.34,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "7d25485887e08f78",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 3.74,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "ee1df75112f17278",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 4.2,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "2ac6f073c38f88c7",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 4.59,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "9c2332621885dfaa",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 5.0,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "a5e8325aa959fa0a",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 5.39,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "b9c2872489617e53",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 5.74,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "a83b205d8ddb2d2e",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 6.14,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "5db23a0e3dda1b8a",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 6.51,
+   "duration_ms": 0.02,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  },
+  {
+   "span_id": "ea9e88a1a6951bf5",
+   "parent_id": "50b59965a6b31e91",
+   "name": "SELECT sqlite",
+   "depth": 1,
+   "offset_ms": 6.87,
+   "duration_ms": 0.06,
+   "status": "unset",
+   "attributes": {
+    "db.system": "sqlite",
+    "db.operation.name": "SELECT",
+    "db.statement": "SELECT incidents.id, incidents.title, incidents.severity, incidents.deployment_id, incidents.opened_at, incidents.resolved_at, incidents.is_sample, deployments.id AS id_1, deployments.service, deploym"
+   }
+  }
+ ]
+}

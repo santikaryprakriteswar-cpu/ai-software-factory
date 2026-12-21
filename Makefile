@@ -29,7 +29,7 @@ fmt:           ## Auto-format
 	cd apps/api && .venv/bin/ruff format . && .venv/bin/ruff check --fix .
 
 up:            ## Start full stack (db, api, web, prometheus)
-	docker compose up -d --build
+	docker compose --profile observability up -d --build
 
 down:
 	docker compose down

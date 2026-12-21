@@ -1,6 +1,6 @@
 # Executive brief: AI-assisted engineering as a value-creation lever
 
-*Audience: operating partners, portfolio CEOs/CTOs. Pair with the live DevPulse demo.*
+*Audience: operating partners, portfolio CEOs/CTOs. Pair with the live EngineeringPulse demo.*
 
 ## The thesis
 Engineering is often the largest controllable cost line in a software or tech-enabled
@@ -29,7 +29,7 @@ roadmap commitments slip. AI coding agents act on both sides:
    "AI assistance" checkbox, so AI-assisted and non-assisted cycle times can be compared
    (`make metrics`).
 
-## The 12-month story (Cirventis / HelixVM, as configured in DevPulse)
+## The 12-month story (Cirventis / HelixVM, as configured in EngineeringPulse)
 | | January (baseline) | December | Change |
 |---|---|---|---|
 | Engineers using Claude Code weekly | 12% | 93% | adoption in three training waves |
@@ -50,7 +50,7 @@ first; the return compounds once guardrails and team workflows are in place. Sho
 is what makes the payback credible.
 
 ## From assistants to agents
-The next step is agents in the pipeline. DevPulse runs a LangGraph software factory: a
+The next step is agents in the pipeline. EngineeringPulse runs a LangGraph software factory: a
 supervisor plans, developer / QA / DevOps agents act through MCP tools with least privilege,
 and an evaluator scores the result against a rubric and sends it back until the goal is met.
 Every model call, tool call, token and dollar is traced, so agent work is governed and

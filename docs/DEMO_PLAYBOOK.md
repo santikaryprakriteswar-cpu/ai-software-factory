@@ -7,7 +7,7 @@ use the keys printed by `make jira-seed`.
 **Before the demo:** API · web · `python scripts/demo/seed_demo.py` · traffic (keep it running)
 · `ANTHROPIC_API_KEY` in `.env` and one agent run done as a warm-up
 · VS Code open on the repo with the Claude panel · `/mcp` shows devpulse + atlassian connected
-· browser tabs: DevPulse UI, Jira board, GitHub repo.
+· browser tabs: EngineeringPulse UI, Jira board, GitHub repo.
 
 **Suggested 30-minute run for an executive audience:** 0 → 0b → 1 → 3 → 7 → 0 (close).
 Keep the rest as backup or for an engineering deep-dive.
@@ -92,6 +92,15 @@ the audit log and the model registry have real rows.
 "In a GxP shop the question is not whether AI is allowed. It's whether you can show who
 owns it, what it touched, and how you know it was right."
 Details: [GOVERNANCE.md](GOVERNANCE.md).
+
+## 0b2d. Tooling, uptime and observability (4 min) · *Platform maturity*
+**Screens:** AI Tooling, Uptime, Observability.
+1. AI Tooling: one standard (Claude Code), agents on Bedrock, Codex in pilot, Copilot retired.
+   6× value per dollar.
+2. Uptime: customer-facing availability back above the 99.9% SLO; time to detect 49 → 5 min.
+3. Observability: click the `agent.run` trace (after Step 15's run): model and tool spans.
+   "Same code exports to Application Insights on Azure."
+Details: [OBSERVABILITY.md](OBSERVABILITY.md).
 
 ## 0b3. Kanban for sustaining, release train for products, evidence for free (5 min) · *Validation cost*
 **Screen:** Release Flow.

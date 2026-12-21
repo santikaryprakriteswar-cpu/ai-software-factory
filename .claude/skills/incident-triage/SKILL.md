@@ -1,6 +1,6 @@
 ---
 name: incident-triage
-description: Run first-response SRE triage on a live incident using DevPulse metrics and logs. Use when something is down, slow or erroring.
+description: Run first-response SRE triage on a live incident using EngineeringPulse metrics and logs. Use when something is down, slow or erroring.
 argument-hint: "<symptom>"
 ---
 # Incident triage (SRE first response)

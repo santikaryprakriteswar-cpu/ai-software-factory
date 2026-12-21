@@ -10,6 +10,9 @@ import { InvestmentPage } from "./pages/InvestmentPage";
 import { ReleaseFlowPage } from "./pages/ReleaseFlowPage";
 import { EvaluationPage } from "./pages/EvaluationPage";
 import { GovernancePage } from "./pages/GovernancePage";
+import { ObservabilityPage } from "./pages/ObservabilityPage";
+import { ToolingPage } from "./pages/ToolingPage";
+import { UptimePage } from "./pages/UptimePage";
 import { LogAnalyzerPage } from "./pages/LogAnalyzerPage";
 import { OperationsPage } from "./pages/OperationsPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -30,6 +33,7 @@ const NAV: { group: string; items: Record<string, Screen> }[] = [
       value: { label: "Business Value", Page: ValuePage, icon: "◆" },
       overview: { label: "Executive Overview", Page: OverviewPage, icon: "▦" },
       investment: { label: "Investment Mix", Page: InvestmentPage, icon: "◧" },
+      tooling: { label: "AI Tooling", Page: ToolingPage, icon: "⚙" },
     },
   },
   {
@@ -49,6 +53,8 @@ const NAV: { group: string; items: Record<string, Screen> }[] = [
       delivery: { label: "Delivery (DORA)", Page: DeliveryPage, icon: "⇡" },
       codeflow: { label: "Code Flow", Page: CodeFlowPage, icon: "⑂" },
       release: { label: "Release Flow", Page: ReleaseFlowPage, icon: "⇶" },
+      uptime: { label: "Uptime", Page: UptimePage, icon: "▲" },
+      observability: { label: "Observability", Page: ObservabilityPage, icon: "◉" },
       reliability: { label: "Reliability (SRE)", Page: OperationsPage, icon: "◎" },
       logs: { label: "Log Analyzer", Page: LogAnalyzerPage, icon: "≣" },
       backlog: { label: "Engineering Backlog", Page: TasksPage, icon: "☰" },
@@ -92,7 +98,7 @@ export default function App() {
             <div className="brand-mark" aria-hidden>C</div>
             <div>
               <div className="brand-name">{org?.company ?? "Cirventis"}</div>
-              <div className="brand-sub">DevPulse · Engineering Intelligence</div>
+              <div className="brand-sub">EngineeringPulse</div>
             </div>
           </div>
           <nav role="tablist" aria-label="Screens" aria-orientation="vertical">

@@ -411,3 +411,21 @@ a.button.primary { background: var(--accent); color: #fff; border-color: var(--a
 .inline-select { font-size: 0.85rem; color: var(--ink-2); display: inline-flex; gap: 0.4rem; align-items: center; }
 td.detail { max-width: 360px; overflow-wrap: anywhere; font-size: 0.8rem; }
 td code, p code { font-size: 0.78rem; }
+
+/* ---------- uptime / observability / tooling ---------- */
+.budget { display: inline-block; width: 60px; height: 6px; background: #eef1f5; border-radius: 3px; margin-right: 0.4rem; vertical-align: middle; overflow: hidden; }
+.budget-bar { display: block; height: 100%; background: var(--s1); border-radius: 3px; }
+.budget-bar.over { background: var(--bad); }
+button.linklike { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; text-align: left; font-weight: 600; }
+tr.selected td { background: #eef5fe; }
+.trace-detail { margin-top: 1rem; }
+.waterfall { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; }
+.wf-row { display: grid; grid-template-columns: 300px 1fr 80px; gap: 0.6rem; align-items: center; }
+.wf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wf-track { position: relative; height: 12px; background: #f4f6f9; border-radius: 3px; }
+.wf-bar { position: absolute; top: 0; bottom: 0; background: var(--s1); border-radius: 3px; }
+.wf-bar.llm { background: var(--s2); }
+.wf-bar.tool { background: var(--s3); }
+.wf-bar.err { background: var(--bad); }
+.small-pill { margin-left: 0.4rem; font-size: 0.7rem; }
+.principles { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; }

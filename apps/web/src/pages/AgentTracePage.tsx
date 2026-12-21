@@ -28,7 +28,7 @@ const AGENT_NAME: Record<string, string> = {
   devops: "DevOps / SRE",
   evaluator: "Evaluator",
   factory: "Factory",
-  mcp: "DevPulse MCP server",
+  mcp: "EngineeringPulse MCP server",
 };
 const KIND_LABEL: Record<SpanKind, string> = {
   node: "graph step",

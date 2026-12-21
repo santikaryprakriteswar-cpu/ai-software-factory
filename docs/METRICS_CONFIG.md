@@ -1,6 +1,6 @@
 # Metrics config: what to confirm before you present
 
-Every business and engineering number on the DevPulse screens comes from one file:
+Every business and engineering number on the EngineeringPulse screens comes from one file:
 **`config/business_metrics.toml`**. This page lists which values are estimates you must
 replace or confirm, where the real number lives, and how to answer "how did you measure
 that?".
@@ -60,6 +60,9 @@ The first block is what a Chief Digital Officer is most likely to probe.
 | 28 | `[release] validation_doc_hours_by_hand`, `evidence_automated` | 320 h; 15% → 95% | QA / validation lead | Hours to assemble one release's validation package |
 | 29 | `[engineering.pr_flow]` PRs per deploy, PR size, stage shares, rework, AI factors, guardrails | 6 → 3 PRs/deploy; 240 → 150 lines; pickup 36% → 15% | GitHub pull requests + reviews (live view on Code Flow reads them) | Medians from your repos; AI factors from PRs labelled or trailer-tagged as AI-assisted |
 | 30 | `[governance]` owners, model approvals, review dates, review cycle | Roles, not names; Claude approved, others pilot | AI governance board | Put the accountable person's name next to each role; approvals and review dates from your board minutes |
+| 31 | `[uptime]` SLOs, internal services, severity impact shares, probe URLs | 99.9% / 99.5%; sev2 = 25% of users | SRE; PagerDuty / Opsgenie | Impact share per severity from your incident reviews; probes = your public health URLs |
+| 32 | `[observability] detection_minutes`, `services` coverage, `traces_cover`, `slo_cover` | 55 → 6 min; 5 services | SRE + each team | MTTD from incident timestamps; coverage confirmed per service (the API row is checked live) |
+| 33 | `[tooling]` tools, status, seat prices, API spend, activity curves | Claude Code standard; Copilot $19 [est]; Codex $30 [est]; Bedrock $640/mo [est] | Vendor invoices, AWS bill, SSO / licence admin | Seats and prices from invoices; Claude Code cost uses `ai_spend_per_active_engineer_month_usd` so it matches Business Value |
 
 ## The value model (what the J-curve adds up)
 
@@ -107,6 +110,6 @@ Nothing on that tab comes from the estimates above, except:
 
 The Evaluation tab shows only real eval runs. Its golden labels live in `evals/datasets/*.json`,
 not in this file. Code cases quote this repository; story, alert, release and report texts
-were written for DevPulse, and the labels (including the human grades in judge-calibration)
+were written for EngineeringPulse, and the labels (including the human grades in judge-calibration)
 were set by the author. Replace or confirm them before calling a score measured; see
 [EVALUATION.md](EVALUATION.md).

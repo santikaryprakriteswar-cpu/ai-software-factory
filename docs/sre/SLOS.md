@@ -1,4 +1,4 @@
-# Service level objectives: DevPulse API
+# Service level objectives: EngineeringPulse API
 
 | SLI | Definition | SLO (28-day) | Error budget |
 |---|---|---|---|
@@ -10,9 +10,9 @@
 5-minute view.
 
 **Alerts** (`infra/prometheus/alerts.yml`):
-- `DevPulseHighErrorBudgetBurn`: 5-min error ratio > 14.4 × budget for 2 min → **page**
+- `EngineeringPulseHighErrorBudgetBurn`: 5-min error ratio > 14.4 × budget for 2 min → **page**
   (budget gone in ~2 days at this rate). Runbook: `runbooks/high-error-rate.md`.
-- `DevPulseLatencySLOBreach`: p95 > 500 ms for 5 min → **ticket**. Runbook:
+- `EngineeringPulseLatencySLOBreach`: p95 > 500 ms for 5 min → **ticket**. Runbook:
   `runbooks/high-latency.md`.
 
 **Policy:** if the 28-day budget is exhausted, feature deploys pause and the sprint

@@ -208,7 +208,7 @@ export function GovernancePage() {
           </Panel>
 
           <div className="grid-2">
-            <Panel title="MCP tools" sub="What agents can reach through the DevPulse MCP server.">
+            <Panel title="MCP tools" sub="What agents can reach through the EngineeringPulse MCP server.">
               <table className="compact" aria-label="MCP tools">
                 <thead>
                   <tr>

@@ -347,7 +347,7 @@ def evidence_markdown(ev: dict) -> str:
         f"# Validation Summary Report: {ev['train']} {ev['release']}",
         "",
         f"Program Increment: {ev['pi']} · Release status: {ev['status']} · "
-        f"Generated {ev['generated_at']} UTC by DevPulse from Jira, GitHub, CI and "
+        f"Generated {ev['generated_at']} UTC by EngineeringPulse from Jira, GitHub, CI and "
         "e-signature records.",
         "",
         "## 1. Scope",

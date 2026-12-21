@@ -1,5 +1,5 @@
 # =============================================================================================
-#  Cirventis / HelixVM: every business and engineering number shown in DevPulse
+#  Cirventis / HelixVM: every business and engineering number shown in EngineeringPulse
 # =============================================================================================
 #  This is the ONE file to edit. After a change: restart the API, run the seed script again,
 #  refresh the browser.
@@ -214,7 +214,7 @@ marketplace = { new = ["DME partner self-serve onboarding portal", "Partner API 
 doctor = { new = ["Clinician queue triage with AI-drafted notes", "e-Prescribing for GLP-1 follow-ups", "Async consult templates for dermatology"], sustaining = ["Upgrade Cirventis Doctor to React 19 and Node 24", "Close HIPAA audit findings in clinical notes", "Reduce clinician workspace P1 bugs below 5 per PI", "Retire legacy scheduling service"] }
 helixvm = { new = ["HelixVM men's health program launch in 6 new states", "Weight-loss program refill subscriptions", "Patient app: lab results and messaging", "Insurance eligibility check at intake"], sustaining = ["Fix eligibility age-floor rules (HVM-1418) and add rule tests", "Intake form accessibility (WCAG 2.2 AA) remediation", "Scheduling conflict defects (HVM-1412) and test coverage"] }
 integrations = { new = ["Real-time insurance verification with payer APIs", "Shipment tracking for fulfillment partners", "EHR export for partner clinics"], sustaining = ["Replace legacy SFTP batch feeds with APIs", "Payer integration error budget back to target", "Dependency upgrades across 14 integration services"] }
-platform = { new = ["Self-service preview environments per PR", "DevPulse agent factory on Amazon Bedrock", "Engineering metrics: DORA + AI value dashboard"], sustaining = ["PostgreSQL 17 upgrade and failover drill", "Reduce flaky tests below 1%", "Patch cadence: critical CVEs fixed within 7 days"] }
+platform = { new = ["Self-service preview environments per PR", "EngineeringPulse agent factory on Amazon Bedrock", "Engineering metrics: DORA + AI value dashboard"], sustaining = ["PostgreSQL 17 upgrade and failover drill", "Reduce flaky tests below 1%", "Patch cadence: critical CVEs fixed within 7 days"] }
 
 [engineering.pr_flow]                     # Code Flow screen. [est] until wired to GitHub pull requests
 prs_per_deploy   = { start = 6.0, end = 3.0 }    # PRs shipped by one production deploy (smaller batches)
@@ -389,3 +389,119 @@ models = [
   { id = "us.amazon.nova-2-lite-v1:0",                status = "pilot", reviewed = "2026-12-01", data = "Benchmarks and evaluation datasets only." },
 ]
 
+
+# ---------------------------------------------------------------------------------------------
+#  Uptime (Uptime screen). Availability is computed from the incidents table: minutes of user
+#  impact = incident duration x the severity's impact share. Live probes check real URLs.
+# ---------------------------------------------------------------------------------------------
+[uptime]
+slo = 0.999                               # [est] monthly availability target per customer-facing service
+slo_internal = 0.995                      # [est] internal services (platform, integrations)
+internal_services = ["platform", "integrations-hub"]
+impact = { sev1 = 1.0, sev2 = 0.25, sev3 = 0.05 } # [est] share of users affected while open
+# Synthetic probes run from the API when the Uptime screen loads (GET, 3 s timeout). Add your
+# production health URLs here; only public health endpoints, never URLs with credentials.
+probes = [
+  { name = "EngineeringPulse API health", url = "http://127.0.0.1:8000/health" },
+  { name = "EngineeringPulse API readiness", url = "http://127.0.0.1:8000/ready" },
+]
+source = "Incidents table (PagerDuty / Opsgenie webhook in production) + synthetic probes"
+
+# ---------------------------------------------------------------------------------------------
+#  Observability (Observability screen). The stack: OpenTelemetry (traces from the API and the
+#  agent runs, exported over OTLP), Prometheus (metrics, /metrics, SLO alerts), Grafana
+#  (dashboards), Jaeger (trace viewer). Start them with: docker compose --profile observability up
+# ---------------------------------------------------------------------------------------------
+[observability]
+detection_minutes = { start = 55, end = 6 }   # [est] deploy -> incident opened (MTTD), median
+prometheus_url = "http://127.0.0.1:9090"
+grafana_url    = "http://127.0.0.1:3000"
+jaeger_url     = "http://127.0.0.1:16686"
+# Telemetry coverage per service. The EngineeringPulse API row is checked live; the rest [est]
+# until you confirm them with each team (true = in place).
+services = [
+  { service = "marketplace-api",  logs = true, metrics = true,  traces = true,  slo = true,  alerts = true,  runbook = true },
+  { service = "doctor-workspace", logs = true, metrics = true,  traces = true,  slo = true,  alerts = true,  runbook = true },
+  { service = "helixvm-web",      logs = true, metrics = true,  traces = true,  slo = true,  alerts = true,  runbook = false },
+  { service = "integrations-hub", logs = true, metrics = true,  traces = false, slo = true,  alerts = true,  runbook = false },
+  { service = "platform",         logs = true, metrics = true,  traces = true,  slo = false, alerts = true,  runbook = true },
+]
+# Share of services with each signal by month (adoption of OpenTelemetry across the estate). [est]
+#                Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+traces_cover = [0.00, 0.00, 0.20, 0.20, 0.40, 0.40, 0.60, 0.60, 0.80, 0.80, 0.80, 0.80]
+slo_cover    = [0.20, 0.20, 0.40, 0.60, 0.60, 0.80, 0.80, 0.80, 0.80, 0.80, 0.80, 0.80]
+
+# ---------------------------------------------------------------------------------------------
+#  AI tooling strategy (AI Tooling screen). Seats and prices [est]: confirm on each vendor's
+#  pricing page and your invoices. status: standard | pilot | evaluating | retired.
+# ---------------------------------------------------------------------------------------------
+[tooling]
+# Monthly activity per tool by month (Claude Code uses curves.ai_adoption). [est]
+#           Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+pipeline = [0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.30, 0.55, 0.70, 0.80]   # share of CI runs with an agent step
+pilot    = [0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.07, 0.14, 0.21]   # share of engineers in the pilot
+eval     = [0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.07, 0.14]
+retiring = [0.86, 0.86, 0.71, 0.50, 0.14, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00]
+principles = [
+  "One standard coding agent, so skills, hooks and guardrails are written once.",
+  "Agents that run without a person in the loop run in our own cloud account (Bedrock).",
+  "Every model is benchmarked on the same golden datasets before it is approved.",
+  "Keep a second vendor in pilot and an open-weight option, so price and capability stay negotiable.",
+  "Cost is tracked per tool and per hour saved, not per seat.",
+]
+
+[[tooling.tools]]
+id = "claude-code"
+name = "Claude Code"
+vendor = "Anthropic"
+category = "Agentic coding (IDE + CLI)"
+status = "standard"
+seat_usd_month = 0                        # priced by engineering.ai_spend_per_active_engineer_month_usd
+api_usd_month = { start = 0, end = 0 }
+adoption = "ai_adoption"
+why = "Default for every engineer: skills, hooks and MCP make team workflows repeatable, and usage is metered per skill."
+
+[[tooling.tools]]
+id = "bedrock"
+name = "Claude on Amazon Bedrock"
+vendor = "AWS"
+category = "Agents in the pipeline"
+status = "standard"
+seat_usd_month = 0
+api_usd_month = { start = 0, end = 640 }  # [est] check the AWS bill
+adoption = "pipeline"
+why = "CI triage, sustaining sweep and incident agents run inside our AWS account: IAM, data residency, one AWS bill."
+
+[[tooling.tools]]
+id = "codex"
+name = "OpenAI Codex"
+vendor = "OpenAI"
+category = "Agentic coding (cloud tasks)"
+status = "pilot"
+seat_usd_month = 30                       # [est] business seat
+api_usd_month = { start = 0, end = 120 }
+adoption = "pilot"
+why = "Second vendor on the same golden datasets, compared on the Evaluation screen before any wider rollout."
+
+[[tooling.tools]]
+id = "ollama"
+name = "Open-weight models (Ollama)"
+vendor = "Open weights"
+category = "Local and offline evaluation"
+status = "evaluating"
+seat_usd_month = 0
+api_usd_month = { start = 0, end = 0 }
+adoption = "eval"
+why = "Keeps vendor options open and gives a cost floor. Not approved for delivery work."
+
+[[tooling.tools]]
+id = "copilot"
+name = "GitHub Copilot"
+vendor = "GitHub"
+category = "Inline code completion"
+status = "retired"
+seat_usd_month = 19                       # [est]
+api_usd_month = { start = 0, end = 0 }
+adoption = "retiring"
+retired = "2026-06"
+why = "Replaced by Claude Code by June: one tool, one set of skills, one usage record."

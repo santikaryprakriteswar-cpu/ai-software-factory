@@ -13,8 +13,10 @@ from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.outputs import LLMResult
 
 from app import db as dbmod
+from app import telemetry
 from app.insights import catalog
 from app.models import AgentRun, AgentSpan
+from app.observability import AGENT_COST, AGENT_RUNS, AGENT_TOKENS, AGENT_TOOL_CALLS
 
 TERMINAL = ("succeeded", "failed", "timed_out", "cancelled")
 
@@ -55,6 +57,9 @@ class Tracer:
     def __init__(self, run_id: int) -> None:
         self.run_id = run_id
         self.t0 = time.perf_counter()
+        self.t0_ns = time.time_ns()
+        self.otel_root: Any = None  # OpenTelemetry root span for the run (app.telemetry)
+        self.provider = ""
         self.seq = 0
         self.iteration = 0
         self._lock = threading.Lock()
@@ -95,6 +100,35 @@ class Tracer:
                 run.iterations = max(run.iterations, self.iteration)
             db.commit()
         self._log(kind, agent, kw, content)
+        name_ = kw.get("name", "")
+        if kind == "llm":
+            prov = self.provider or "unknown"
+            AGENT_TOKENS.labels(prov, name_, "input").inc(kw.get("tokens_in", 0))
+            AGENT_TOKENS.labels(prov, name_, "output").inc(kw.get("tokens_out", 0))
+            AGENT_COST.labels(prov, name_).inc(kw.get("cost_usd", 0.0))
+        elif kind == "tool":
+            AGENT_TOOL_CALLS.labels(agent, name_, kw.get("status", "ok")).inc()
+        if kind in ("llm", "tool") and self.otel_root is not None:
+            start = self.t0_ns + int(kw.get("started_ms", 0)) * 1_000_000
+            end = start + int(kw.get("duration_ms", 0)) * 1_000_000
+            name = kw.get("name", "")
+            telemetry.child_span(
+                self.otel_root,
+                f"chat {name}" if kind == "llm" else f"execute_tool {name}",
+                start,
+                end,
+                {
+                    "gen_ai.operation.name": "chat" if kind == "llm" else "execute_tool",
+                    "gen_ai.agent.name": agent,
+                    "gen_ai.request.model": name if kind == "llm" else None,
+                    "gen_ai.tool.name": name if kind == "tool" else None,
+                    "gen_ai.usage.input_tokens": kw.get("tokens_in") if kind == "llm" else None,
+                    "gen_ai.usage.output_tokens": kw.get("tokens_out") if kind == "llm" else None,
+                    "engineeringpulse.cost_usd": kw.get("cost_usd") if kind == "llm" else None,
+                    "server.address": kw.get("target") if kind == "tool" else None,
+                },
+                kw.get("status", "ok") == "error",
+            )
 
     def _log(self, kind: str, agent: str, kw: dict[str, Any], content: Any) -> None:
         """One console line per step, so the API window shows what the run is doing."""
@@ -137,7 +171,11 @@ class Tracer:
                 run.finished_at = datetime.now(UTC).replace(tzinfo=None)
                 run.current_step = ""
             db.commit()
-            return True
+        if fields.get("status") in TERMINAL:
+            AGENT_RUNS.labels(fields["status"]).inc()
+            telemetry.end_run_span(self.otel_root, fields["status"])
+            self.otel_root = None
+        return True
 
     def step(self, text: str) -> None:
         """The live "now: ..." line on the run (what the factory is waiting on right now)."""

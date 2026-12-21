@@ -11,7 +11,7 @@ Two operating modes on one delivery platform:
 
 **PI shape (SAFe):** 12 weeks = five two-week development iterations + one Innovation &
 Planning (IP) iteration. The IP iteration is for innovation, inspect & adapt and PI planning. It
-is not a hardening phase: SAFe calls "using IP for hardening" a failure pattern. DevPulse tracks
+is not a hardening phase: SAFe calls "using IP for hardening" a failure pattern. EngineeringPulse tracks
 the days of IP spent stabilising the release candidate so it can be driven to zero.
 
 The anti-pattern this replaces: long-lived team branches merged at the end of the PI. That is where
@@ -77,9 +77,9 @@ Evaluation tab is graded against the same kind of policy.
 | Approvals | the e-signature system (e.g. DocuSign Part 11, Veeva, MasterControl) |
 
 Honesty notes: until those are connected, releases and evidence are derived from the stored PI
-objectives and Jira items. Story keys are real rows in the DevPulse database; PR numbers,
+objectives and Jira items. Story keys are real rows in the EngineeringPulse database; PR numbers,
 author/reviewer ids, test counts and approval timestamps are generated deterministically, and
 every `[release]` value in `config/business_metrics.toml` is `[est]` (IP stabilisation days, stage
 hours, 320 h by hand, evidence automation, escaped defects, first-pass gate rate). Confirm them
-with QA/RA before presenting numbers as measured. DevPulse is not itself a validated system; the
+with QA/RA before presenting numbers as measured. EngineeringPulse is not itself a validated system; the
 report format should be agreed with your QA/validation lead.

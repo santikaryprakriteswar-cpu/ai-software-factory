@@ -848,7 +848,7 @@
   },
   {
    "requirement": "REQ-26.4-019",
-   "title": "DevPulse agent factory on Amazon Bedrock",
+   "title": "EngineeringPulse agent factory on Amazon Bedrock",
    "team": "Platform, Data & SRE",
    "investment": "new",
    "gxp_impact": "medium",

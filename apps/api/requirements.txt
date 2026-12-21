@@ -1,9 +1,9 @@
-# DevPulse API: every Python dependency in one place.
+# EngineeringPulse API: every Python dependency in one place.
 #
 # Install (from apps/api, with your .venv activated):
 #     pip install -r requirements.txt
 #
-# Versions are pinned so everyone gets the same install. Only the packages DevPulse uses
+# Versions are pinned so everyone gets the same install. Only the packages EngineeringPulse uses
 # directly are listed; pip picks matching versions of their own sub-dependencies for your OS.
 
 # ---- Runtime: what the API needs to run ----
@@ -15,6 +15,13 @@ pydantic-settings==2.16.4   # reads settings from .env
 psycopg[binary]==3.3.10     # Postgres driver (only used with docker compose)
 httpx==0.29.0               # HTTP client (GitHub, Anthropic API, MCP server)
 prometheus-client==0.27.0   # /metrics endpoint for SRE dashboards
+# Observability: OpenTelemetry traces for the API, database, outbound calls and agent runs.
+# Versions match what the Azure Monitor exporter supports, so all of them install together.
+opentelemetry-sdk==1.45.3
+opentelemetry-exporter-otlp-proto-http==1.45.3   # Jaeger, Grafana Tempo, Datadog, Honeycomb ...
+opentelemetry-instrumentation-fastapi==0.66b3
+opentelemetry-instrumentation-httpx==0.66b3
+azure-monitor-opentelemetry-exporter==1.0.0b61   # Azure Monitor / Application Insights
 boto3==1.45.5               # Amazon Bedrock (only used when you pick Bedrock)
 
 # ---- Development: tests, linting, and the Claude Code MCP server ----
@@ -32,4 +39,4 @@ langchain-anthropic==1.9.1     # Claude models via the Anthropic API (ANTHROPIC_
 langchain-aws==1.10.4          # Claude, Llama and Nova models via Amazon Bedrock (AWS credentials)
 langchain-openai==1.8.11       # GPT models via the OpenAI API (OPENAI_API_KEY in .env)
 langchain-ollama==1.2.0        # open models running locally in Ollama (OLLAMA_BASE_URL)
-langchain-mcp-adapters==0.3.2  # loads the DevPulse MCP server's tools into LangChain
+langchain-mcp-adapters==0.3.2  # loads the EngineeringPulse MCP server's tools into LangChain

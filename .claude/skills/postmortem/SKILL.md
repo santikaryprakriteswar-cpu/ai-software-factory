@@ -7,7 +7,7 @@ argument-hint: "<incident id or summary>"
 
 Incident: $ARGUMENTS
 
-Gather: DevPulse `service_health`/`analyze_logs`, incident open/resolve times, `git log` and
+Gather: EngineeringPulse `service_health`/`analyze_logs`, incident open/resolve times, `git log` and
 deploys in the window, the triage conversation if available.
 
 Write `docs/sre/postmortems/YYYY-MM-DD-<slug>.md` from `docs/sre/postmortems/TEMPLATE.md`:

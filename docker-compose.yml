@@ -1,4 +1,7 @@
-# Local stack: Postgres + API + Web + Prometheus (SRE demos).
+# Local stack: Postgres + API + Web, plus the observability stack (SRE demos).
+#   docker compose --profile observability up -d   -> Prometheus, Grafana, Jaeger only
+#     (works with the API running on your laptop: Prometheus scrapes host.docker.internal:8000,
+#      and the API sends traces to Jaeger when OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318)
 #   make up      -> start everything
 #   make chaos   -> restart the API with injected latency/errors for an incident drill
 services:
@@ -27,6 +30,8 @@ services:
       JIRA_WEBHOOK_SECRET: ${JIRA_WEBHOOK_SECRET:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_PROVIDER: ${AI_PROVIDER:-anthropic}
+      OTEL_SERVICE_NAME: engineeringpulse-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     volumes:
       - ./config:/app/config:ro            # business_metrics.toml: the one metrics file
       - ./mcp-server:/app/mcp-server:ro    # MCP server the agent factory talks to
@@ -41,11 +46,33 @@ services:
 
   prometheus:
     image: prom/prometheus:v2.55.1
+    profiles: ["observability"]
     volumes:
       - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./infra/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
     ports: ["9090:9090"]
-    depends_on: [api]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    profiles: ["observability"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus, jaeger]
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    profiles: ["observability"]
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"   # trace viewer
+      - "4318:4318"     # OTLP over HTTP (the API exports here)
 
 volumes:
   pgdata:

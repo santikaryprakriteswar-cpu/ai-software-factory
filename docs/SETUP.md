@@ -11,7 +11,7 @@
 ## 2. Get the code into your GitHub
 ```bash
 unzip devpulse.zip && cd devpulse
-git init -b main && git add . && git commit -m "DevPulse initial import"
+git init -b main && git add . && git commit -m "EngineeringPulse initial import"
 gh repo create devpulse --private --source . --push
 ```
 
@@ -35,7 +35,7 @@ gh repo create devpulse --private --source . --push
 4. `make jira-dry` to preview, then `make jira-seed` to create 5 epics and 13 demo issues
    (3 planted bugs, features, onboarding, SRE, sustaining). Keys go to
    `scripts/jira/seeded_keys.json`.
-5. **Optional live sync into DevPulse**: Jira → Settings → System → WebHooks → URL
+5. **Optional live sync into EngineeringPulse**: Jira → Settings → System → WebHooks → URL
    `https://<public-api-url>/integrations/jira/webhook` (use a tunnel such as ngrok for
    localhost), events *Issue created/updated/deleted*. Set `JIRA_WEBHOOK_SECRET`.
 

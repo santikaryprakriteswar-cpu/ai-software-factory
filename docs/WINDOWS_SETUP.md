@@ -1,4 +1,4 @@
-# Run DevPulse on Windows, step by step (PowerShell)
+# Run EngineeringPulse on Windows, step by step (PowerShell)
 
 No `make` needed. Every command below is typed into **PowerShell**. You will use **three
 PowerShell windows** (or three terminals in VS Code: **Terminal → New Terminal**, then pick
@@ -48,12 +48,16 @@ cd devpulse
 Copy-Item .env.example .env             # optional settings; the demo works with the defaults
 ```
 
-The rest of this guide calls this folder the **repo root** (`...\devpulse`).
+The rest of this guide calls this folder the **repo root** (`...\devpulse`). The product is
+called **EngineeringPulse**; the folder, the database file and a few internal names keep
+`devpulse` so earlier setups keep working.
 
 > **Updating from an earlier zip?** Unzip the new one over a fresh folder, or in the old one
 > delete `apps\api\devpulse.db` (a clean database) and run
-> `pip install -r requirements.txt` again in Step 4: this version adds the LangGraph agent
-> packages.
+> `pip install -r requirements.txt` again in Step 4: this version adds the OpenTelemetry
+> and Azure Monitor packages. Keep your `.env` (copy it across), and compare it with the new
+> `.env.example`: it has new, optional `OTEL_*` and `APPLICATIONINSIGHTS_CONNECTION_STRING`
+> lines. Then run `seed_demo.py` again (Step 7).
 
 ## Step 4. Create the `.venv` and install the Python packages
 
@@ -64,7 +68,7 @@ cd apps\api
 python -m venv .venv                    # creates apps\api\.venv
 .\.venv\Scripts\Activate.ps1            # your prompt now starts with (.venv)
 python -m pip install --upgrade pip
-pip install -r requirements.txt         # everything DevPulse needs, from one file
+pip install -r requirements.txt         # everything EngineeringPulse needs, from one file
 ```
 
 Check it worked:
@@ -97,7 +101,7 @@ npm ci                                  # first time only: installs from package
 npm run dev
 ```
 
-Open http://localhost:5173. This is the DevPulse dashboard.
+Open http://localhost:5173. This is the EngineeringPulse dashboard.
 
 ## Step 7. Load the Cirventis workspace and live traffic
 
@@ -137,7 +141,7 @@ replace or confirm is in [METRICS_CONFIG.md](METRICS_CONFIG.md).
 2. Accept **Install recommended extensions** (Claude Code is first).
 3. Point VS Code at the venv: **Ctrl+Shift+P → Python: Select Interpreter → Enter interpreter
    path… →** `apps\api\.venv\Scripts\python.exe`.
-4. **One edit for the DevPulse MCP server on Windows.** Open `.mcp.json` and change
+4. **One edit for the EngineeringPulse MCP server on Windows.** Open `.mcp.json` and change
    ```json
    "command": "apps/api/.venv/bin/python",
    ```
@@ -155,7 +159,7 @@ The VS Code tasks (**Terminal → Run Task…**) also work on Windows without `m
 ## Step 9. Run the agent factory (Agent Trace tab)
 
 The Agent Trace tab runs a real LangGraph multi-agent system against the live API through the
-DevPulse MCP server, and records every model call, MCP call, token and dollar.
+EngineeringPulse MCP server, and records every model call, MCP call, token and dollar.
 
 1. Your key goes in the **`.env` file at the repo root** (not in `apps\api`):
    ```
@@ -252,7 +256,7 @@ dropdown with GPT-6 Luna (default, lowest cost), GPT-6.1 Terra, GPT-6.2 Sol and 
    ollama pull gpt-oss:20b        # OpenAI gpt-oss 20B, about 14 GB, needs 16 GB+ RAM
    ```
    Check what you have with `ollama list`.
-3. In DevPulse click **Check again**. *Ollama (local)* becomes selectable and the Model dropdown
+3. In EngineeringPulse click **Check again**. *Ollama (local)* becomes selectable and the Model dropdown
    lists the models you pulled that support tool calling (embedding-only models are left out).
 
 Small local models are slower and score lower than Claude or GPT on the harder missions. That is
@@ -279,7 +283,7 @@ runs, pull requests and incident issues (read-only; nothing is written to GitHub
 the four DORA keys from them, with the DORA tier for each.
 
 1. On github.com, create a new **private** repository named `devpulse`, with no README.
-2. In PowerShell, from the DevPulse folder (it already has its git history):
+2. In PowerShell, from the EngineeringPulse folder (it already has its git history):
    ```powershell
    git remote add origin https://github.com/<your-github-user>/devpulse.git
    git push -u origin main
@@ -325,9 +329,42 @@ With the keys in `.env` and the API restarted (cents in total on the default mod
    compares providers.
 3. **Agent Trace → Model evaluation**: **Benchmark on N providers**.
 4. **Delivery (DORA) → Live from GitHub**: **Refresh from GitHub**.
+5. **AI Governance**: the control "Approved models are evaluated" turns to *Pass* once step 2
+   has run for Haiku, Sonnet and Opus (or mark only the ones you evaluated as approved in
+   `[governance] models`). The audit log now lists the run, its tool calls and the evals.
+6. **Observability → Recent traces**: click the `agent.run` trace from step 1 to show the
+   model calls and MCP tool calls as OpenTelemetry spans. If Step 16 is running, open the same
+   trace in Jaeger and the *EngineeringPulse* dashboard in Grafana.
 
 If a run fails, the error is on screen and in the API window; send both. If a run stops with
 *Stopped by the watchdog*, send the stack trace printed in the API window.
+
+## Step 16. Observability stack: Prometheus, Grafana, Jaeger (optional, needs Docker Desktop)
+
+The Observability tab works without this step (traces stay in memory). This step adds the
+real tools next to it.
+
+1. Install **Docker Desktop** for Windows and start it.
+2. In PowerShell, from the project folder:
+   ```powershell
+   docker compose --profile observability up -d
+   ```
+   This starts Prometheus (http://127.0.0.1:9090), Grafana (http://127.0.0.1:3000, no login
+   needed to view) and Jaeger (http://127.0.0.1:16686). Prometheus scrapes your API on the
+   laptop through `host.docker.internal:8000`.
+3. In `.env`, remove the `#` in front of
+   `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318`, then restart the API (Step 5).
+4. Reload **Observability**: Prometheus, Grafana and Jaeger show *up*. In Grafana open
+   **Dashboards → EngineeringPulse → EngineeringPulse: API SLOs and AI agents** (request rate,
+   5xx ratio, p95, error-budget burn, agent tokens, cost and MCP tool calls).
+5. Stop it with `docker compose --profile observability down`.
+
+**Azure (Cytel runs on Azure):** create an Application Insights resource, copy its
+**Connection String** (Overview blade) into `.env` as
+`APPLICATIONINSIGHTS_CONNECTION_STRING=...` and restart the API. Traces then appear in
+Application Insights (Transaction search, Application map) as well. On Azure the same stack
+maps to Azure Monitor managed service for Prometheus and Azure Managed Grafana; see
+[OBSERVABILITY.md](OBSERVABILITY.md).
 
 ---
 
@@ -370,6 +407,9 @@ pip install -r requirements.txt
 | Problem | Fix |
 |---|---|
 | `Activate.ps1 cannot be loaded because running scripts is disabled` | Do Step 2. |
+| New tabs (Code Flow, Uptime) are empty after upgrading | Run `python scripts\demo\seed_demo.py` again: it loads the pull requests and the new incident detection times. |
+| Observability shows Prometheus / Grafana / Jaeger *not running* | Expected without Step 16. With it: is Docker Desktop running? `docker compose ps` should list the three services. |
+| `pip install` fails on `azure-monitor-opentelemetry-exporter` or `opentelemetry-*` | Use the exact versions in `requirements.txt` (they are pinned to install together); run `pip install -r requirements.txt` again in a fresh `.venv`. |
 | `uvicorn` / `pytest` "is not recognized" | The venv is not active. Run `.\.venv\Scripts\Activate.ps1` in `apps\api`. |
 | `No module named app` | You are not in `apps\api`. `cd` there first. |
 | Port 8000 or 5173 already in use | Close the other window running it, or use `--port 8001` (then set `$env:API_URL="http://127.0.0.1:8001"` before `npm run dev`). |
@@ -377,7 +417,7 @@ pip install -r requirements.txt
 | Web screens are empty | The API (Step 5) is not running, or Step 7 has not been run yet. |
 | Numbers didn't change after editing the config | Restart the API and run `seed_demo.py` again (it reloads the 12-month history). |
 | Agent Trace says *Agents are offline* | Put `ANTHROPIC_API_KEY=...` (or `OPENAI_API_KEY`, or AWS credentials) in `.env` at the repo root and restart the API, or start Ollama with a pulled model. |
-| `ProfileNotFound: The config profile () could not be found` | A blank `AWS_PROFILE=` line. Comment it out in `.env` (`# AWS_PROFILE=`), close and reopen the PowerShell / VS Code terminal (it may have exported the blank value), and restart the API. Current DevPulse ignores blank AWS values. |
+| `ProfileNotFound: The config profile () could not be found` | A blank `AWS_PROFILE=` line. Comment it out in `.env` (`# AWS_PROFILE=`), close and reopen the PowerShell / VS Code terminal (it may have exported the blank value), and restart the API. Current EngineeringPulse ignores blank AWS values. |
 | *Ollama (local) (not set up)* | Ollama isn't running (start the Ollama app) or has no model with tool calling: `ollama pull qwen4`, then **Check again**. |
 | An Ollama run is very slow or runs out of memory | Pull a smaller model (`ollama pull phi4-mini` or `llama3.1:8b`) and pick it in the Model dropdown. |
 | A run shows *Running…* for a long time | The panel shows *Now: ...* (what it is waiting on) and the elapsed time, and the API window prints one line per step. **Cancel run** stops it. Every run stops by itself after 20 minutes (`run_timeout_s`); a stalled model call is retried once after 3 minutes, and a watchdog ends a run that stops moving and prints `Stopped by the watchdog` with a stack trace (send that to whoever supports you). If you close the API mid-run, the run is marked failed at the next start. Also check the API window's title: if it starts with *Select*, a click froze the console; press Esc. |

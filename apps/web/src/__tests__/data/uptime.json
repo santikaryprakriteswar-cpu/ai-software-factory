@@ -1,0 +1,434 @@
+{
+ "range": {
+  "key": "12m",
+  "from": "2026-01-01",
+  "to": "2026-12-21"
+ },
+ "slo": 0.999,
+ "slo_internal": 0.995,
+ "source": "Incidents table (PagerDuty / Opsgenie webhook in production) + synthetic probes",
+ "availability": 0.99826,
+ "services": [
+  {
+   "service": "marketplace-api",
+   "slo": 0.999,
+   "availability": 0.99763,
+   "meets_slo": false,
+   "impact_minutes": 1209.9,
+   "budget_minutes": 510.6,
+   "budget_used": 2.37,
+   "incidents": 17,
+   "by_severity": {
+    "sev3": 9,
+    "sev2": 8
+   },
+   "mttr_hours": 8.57,
+   "mttd_minutes": 19.8,
+   "mtbf_days": 20.9,
+   "team": "Marketplace & Partner APIs",
+   "customer_facing": true
+  },
+  {
+   "service": "doctor-workspace",
+   "slo": 0.999,
+   "availability": 0.99862,
+   "meets_slo": false,
+   "impact_minutes": 706.4,
+   "budget_minutes": 510.6,
+   "budget_used": 1.384,
+   "incidents": 11,
+   "by_severity": {
+    "sev2": 3,
+    "sev3": 8
+   },
+   "mttr_hours": 8.31,
+   "mttd_minutes": 25.8,
+   "mtbf_days": 32.2,
+   "team": "Cirventis Doctor",
+   "customer_facing": true
+  },
+  {
+   "service": "helixvm-web",
+   "slo": 0.999,
+   "availability": 0.99852,
+   "meets_slo": false,
+   "impact_minutes": 756.6,
+   "budget_minutes": 510.6,
+   "budget_used": 1.482,
+   "incidents": 7,
+   "by_severity": {
+    "sev2": 5,
+    "sev3": 2
+   },
+   "mttr_hours": 10.09,
+   "mttd_minutes": 45.2,
+   "mtbf_days": 50.7,
+   "team": "HelixVM Patient Experience",
+   "customer_facing": true
+  },
+  {
+   "service": "integrations-hub",
+   "slo": 0.995,
+   "availability": 0.99973,
+   "meets_slo": true,
+   "impact_minutes": 136.9,
+   "budget_minutes": 2553.0,
+   "budget_used": 0.054,
+   "incidents": 5,
+   "by_severity": {
+    "sev3": 4,
+    "sev2": 1
+   },
+   "mttr_hours": 7.56,
+   "mttd_minutes": 18.3,
+   "mtbf_days": 70.9,
+   "team": "Integrations & Fulfillment",
+   "customer_facing": false
+  },
+  {
+   "service": "platform",
+   "slo": 0.995,
+   "availability": 0.99965,
+   "meets_slo": true,
+   "impact_minutes": 180.2,
+   "budget_minutes": 2553.0,
+   "budget_used": 0.071,
+   "incidents": 6,
+   "by_severity": {
+    "sev3": 4,
+    "sev2": 2
+   },
+   "mttr_hours": 3.56,
+   "mttd_minutes": 10.7,
+   "mtbf_days": 59.1,
+   "team": "Platform, Data & SRE",
+   "customer_facing": false
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-01",
+   "label": "Jan",
+   "in_range": true,
+   "availability": 0.99818,
+   "services_meeting_slo": 3,
+   "incidents": 2,
+   "mttd_minutes": 49.3,
+   "by_service": {
+    "marketplace-api": 0.99899,
+    "doctor-workspace": 1.0,
+    "helixvm-web": 0.99556,
+    "integrations-hub": 1.0,
+    "platform": 1.0
+   }
+  },
+  {
+   "month": "2026-02",
+   "label": "Feb",
+   "in_range": true,
+   "availability": 0.99706,
+   "services_meeting_slo": 2,
+   "incidents": 3,
+   "mttd_minutes": 86.2,
+   "by_service": {
+    "marketplace-api": 0.99842,
+    "doctor-workspace": 0.99389,
+    "helixvm-web": 0.99887,
+    "integrations-hub": 1.0,
+    "platform": 1.0
+   }
+  },
+  {
+   "month": "2026-03",
+   "label": "Mar",
+   "in_range": true,
+   "availability": 0.99766,
+   "services_meeting_slo": 2,
+   "incidents": 3,
+   "mttd_minutes": 48.7,
+   "by_service": {
+    "marketplace-api": 0.99575,
+    "doctor-workspace": 0.99865,
+    "helixvm-web": 0.99859,
+    "integrations-hub": 1.0,
+    "platform": 1.0
+   }
+  },
+  {
+   "month": "2026-04",
+   "label": "Apr",
+   "in_range": true,
+   "availability": 0.99796,
+   "services_meeting_slo": 3,
+   "incidents": 4,
+   "mttd_minutes": 40.6,
+   "by_service": {
+    "marketplace-api": 0.99851,
+    "doctor-workspace": 0.99538,
+    "helixvm-web": 1.0,
+    "integrations-hub": 1.0,
+    "platform": 1.0
+   }
+  },
+  {
+   "month": "2026-05",
+   "label": "May",
+   "in_range": true,
+   "availability": 0.99691,
+   "services_meeting_slo": 4,
+   "incidents": 5,
+   "mttd_minutes": 38.8,
+   "by_service": {
+    "marketplace-api": 0.9913,
+    "doctor-workspace": 0.99944,
+    "helixvm-web": 1.0,
+    "integrations-hub": 0.99949,
+    "platform": 1.0
+   }
+  },
+  {
+   "month": "2026-06",
+   "label": "Jun",
+   "in_range": true,
+   "availability": 0.99769,
+   "services_meeting_slo": 4,
+   "incidents": 4,
+   "mttd_minutes": 32.5,
+   "by_service": {
+    "marketplace-api": 0.99921,
+    "doctor-workspace": 1.0,
+    "helixvm-web": 0.99387,
+    "integrations-hub": 0.99941,
+    "platform": 1.0
+   }
+  },
+  {
+   "month": "2026-07",
+   "label": "Jul",
+   "in_range": true,
+   "availability": 0.99751,
+   "services_meeting_slo": 3,
+   "incidents": 5,
+   "mttd_minutes": 28.2,
+   "by_service": {
+    "marketplace-api": 0.99525,
+    "doctor-workspace": 0.99728,
+    "helixvm-web": 1.0,
+    "integrations-hub": 1.0,
+    "platform": 0.9995
+   }
+  },
+  {
+   "month": "2026-08",
+   "label": "Aug",
+   "in_range": true,
+   "availability": 0.99862,
+   "services_meeting_slo": 4,
+   "incidents": 4,
+   "mttd_minutes": 19.1,
+   "by_service": {
+    "marketplace-api": 1.0,
+    "doctor-workspace": 1.0,
+    "helixvm-web": 0.99586,
+    "integrations-hub": 0.99949,
+    "platform": 0.99977
+   }
+  },
+  {
+   "month": "2026-09",
+   "label": "Sep",
+   "in_range": true,
+   "availability": 0.99902,
+   "services_meeting_slo": 4,
+   "incidents": 4,
+   "mttd_minutes": 12.2,
+   "by_service": {
+    "marketplace-api": 0.99786,
+    "doctor-workspace": 0.99919,
+    "helixvm-web": 1.0,
+    "integrations-hub": 0.99967,
+    "platform": 1.0
+   }
+  },
+  {
+   "month": "2026-10",
+   "label": "Oct",
+   "in_range": true,
+   "availability": 0.99986,
+   "services_meeting_slo": 5,
+   "incidents": 4,
+   "mttd_minutes": 12.0,
+   "by_service": {
+    "marketplace-api": 0.99984,
+    "doctor-workspace": 0.99975,
+    "helixvm-web": 1.0,
+    "integrations-hub": 1.0,
+    "platform": 0.99786
+   }
+  },
+  {
+   "month": "2026-11",
+   "label": "Nov",
+   "in_range": true,
+   "availability": 0.9992,
+   "services_meeting_slo": 4,
+   "incidents": 6,
+   "mttd_minutes": 11.0,
+   "by_service": {
+    "marketplace-api": 0.99779,
+    "doctor-workspace": 0.99981,
+    "helixvm-web": 1.0,
+    "integrations-hub": 0.99881,
+    "platform": 0.99879
+   }
+  },
+  {
+   "month": "2026-12",
+   "label": "Dec",
+   "in_range": true,
+   "availability": 0.9998,
+   "services_meeting_slo": 5,
+   "incidents": 2,
+   "mttd_minutes": 5.2,
+   "by_service": {
+    "marketplace-api": 0.99941,
+    "doctor-workspace": 1.0,
+    "helixvm-web": 1.0,
+    "integrations-hub": 1.0,
+    "platform": 1.0
+   }
+  }
+ ],
+ "probes": [
+  {
+   "name": "EngineeringPulse API health",
+   "url": "http://127.0.0.1:8000/health",
+   "up": true,
+   "status_code": 200,
+   "latency_ms": 0.6,
+   "error": "",
+   "checked_at": "2026-12-21T13:54:20.871679Z"
+  },
+  {
+   "name": "EngineeringPulse API readiness",
+   "url": "http://127.0.0.1:8000/ready",
+   "up": true,
+   "status_code": 200,
+   "latency_ms": 0.2,
+   "error": "",
+   "checked_at": "2026-12-21T13:54:20.871895Z"
+  }
+ ],
+ "recent": [
+  {
+   "id": 46,
+   "title": "marketplace-api: regression after 2026.12.11-e2b6",
+   "service": "marketplace-api",
+   "severity": "sev3",
+   "opened_at": "2026-12-11T18:40:11.301327Z",
+   "resolved_at": "2026-12-11T21:00:21.805642Z",
+   "hours_open": 2.34,
+   "impact_minutes": 7.0,
+   "deploy": "2026.12.11-e2b6"
+  },
+  {
+   "id": 45,
+   "title": "marketplace-api: regression after 2026.12.09-3e94",
+   "service": "marketplace-api",
+   "severity": "sev3",
+   "opened_at": "2026-12-09T17:46:06.215785Z",
+   "resolved_at": "2026-12-09T21:15:24.844693Z",
+   "hours_open": 3.49,
+   "impact_minutes": 10.5,
+   "deploy": "2026.12.09-3e94"
+  },
+  {
+   "id": 44,
+   "title": "platform: regression after 2026.11.26-f090",
+   "service": "platform",
+   "severity": "sev2",
+   "opened_at": "2026-11-26T10:55:35.054837Z",
+   "resolved_at": "2026-11-26T13:47:40.937921Z",
+   "hours_open": 2.87,
+   "impact_minutes": 43.0,
+   "deploy": "2026.11.26-f090"
+  },
+  {
+   "id": 43,
+   "title": "marketplace-api: regression after 2026.11.25-f1ff",
+   "service": "marketplace-api",
+   "severity": "sev2",
+   "opened_at": "2026-11-25T11:44:47.642424Z",
+   "resolved_at": "2026-11-25T15:20:23.294361Z",
+   "hours_open": 3.59,
+   "impact_minutes": 53.9,
+   "deploy": "2026.11.25-f1ff"
+  },
+  {
+   "id": 42,
+   "title": "platform: regression after 2026.11.12-d081",
+   "service": "platform",
+   "severity": "sev3",
+   "opened_at": "2026-11-12T15:39:24.619066Z",
+   "resolved_at": "2026-11-12T18:40:03.667412Z",
+   "hours_open": 3.01,
+   "impact_minutes": 9.0,
+   "deploy": "2026.11.12-d081"
+  },
+  {
+   "id": 41,
+   "title": "doctor-workspace: regression after 2026.11.12-fa3d",
+   "service": "doctor-workspace",
+   "severity": "sev3",
+   "opened_at": "2026-11-12T10:54:45.297496Z",
+   "resolved_at": "2026-11-12T13:36:22.122628Z",
+   "hours_open": 2.69,
+   "impact_minutes": 8.1,
+   "deploy": "2026.11.12-fa3d"
+  },
+  {
+   "id": 39,
+   "title": "marketplace-api: regression after 2026.11.02-576d",
+   "service": "marketplace-api",
+   "severity": "sev2",
+   "opened_at": "2026-11-02T15:55:18.386463Z",
+   "resolved_at": "2026-11-02T18:42:13.226415Z",
+   "hours_open": 2.78,
+   "impact_minutes": 41.7,
+   "deploy": "2026.11.02-576d"
+  },
+  {
+   "id": 40,
+   "title": "integrations-hub: regression after 2026.11.02-eef6",
+   "service": "integrations-hub",
+   "severity": "sev2",
+   "opened_at": "2026-11-02T10:32:00.731454Z",
+   "resolved_at": "2026-11-02T13:57:58.304407Z",
+   "hours_open": 3.43,
+   "impact_minutes": 51.5,
+   "deploy": "2026.11.02-eef6"
+  },
+  {
+   "id": 37,
+   "title": "marketplace-api: regression after 2026.10.20-bc6a",
+   "service": "marketplace-api",
+   "severity": "sev3",
+   "opened_at": "2026-10-20T19:03:40.310141Z",
+   "resolved_at": "2026-10-20T21:28:22.675712Z",
+   "hours_open": 2.41,
+   "impact_minutes": 7.2,
+   "deploy": "2026.10.20-bc6a"
+  },
+  {
+   "id": 38,
+   "title": "doctor-workspace: regression after 2026.10.20-f445",
+   "service": "doctor-workspace",
+   "severity": "sev3",
+   "opened_at": "2026-10-20T09:37:02.946233Z",
+   "resolved_at": "2026-10-20T13:21:15.837355Z",
+   "hours_open": 3.74,
+   "impact_minutes": 11.2,
+   "deploy": "2026.10.20-f445"
+  }
+ ]
+}

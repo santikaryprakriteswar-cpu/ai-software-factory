@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UserPromptSubmit hook: record which DevPulse skill an engineer ran.
+"""UserPromptSubmit hook: record which EngineeringPulse skill an engineer ran.
 
 Feeds the Business Value screen (POST /ops/value/events). Never blocks the prompt:
 any failure (API down, bad input) is swallowed and the hook exits 0.

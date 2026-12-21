@@ -1,7 +1,7 @@
 # The AI software factory (Agent Trace tab)
 
 A multi-agent system built with **LangGraph** and **LangChain** that does engineering
-productivity, DevOps and QA work against the live platform, through the **DevPulse MCP
+productivity, DevOps and QA work against the live platform, through the **EngineeringPulse MCP
 server**, and records every step so it can be audited and costed.
 
 ## The graph
@@ -14,7 +14,7 @@ START → Supervisor ──(LangGraph Send, in parallel)──► Developer ─�
          + delegate)                                  DevOps ────┘     (eval: LLM-as-judge   budget spent
                                                          │              against the rubric)
                                                          ▼
-                                              DevPulse MCP server (stdio, 14 tools)
+                                              EngineeringPulse MCP server (stdio, 14 tools)
                                               live API · logs · DORA · backlog · code · tests
 ```
 

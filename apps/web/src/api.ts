@@ -1,4 +1,4 @@
-// Typed client for the DevPulse API. In dev, Vite proxies /api to FastAPI.
+// Typed client for the EngineeringPulse API. In dev, Vite proxies /api to FastAPI.
 const BASE = import.meta.env.VITE_API_BASE ?? "/api";
 
 export type TaskStatus = "todo" | "in_progress" | "in_review" | "done";
@@ -1171,4 +1171,164 @@ export interface AuditEntry {
 export const governance = {
   overview: () => request<Governance>("/governance"),
   audit: (kind?: string) => request<{ kind: string | null; events: AuditEntry[] }>(`/governance/audit${qs({ kind })}`),
+};
+
+// ---------------------------------------------------------------- uptime, observability, AI tooling
+export interface UptimeService {
+  service: string;
+  team: string;
+  customer_facing: boolean;
+  slo: number;
+  availability: number;
+  meets_slo: boolean;
+  impact_minutes: number;
+  budget_minutes: number;
+  budget_used: number | null;
+  incidents: number;
+  by_severity: Record<string, number>;
+  mttr_hours: number | null;
+  mttd_minutes: number | null;
+  mtbf_days: number | null;
+}
+
+export interface Probe {
+  name: string;
+  url: string;
+  up: boolean;
+  status_code: number | null;
+  latency_ms: number;
+  error: string;
+  checked_at: string;
+}
+
+export interface Uptime {
+  range: { key: string; from: string; to: string };
+  slo: number;
+  slo_internal: number;
+  source: string;
+  availability: number | null;
+  services: UptimeService[];
+  months: {
+    month: string;
+    label: string;
+    in_range: boolean;
+    availability: number | null;
+    services_meeting_slo: number;
+    incidents: number;
+    mttd_minutes: number | null;
+    by_service: Record<string, number>;
+  }[];
+  probes: Probe[];
+  recent: {
+    id: number;
+    title: string;
+    service: string;
+    severity: string;
+    opened_at: string;
+    resolved_at: string | null;
+    hours_open: number;
+    impact_minutes: number;
+    deploy: string | null;
+  }[];
+}
+
+export interface TraceSummary {
+  trace_id: string;
+  name: string;
+  kind: "http" | "agent";
+  start: string;
+  duration_ms: number;
+  spans: number;
+  db_spans: number;
+  llm_spans: number;
+  tool_spans: number;
+  status: "ok" | "error";
+  http_status: number | null;
+}
+
+export interface TraceDetail {
+  trace_id: string;
+  duration_ms: number;
+  spans: {
+    span_id: string;
+    parent_id: string | null;
+    name: string;
+    depth: number;
+    offset_ms: number;
+    duration_ms: number;
+    status: string;
+    attributes: Record<string, unknown>;
+  }[];
+}
+
+export interface Observability {
+  otel: { enabled: boolean; service_name: string; exporter: string | null; azure_monitor: boolean; buffered_spans: number };
+  stack: { name: string; role: string; url: string | null; up: boolean; detail: string }[];
+  signals: {
+    window_s: number;
+    requests: number;
+    rps: number;
+    error_rate: number;
+    p50_ms: number | null;
+    p95_ms: number | null;
+    routes: { route: string; requests: number; errors: number; p50_ms: number; p95_ms: number }[];
+  };
+  traces: TraceSummary[];
+  coverage: {
+    service: string;
+    logs: boolean;
+    metrics: boolean;
+    traces: boolean;
+    slo: boolean;
+    alerts: boolean;
+    runbook: boolean;
+    verified: boolean;
+    score: number;
+  }[];
+  months: { month: string; label: string; mttd_minutes: number | null; incidents: number; traces_cover: number | null; slo_cover: number | null }[];
+  mttd_before: number | null;
+  mttd_now: number | null;
+  grafana_url: string;
+  jaeger_url: string;
+}
+
+export interface ToolingTool {
+  id: string;
+  name: string;
+  vendor: string;
+  category: string;
+  status: "standard" | "pilot" | "evaluating" | "retired";
+  why: string;
+  retired?: string | null;
+  share_now: number | null;
+  share_jan: number | null;
+  cost_month_now: number | null;
+  cost_range: number;
+  hours_saved: number | null;
+  cost_per_hour_saved: number | null;
+  measured_runs: number;
+  measured_cost_usd: number;
+}
+
+export interface Tooling {
+  range: { key: string; from: string; to: string };
+  engineers: number;
+  tools: ToolingTool[];
+  months: (Record<string, number | string | boolean | null> & { month: string; label: string; in_range: boolean; total_cost: number })[];
+  principles: string[];
+  totals: {
+    cost_month_now: number;
+    cost_month_jan: number;
+    cost_range: number;
+    cost_per_engineer_month: number;
+    hours_saved: number;
+    value_per_dollar: number | null;
+  };
+}
+
+export const platform = {
+  uptime: (p: Params) => request<Uptime>(`/uptime${qs(p)}`),
+  observability: () => request<Observability>("/observability"),
+  trace: (id: string) => request<TraceDetail>(`/observability/traces/${id}`),
+  tooling: (p: Params) => request<Tooling>(`/insights/tooling${qs(p)}`),
 };

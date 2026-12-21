@@ -19,6 +19,15 @@ LATENCY = Histogram(
     ["method", "route"],
     buckets=(0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5),
 )
+# Agent factory: model tokens, cost and MCP tool calls (Grafana "AI agents" dashboard).
+AGENT_TOKENS = Counter(
+    "devpulse_agent_tokens_total", "Model tokens used by agents", ["provider", "model", "direction"]
+)
+AGENT_COST = Counter("devpulse_agent_cost_usd_total", "Model cost in USD", ["provider", "model"])
+AGENT_TOOL_CALLS = Counter(
+    "devpulse_agent_tool_calls_total", "MCP tool calls by agents", ["agent", "tool", "status"]
+)
+AGENT_RUNS = Counter("devpulse_agent_runs_total", "Finished agent runs", ["status"])
 
 
 def route_template(request: Request) -> str:

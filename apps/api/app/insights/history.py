@@ -111,7 +111,8 @@ def load_history(db: Session, seed: int = 7) -> dict:
                 n_pr += prs.make(db, dep, t, p, pos, cfr_by[ctype])
                 if fail:
                     rec = level(dl["recovery_hours"], p) * rng.lognormvariate(0, 0.25)
-                    opened = at + timedelta(minutes=rng.uniform(5, 40))
+                    detect = level(cfg["observability"]["detection_minutes"], p)
+                    opened = at + timedelta(minutes=detect * rng.uniform(0.3, 1.7))
                     db.add(
                         Incident(
                             title=f"{t['service']}: regression after {dep.version}",

@@ -132,8 +132,8 @@ def analyze(records: list[LogRecord]) -> dict:
 
 def _prompt(summary: dict, analysis: dict, sample: list[dict]) -> str:
     return (
-        "You are the on-call SRE for the DevPulse API. Using the metrics, findings and log sample "
-        "below, write a short incident read-out with: 1) Impact, 2) Most likely cause, "
+        "You are the on-call SRE for the EngineeringPulse API. Using the metrics, findings and "
+        "log sample below, write a short incident read-out with: 1) Impact, 2) Most likely cause, "
         "3) Next 3 diagnostic steps, 4) Mitigation. Be specific and terse. Do not invent data.\n\n"
         f"METRICS:\n{summary}\n\nFINDINGS:\n{analysis}\n\nLOG SAMPLE (latest errors):\n{sample}"
     )

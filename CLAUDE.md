@@ -1,6 +1,6 @@
-# DevPulse — guide for Claude
+# EngineeringPulse — guide for Claude
 
-DevPulse is the engineering intelligence platform for Cirventis (B2B medical-order
+EngineeringPulse is the engineering intelligence platform for Cirventis (B2B medical-order
 Marketplace, Cirventis Doctor) and HelixVM (B2C virtual care): AI-assisted engineering end to
 end, measured in business terms, plus a LangGraph agent factory.
 

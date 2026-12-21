@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create the DevPulse demo backlog in your Jira Cloud project.
+"""Create the EngineeringPulse demo backlog in your Jira Cloud project.
 
 Usage:
   cp .env.example .env    # set JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN, JIRA_PROJECT_KEY

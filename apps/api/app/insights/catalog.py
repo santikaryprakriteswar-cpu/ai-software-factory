@@ -1,5 +1,5 @@
 """Loads config/business_metrics.toml: the single source for every business and productivity
-number in DevPulse. Reloaded automatically when the file changes."""
+number in EngineeringPulse. Reloaded automatically when the file changes."""
 
 import calendar
 import tomllib

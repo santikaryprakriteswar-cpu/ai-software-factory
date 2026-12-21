@@ -7,7 +7,8 @@
                                                          goal met / budget spent -> report -> END
 
 * supervisor (reason): plans and delegates with structured output.
-* specialists (act): ReAct loops over MCP tools from the DevPulse MCP server (least privilege).
+* specialists (act): ReAct loops over MCP tools from the EngineeringPulse MCP server
+  (least privilege).
 * evaluator (eval): LLM-as-judge against the mission rubric; decides whether the goal is met.
 """
 

@@ -1,6 +1,6 @@
 # Runbook: high error rate / error-budget burn
 
-**Alert:** `DevPulseHighErrorBudgetBurn` · **Severity:** page · **Owner:** on-call
+**Alert:** `EngineeringPulseHighErrorBudgetBurn` · **Severity:** page · **Owner:** on-call
 
 ## 1. Confirm (2 min)
 - Operations screen or `curl -s localhost:8000/ops/summary | jq '.error_rate,.slo'`

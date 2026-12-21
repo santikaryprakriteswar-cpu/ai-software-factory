@@ -16,13 +16,20 @@ class Settings(BaseSettings):
     # Reads the repo-root .env first, then apps/api/.env; real env vars always win.
     model_config = SettingsConfigDict(env_file=(REPO_ROOT / ".env", ".env"), extra="ignore")
 
-    app_name: str = "DevPulse API"
+    app_name: str = "EngineeringPulse API"
     environment: str = "local"
     database_url: str = "sqlite:///./devpulse.db"
     cors_origins: str = "http://localhost:5173"
 
     # Shared secret Jira sends in the X-Webhook-Secret header (configure in Jira webhook settings).
     jira_webhook_secret: str = ""
+
+    # OpenTelemetry (app.telemetry). Blank endpoint = traces stay in the in-app view only.
+    otel_service_name: str = "engineeringpulse-api"
+    otel_exporter_otlp_endpoint: str = ""
+    otel_sdk_disabled: bool = False
+    # Azure Monitor / Application Insights: the resource's connection string (Overview blade).
+    applicationinsights_connection_string: str = ""
 
     # Chaos / incident-drill controls (SRE demos). Off by default.
     chaos_enabled: bool = False

@@ -1,6 +1,6 @@
-# DevPulse: engineering intelligence for Cirventis and HelixVM
+# EngineeringPulse: engineering intelligence for Cirventis and HelixVM
 
-DevPulse shows **how AI-assisted engineering raises productivity and how to prove it in
+EngineeringPulse shows **how AI-assisted engineering raises productivity and how to prove it in
 business terms**, running across Cirventis (the B2B medical-order Marketplace and the
 Cirventis Doctor physician network) and HelixVM (B2C virtual urgent and primary care). It
 covers feature work, bug fixing, testing, code review, DevOps, SRE and Jira, measures the
@@ -21,6 +21,9 @@ business KPIs**, and runs a **LangGraph multi-agent software factory** with full
 | **Code Flow** | "Faster, but breaking more?": AI adoption against change fail rate, rework and PR size, plus PR flow (cycle time split into coding, waiting for review, review and merge to production; PR size; time to first review) |
 | **Release Flow** | Kanban flow for sustaining, the PI release train (12-week PIs, release on demand) for cross-product releases, a promotion pipeline with gates, release readiness, and a GxP validation evidence pack per release (traceability matrix, downloadable report) |
 | **Delivery (DORA)** | The four keys month by month against the DORA clusters, plus a *Live from GitHub* panel: the four keys and their tiers computed from the connected repo's Actions runs, PRs and incident issues |
+| **AI Tooling** | The AI tooling strategy: Claude Code as the standard, Claude on Bedrock for pipeline agents, Codex in pilot, open-weight models for evaluation, Copilot retired; adoption, cost per tool and value per dollar |
+| **Uptime** | Availability per service against its SLO, error budgets, time to detect / restore, live probes of the health endpoints |
+| **Observability** | OpenTelemetry traces (requests, SQL, outbound calls, agent steps), Prometheus metrics, Grafana dashboards, Jaeger or Azure Monitor export; telemetry coverage by service |
 | **Reliability (SRE)** · **Log Analyzer** | Live SLOs, error-budget burn, incident drill, log clustering and a Claude read-out |
 | **Engineering Backlog** | Jira-synced board the engineers and agents work from |
 
@@ -96,6 +99,8 @@ Full stack with Postgres + Prometheus: `make up` (web on :8080, Prometheus on :9
   confirm, and how each number is measured.
 - **[docs/AGENT_FACTORY.md](docs/AGENT_FACTORY.md)**: the LangGraph multi-agent system,
   its reason → act → evaluate loop, MCP tools and tracing.
+- **[docs/OBSERVABILITY.md](docs/OBSERVABILITY.md)**: OpenTelemetry + Prometheus + Grafana,
+  Azure Monitor, the Uptime and Observability tabs.
 - **[docs/GOVERNANCE.md](docs/GOVERNANCE.md)**: AI governance: owners, controls, model
   registry, audit log and the talk track.
 - **[docs/CODE_FLOW.md](docs/CODE_FLOW.md)**: PR flow, the "faster but breaking more?" check,

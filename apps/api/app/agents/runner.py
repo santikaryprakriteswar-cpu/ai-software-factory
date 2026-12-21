@@ -1,4 +1,4 @@
-"""Runs a mission: opens an MCP session to the DevPulse MCP server, loads its tools into
+"""Runs a mission: opens an MCP session to the EngineeringPulse MCP server, loads its tools into
 LangChain, builds the LangGraph factory and executes it in a background thread."""
 
 import asyncio
@@ -19,6 +19,7 @@ from langchain_core.tools import BaseTool
 from sqlalchemy import select
 
 from app import db as dbmod
+from app import telemetry
 from app.agents import llm as L
 from app.agents.graph import build_graph
 from app.agents.missions import Mission
@@ -62,7 +63,7 @@ async def _with_tools(fn: Callable[[list[BaseTool]], Awaitable[dict]], tracer: T
 
     client = MultiServerMCPClient(mcp_config())
     stack = AsyncExitStack()
-    tracer.step("Starting the DevPulse MCP server")
+    tracer.step("Starting the EngineeringPulse MCP server")
     # One MCP session (one server process) for the whole run.
     session = await asyncio.wait_for(stack.enter_async_context(client.session("devpulse")), 60)
     try:
@@ -154,6 +155,8 @@ async def _run(run_id: int, mission: Mission, models: ModelPlan, tracer: Tracer)
 
 async def execute(run_id: int, mission: Mission, models: ModelPlan) -> None:
     tracer = Tracer(run_id)
+    tracer.provider = models.provider
+    tracer.otel_root = telemetry.start_run_span(run_id, mission.id, models.provider, models.choice)
     tracer.update_run(status="running", current_step="Starting")
     tracer.span(
         "node",

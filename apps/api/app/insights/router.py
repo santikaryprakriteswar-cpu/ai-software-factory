@@ -11,6 +11,7 @@ from app.insights import business, catalog
 from app.insights import engine as E
 from app.insights import flow as FL
 from app.insights import investment as INV
+from app.insights import tooling as TL
 from app.ops import dora as D
 from app.ops.dora_router import _dt, _load, _team, delivery
 from app.ops.router import value_report
@@ -372,4 +373,19 @@ def code_flow(
             }
             for p in recent
         ],
+    }
+
+
+@router.get("/tooling")
+def tooling(
+    range: str = Query(default=E.DEFAULT_RANGE),  # noqa: A002
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """AI tooling strategy: each tool's status, adoption, cost by month and return."""
+    tl = catalog.timeline()
+    start, end = E.range_bounds(range, tl)
+    val = value_report(range=range, team=None, lens="engineering")
+    return {
+        "range": {"key": range, "from": start.isoformat(), "to": end.isoformat()},
+        **TL.build(db, val, start),
     }

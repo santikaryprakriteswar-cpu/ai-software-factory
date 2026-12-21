@@ -1,6 +1,6 @@
 # Running the agent lifecycle on Amazon Bedrock
 
-DevPulse works with either the Claude API or **Amazon Bedrock**. Moving to Bedrock keeps
+EngineeringPulse works with either the Claude API or **Amazon Bedrock**. Moving to Bedrock keeps
 inference, billing, IAM, logging and guardrails inside your AWS account. This guide covers every
 stage of the agent lifecycle.
 
@@ -102,8 +102,8 @@ Graduate a proven workflow (e.g. `/incident-triage`) into a **headless agent**:
   this repo's `sre-oncall` subagent prompt and the **devpulse MCP server** as its toolset.
 - Deploy to **Amazon Bedrock AgentCore Runtime** (serverless, framework-agnostic, session
   isolation, observability). Trigger it from CloudWatch alarms / the Prometheus
-  `DevPulseHighErrorBudgetBurn` alert via EventBridge.
-- Expose DevPulse tools to it through **AgentCore Gateway** (or run the MCP server alongside).
+  `EngineeringPulseHighErrorBudgetBurn` alert via EventBridge.
+- Expose EngineeringPulse tools to it through **AgentCore Gateway** (or run the MCP server alongside).
 - Keep a human approval step for mitigations (same policy as `.claude/settings.json`'s `ask` list).
 
 Suggested lifecycle gates for every agent:
@@ -113,7 +113,7 @@ guardrails, cost budget` → `quarterly review against DORA/value KPIs`.
 
 ## 5. Govern & measure
 - **Identity**: IAM roles per stage; engineers via IAM Identity Center; CI via OIDC.
-- **Audit**: CloudTrail for every Bedrock invocation, plus the DevPulse value-event log of
+- **Audit**: CloudTrail for every Bedrock invocation, plus the EngineeringPulse value-event log of
   which skill ran on which ticket.
 - **Safety**: Bedrock Guardrails, model allowlists (`availableModels` +
   `enforceAvailableModels` in managed settings), Claude Code permission rules and hooks.

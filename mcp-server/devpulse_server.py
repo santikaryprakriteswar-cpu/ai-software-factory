@@ -1,7 +1,7 @@
-"""DevPulse MCP server: gives Claude Code first-class tools over live engineering data.
+"""EngineeringPulse MCP server: gives Claude Code first-class tools over live engineering data.
 
 Registered in .mcp.json as "devpulse". Requires the API running (make api or make up).
-Tools are thin wrappers over the DevPulse REST API so the same data backs the UI and Claude.
+Tools are thin wrappers over the EngineeringPulse REST API so the same data backs the UI and Claude.
 
 Used by Claude Code (.mcp.json) and by the LangGraph software factory (app/agents), so humans
 and agents share the same tools.

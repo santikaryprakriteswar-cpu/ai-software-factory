@@ -58,7 +58,7 @@ and appears on the tab without a restart.
 - The **code** in bug-localization and test-gaps is quoted from this repository, and the bugs
   are the real defects planted in it (HVM-1412 overlaps, HVM-1418 age_on, …).
 - The **Jira story texts, alerts, release candidates and agent reports** were written for
-  DevPulse, modeled on HelixVM and Cirventis Marketplace workflows. They are not exported from
+  EngineeringPulse, modeled on HelixVM and Cirventis Marketplace workflows. They are not exported from
   Cirventis' Jira, PagerDuty or CI.
 - The **golden labels** (including the human pass/fail grades in judge calibration) were set by
   the author with a written rationale per case, not by a panel of Cirventis engineers.

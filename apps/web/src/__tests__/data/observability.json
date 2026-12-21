@@ -1,0 +1,320 @@
+{
+ "otel": {
+  "enabled": true,
+  "service_name": "engineeringpulse-api",
+  "exporter": null,
+  "azure_monitor": false,
+  "buffered_spans": 88
+ },
+ "stack": [
+  {
+   "name": "OpenTelemetry SDK",
+   "role": "Traces from every API request, database query, outbound call and agent step",
+   "url": null,
+   "up": true,
+   "detail": "service engineeringpulse-api: in-app view only"
+  },
+  {
+   "name": "Prometheus /metrics",
+   "role": "RED metrics for the API plus agent tokens, cost and tool calls",
+   "url": "/metrics",
+   "up": true,
+   "detail": "devpulse_http_* and devpulse_agent_* series"
+  },
+  {
+   "name": "Prometheus",
+   "role": "Metrics store, SLO alert rules",
+   "url": "http://127.0.0.1:9090",
+   "up": true,
+   "detail": "reachable"
+  },
+  {
+   "name": "Grafana",
+   "role": "Dashboards over Prometheus and traces",
+   "url": "http://127.0.0.1:3000",
+   "up": true,
+   "detail": "reachable"
+  },
+  {
+   "name": "Jaeger",
+   "role": "Trace viewer (OTLP receiver)",
+   "url": "http://127.0.0.1:16686",
+   "up": false,
+   "detail": "not running: docker compose --profile observability up"
+  }
+ ],
+ "signals": {
+  "window_s": 900,
+  "requests": 2,
+  "rps": 0.0,
+  "error_rate": 0.0,
+  "p50_ms": 6.6,
+  "p95_ms": 26.2,
+  "routes": [
+   {
+    "route": "/tasks",
+    "requests": 1,
+    "errors": 0,
+    "p50_ms": 6.6,
+    "p95_ms": 6.6
+   },
+   {
+    "route": "/release/flow",
+    "requests": 1,
+    "errors": 0,
+    "p50_ms": 26.2,
+    "p95_ms": 26.2
+   }
+  ]
+ },
+ "traces": [
+  {
+   "trace_id": "ea2efe160e0f2a18a833652dbd417daa",
+   "name": "GET /uptime",
+   "kind": "http",
+   "start": "2026-12-21T13:54:20.877303+00:00",
+   "duration_ms": 8.98,
+   "spans": 14,
+   "db_spans": 13,
+   "llm_spans": 0,
+   "tool_spans": 0,
+   "status": "ok",
+   "http_status": 200
+  },
+  {
+   "trace_id": "a8517996f302d810f898e10b318c3823",
+   "name": "GET /uptime",
+   "kind": "http",
+   "start": "2026-12-21T13:54:20.860334+00:00",
+   "duration_ms": 12.89,
+   "spans": 14,
+   "db_spans": 13,
+   "llm_spans": 0,
+   "tool_spans": 0,
+   "status": "ok",
+   "http_status": 200
+  },
+  {
+   "trace_id": "3b81a808cf9ba7cc815301165f4e234e",
+   "name": "GET /release/flow",
+   "kind": "http",
+   "start": "2026-12-21T13:54:20.827339+00:00",
+   "duration_ms": 27.95,
+   "spans": 11,
+   "db_spans": 10,
+   "llm_spans": 0,
+   "tool_spans": 0,
+   "status": "ok",
+   "http_status": 200
+  },
+  {
+   "trace_id": "81b6af05fb4d8f3aeaa6e4f6fa4d5472",
+   "name": "GET /ops/dora",
+   "kind": "http",
+   "start": "2026-12-21T13:54:20.800741+00:00",
+   "duration_ms": 15.41,
+   "spans": 4,
+   "db_spans": 3,
+   "llm_spans": 0,
+   "tool_spans": 0,
+   "status": "ok",
+   "http_status": 200
+  },
+  {
+   "trace_id": "f5fd19d020349db7c9a05b4d21f7613e",
+   "name": "GET /insights/overview",
+   "kind": "http",
+   "start": "2026-12-21T13:54:20.489568+00:00",
+   "duration_ms": 307.73,
+   "spans": 43,
+   "db_spans": 42,
+   "llm_spans": 0,
+   "tool_spans": 0,
+   "status": "ok",
+   "http_status": 200
+  },
+  {
+   "trace_id": "42d181ef98d3682ba8acd2e78e1dd24e",
+   "name": "GET /tasks",
+   "kind": "http",
+   "start": "2026-12-21T13:54:20.469361+00:00",
+   "duration_ms": 8.4,
+   "spans": 2,
+   "db_spans": 1,
+   "llm_spans": 0,
+   "tool_spans": 0,
+   "status": "ok",
+   "http_status": 200
+  }
+ ],
+ "coverage": [
+  {
+   "service": "engineeringpulse-api",
+   "logs": true,
+   "metrics": true,
+   "traces": true,
+   "slo": true,
+   "alerts": true,
+   "runbook": true,
+   "verified": true,
+   "score": 1.0
+  },
+  {
+   "service": "marketplace-api",
+   "logs": true,
+   "metrics": true,
+   "traces": true,
+   "slo": true,
+   "alerts": true,
+   "runbook": true,
+   "verified": false,
+   "score": 1.0
+  },
+  {
+   "service": "doctor-workspace",
+   "logs": true,
+   "metrics": true,
+   "traces": true,
+   "slo": true,
+   "alerts": true,
+   "runbook": true,
+   "verified": false,
+   "score": 1.0
+  },
+  {
+   "service": "helixvm-web",
+   "logs": true,
+   "metrics": true,
+   "traces": true,
+   "slo": true,
+   "alerts": true,
+   "runbook": false,
+   "verified": false,
+   "score": 0.83
+  },
+  {
+   "service": "integrations-hub",
+   "logs": true,
+   "metrics": true,
+   "traces": false,
+   "slo": true,
+   "alerts": true,
+   "runbook": false,
+   "verified": false,
+   "score": 0.67
+  },
+  {
+   "service": "platform",
+   "logs": true,
+   "metrics": true,
+   "traces": true,
+   "slo": false,
+   "alerts": true,
+   "runbook": true,
+   "verified": false,
+   "score": 0.83
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-01",
+   "label": "Jan",
+   "mttd_minutes": 49.3,
+   "incidents": 2,
+   "traces_cover": 0.0,
+   "slo_cover": 0.2
+  },
+  {
+   "month": "2026-02",
+   "label": "Feb",
+   "mttd_minutes": 86.2,
+   "incidents": 3,
+   "traces_cover": 0.0,
+   "slo_cover": 0.2
+  },
+  {
+   "month": "2026-03",
+   "label": "Mar",
+   "mttd_minutes": 48.7,
+   "incidents": 3,
+   "traces_cover": 0.2,
+   "slo_cover": 0.4
+  },
+  {
+   "month": "2026-04",
+   "label": "Apr",
+   "mttd_minutes": 41.6,
+   "incidents": 4,
+   "traces_cover": 0.2,
+   "slo_cover": 0.6
+  },
+  {
+   "month": "2026-05",
+   "label": "May",
+   "mttd_minutes": 38.8,
+   "incidents": 5,
+   "traces_cover": 0.4,
+   "slo_cover": 0.6
+  },
+  {
+   "month": "2026-06",
+   "label": "Jun",
+   "mttd_minutes": 33.0,
+   "incidents": 4,
+   "traces_cover": 0.4,
+   "slo_cover": 0.8
+  },
+  {
+   "month": "2026-07",
+   "label": "Jul",
+   "mttd_minutes": 21.5,
+   "incidents": 5,
+   "traces_cover": 0.6,
+   "slo_cover": 0.8
+  },
+  {
+   "month": "2026-08",
+   "label": "Aug",
+   "mttd_minutes": 22.7,
+   "incidents": 4,
+   "traces_cover": 0.6,
+   "slo_cover": 0.8
+  },
+  {
+   "month": "2026-09",
+   "label": "Sep",
+   "mttd_minutes": 12.6,
+   "incidents": 4,
+   "traces_cover": 0.8,
+   "slo_cover": 0.8
+  },
+  {
+   "month": "2026-10",
+   "label": "Oct",
+   "mttd_minutes": 11.8,
+   "incidents": 4,
+   "traces_cover": 0.8,
+   "slo_cover": 0.8
+  },
+  {
+   "month": "2026-11",
+   "label": "Nov",
+   "mttd_minutes": 10.7,
+   "incidents": 6,
+   "traces_cover": 0.8,
+   "slo_cover": 0.8
+  },
+  {
+   "month": "2026-12",
+   "label": "Dec",
+   "mttd_minutes": 5.2,
+   "incidents": 2,
+   "traces_cover": 0.8,
+   "slo_cover": 0.8
+  }
+ ],
+ "mttd_before": 49.3,
+ "mttd_now": 5.2,
+ "grafana_url": "http://127.0.0.1:3000",
+ "jaeger_url": "http://127.0.0.1:16686"
+}

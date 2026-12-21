@@ -1,4 +1,4 @@
-"""Inbound Jira webhook: mirrors Jira issues into DevPulse tasks.
+"""Inbound Jira webhook: mirrors Jira issues into EngineeringPulse tasks.
 
 Configure in Jira: Settings -> System -> WebHooks
   URL:    https://<api-host>/integrations/jira/webhook
@@ -19,9 +19,9 @@ from app.db import get_db
 
 router = APIRouter(prefix="/integrations/jira", tags=["integrations"])
 
-# Jira status category key -> DevPulse task status
+# Jira status category key -> EngineeringPulse task status
 STATUS_MAP = {"new": "todo", "indeterminate": "in_progress", "done": "done"}
-# Jira priority name -> DevPulse priority
+# Jira priority name -> EngineeringPulse priority
 PRIORITY_MAP = {
     "highest": "critical",
     "high": "high",
