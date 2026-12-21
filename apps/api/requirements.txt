@@ -17,7 +17,7 @@ httpx==0.29.0               # HTTP client (GitHub, Anthropic API, MCP server)
 prometheus-client==0.27.0   # /metrics endpoint for SRE dashboards
 # Observability: OpenTelemetry traces for the API, database, outbound calls and agent runs.
 # Versions match what the Azure Monitor exporter supports, so all of them install together.
-opentelemetry-sdk==1.45.3
+opentelemetry-sdk==1.46.2
 opentelemetry-exporter-otlp-proto-http==1.45.3   # Jaeger, Grafana Tempo, Datadog, Honeycomb ...
 opentelemetry-instrumentation-fastapi==0.66b3
 opentelemetry-instrumentation-httpx==0.66b3
