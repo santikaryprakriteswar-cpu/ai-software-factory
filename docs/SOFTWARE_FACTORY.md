@@ -41,7 +41,7 @@ Jira story ──► Requirements agent ──► [ person signs off the spec ] 
 | Architecture | Files to change, API contract, data changes, one test per scenario | list, read, search the repo |
 | Coding | The change on the `factory/` branch | read, search, write, edit, run tests, run lint |
 | Test | One test per scenario, docstring starts with its scenario id | same as coding |
-| Reviewer | Verdict and findings (blocker, major, minor, nit) | none: reads the diff, spec, design, rules, results |
+| Reviewer | Verdict and findings (blocker, major, minor, nit). Gets the diff, spec, design, rules, the factory's test output and, for bugs, the red run | list, read, search the repo (read-only) |
 | PR | Title and summary; the factory adds the evidence tables | git commit and push, GitHub PR |
 | CI | Waits for GitHub Actions; sends a red build back once | GitHub Actions runs and job logs, Jira |
 
@@ -84,6 +84,14 @@ The Jira story gets the same scenario → test list. Together with the Release F
 this gives story → requirement → test → PR → CI → release traceability without anyone writing it
 by hand.
 
+## What the PR carries
+
+The PR description follows `.github/pull_request_template.md` (Jira, What & why, How tested, AI
+assistance ticked for the software factory) and adds: who signed off the spec, the scenario →
+test table, test and lint results, for a bug the red run output and the commit that holds the
+failing test, the reviewer's findings, the design and the models used. The project key comes
+from the ticket (`JIRA_PROJECT_KEY`), so `ASF-2` is as valid as `HVM-1412`.
+
 ## The demo bug
 
 A real telehealth defect in this repo: the conflict check treats a visit that starts exactly
@@ -114,7 +122,9 @@ AC-4 A cancelled visit never blocks a new booking.
 
 AC-1 and AC-2 fail on today's code; AC-3 and AC-4 guard behaviour that must not change. The
 same defect is what the Agent Trace mission *fix-scheduling-bug* analyses (it only proposes a
-patch). Once the factory's PR is merged, that mission will find the bug already fixed.
+patch). Once the factory's PR is merged, that mission will find the bug already fixed. The
+golden eval case BL-01 quotes the code as it was (`evals/snapshots/BL-01/`), so the Evaluation
+datasets and their tests are not affected by the fix.
 
 ## Jira access modes
 

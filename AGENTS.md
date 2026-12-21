@@ -39,12 +39,15 @@ end, measured in business terms, plus a LangGraph agent factory.
 - API changes: update `schemas.py` and `apps/web/src/api.ts` types together.
 - Python: ruff (line length 100), type hints everywhere, `mypy app` must pass.
 - TypeScript: strict mode, no `any`, accessible markup (labels, roles) so tests can query by role.
-- Small PRs. Branch name and PR title must contain the Jira key, e.g. `HVM-1412-fix-back-to-back`.
-- Commit style: `HVM-1412: allow back-to-back visits` (imperative, Jira key first).
+- Small PRs. Branch name and PR title must contain the Jira key, e.g. `HVM-1412-fix-back-to-back`
+  (the prefix is your `JIRA_PROJECT_KEY`: DP, HVM, ASF, ... are all valid).
+- Commit style: `HVM-1412: allow back-to-back visits` (imperative, Jira key first, any project key).
 - Metrics: never hard-code a business or productivity number in code; add it to
   `config/business_metrics.toml` with a source tag and list it in docs/METRICS_CONFIG.md.
-- AI-assisted PRs: tick "AI assistance" in the PR template and name the tool (Claude Code or
-  Codex), so EngineeringPulse can compare tools on the same DORA and rework metrics.
+- AI-assisted PRs: tick "AI assistance" in the PR template and name the tool (Claude Code,
+  Codex or the EngineeringPulse software factory), so EngineeringPulse can compare tools on the same DORA and rework metrics.
+- Golden eval datasets (`evals/datasets`) are frozen snapshots: a case that quotes code quotes it
+  as it was (`evals/snapshots/<case>/`). Fixing a demo bug never means editing a golden case.
 - Agents: specialists get least-privilege MCP tools (`app/agents/missions.py`) and never
   edit files; tests use `llm.MODEL_OVERRIDE` and `runner.TOOLS_OVERRIDE`, never the network.
 
@@ -56,7 +59,8 @@ end, measured in business terms, plus a LangGraph agent factory.
 - Don't edit `.env`, lockfiles by hand, or `.github/workflows/*` without being asked.
 
 ## Jira
-- Project key: `DP` (override with `JIRA_PROJECT_KEY`). Read the ticket before starting work (Atlassian MCP
+- Project key: whatever `JIRA_PROJECT_KEY` says (`DP` in the sample backlog, `HVM` or `ASF` on real
+  sites). Any key from that project is valid in branches, PR titles, commits and test docstrings. Read the ticket before starting work (Atlassian MCP
   server, or the Jira extension in VS Code), and comment/transition it when done.
 - Labels drive business KPIs: `onboarding` (customer onboarding work), `ai-assisted`.
 

@@ -66,7 +66,7 @@ FACTORY_TOOLS: dict[str, tuple[str, ...]] = {
         "run_tests",
         "run_lint",
     ),
-    "reviewer": (),
+    "reviewer": ("list_files", "read_file", "search_code"),
     "pr": (),
     "ci": (),
 }

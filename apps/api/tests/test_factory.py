@@ -118,6 +118,7 @@ def _script() -> dict[str, list]:
             "No changes needed.",
         ],
         "reviewer": [
+            "Read scheduling and the tests; one finding.",
             {
                 "verdict": "request_changes",
                 "summary": "Message unclear",
@@ -129,6 +130,7 @@ def _script() -> dict[str, list]:
                     }
                 ],
             },
+            "Looks good now.",
             {"verdict": "approve", "summary": "Good", "findings": []},
         ],
         "pr": [{"title": "Add visit length rule", "summary": "- Adds visit_minutes()"}],
@@ -679,7 +681,7 @@ def test_bug_is_reproduced_with_a_failing_test_before_the_fix(client, factory):
         ),
         "Removed the off-by-one.",
     ]
-    q["reviewer"] = [q["reviewer"][1]]
+    q["reviewer"] = q["reviewer"][2:]
     fid = client.post(
         "/factory/runs",
         json={"issue_key": "HVM-7", "provider": "anthropic", "model": "mix", "push": False},

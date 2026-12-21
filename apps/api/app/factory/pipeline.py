@@ -382,9 +382,24 @@ def pr_body(
         )
     elif repro:
         repro_line = "- Bug reproduced first: **no** regression test failed before the fix\n"
-    return f"""Implements [{story["key"]}]({story.get("url", "")}): {story["summary"]}
+    red = ""
+    if repro and repro.get("reproduced"):
+        red = (
+            "\n<details><summary>Red run: the regression tests on the unfixed code</summary>"
+            f"\n\n```\n{repro['tests'].get('output_tail', '')[-3000:]}\n```\n</details>\n"
+        )
+    return f"""## Jira
+[{story["key"]}]({story.get("url", "")}): {story["summary"]}
 
+## What & why
 {text.summary}
+
+## How tested
+- [x] Unit tests added/updated (one per acceptance criterion, table below)
+- [x] pytest, ruff, ruff format and mypy run by the factory on this branch (see Evidence)
+
+## AI assistance
+- [x] EngineeringPulse software factory (run #{run.id}; models listed under Agents)
 
 ## Status
 {status}
@@ -400,7 +415,7 @@ Spec signed off by {signed}.
 {repro_line}- Tests (pytest, JUnit counts): {counts}
 - ruff: {ok("ruff")} · format: {ok("format")} · mypy: {ok("mypy")}
 - Review rounds: {len(art["rounds"])} · reviewer verdict: **{review["verdict"]}**
-
+{red}
 ### Reviewer findings
 {findings}
 
@@ -431,7 +446,28 @@ def build_pipeline(ctx: Ctx) -> Any:
     run0 = store.get(ctx.run_id)
     assert run0 is not None
     key, push = run0.issue_key, run0.push
-    rules = _read(Path(REPO_ROOT) / "AGENTS.md", 12000)
+    prefix = key.split("-")[0]
+    rules = _read(Path(REPO_ROOT) / "AGENTS.md", 12000) + (
+        f"\n\nFor this run: the Jira project key is {prefix} (JIRA_PROJECT_KEY), so {key} is "
+        f"the valid key for branch, PR title, commits and test docstrings. The factory names "
+        f"the branch and the PR title with it and ticks the PR template's AI-assistance box."
+    )
+
+    def repro_text(art: dict[str, Any]) -> str:
+        """The factory's red-before-green evidence, for the coder and the reviewer."""
+        r = art.get("reproduce")
+        if not r:
+            return ""
+        if not r.get("reproduced"):
+            return "Bug reproduction: the regression tests did NOT fail on the unfixed code."
+        return (
+            "Bug reproduction (done by the factory, test-first rule): the test agent wrote the "
+            f"regression tests before any fix and committed them as {r['commit'][:7]}. The "
+            "factory ran pytest on the UNFIXED code and these failed: "
+            f"{', '.join(r['failing_before_fix'])}.\nRed run output (tail):\n"
+            f"{r['tests'].get('output_tail', '')[-2500:]}\nThe tests were written by the test "
+            "agent; by design the coding agent changes application code only."
+        )
 
     async def architecture(state: BuildState) -> dict:
         ctx.begin("architecture")
@@ -540,9 +576,9 @@ def build_pipeline(ctx: Ctx) -> Any:
         repro = art.get("reproduce")
         if repro and repro.get("reproduced"):
             task += (
-                "\n\nThis is a bug. These regression tests fail on the current code and must "
-                f"pass after your fix: {', '.join(repro['failing_before_fix'])}. Fix the "
-                "application code; do not change or weaken those tests."
+                "\n\n" + repro_text(art) + "\nYour job: fix the application code so those "
+                "tests pass. Do not add, change or weaken tests, and do not try to re-run the "
+                "red phase: the factory already recorded it."
             )
         if fb:
             task += f"\n\nThe change was sent back. Fix this first:\n{fb}"
@@ -616,19 +652,33 @@ def build_pipeline(ctx: Ctx) -> Any:
         art = ctx.art()
         cur = art["rounds"][-1]
         diff = await blocking(ctx.tracer, ws.diff)
+        brief = (
+            f"Story {key}. Spec:\n{_spec_text(art['spec'])}\n\nDesign:\n"
+            f"{_design_text(art['design'])}\n\nRepository rules:\n{rules}\n\n"
+            f"{repro_text(art)}\n\nFactory test run after the fix: "
+            f"{cur['tests'].get('summary')}\nFailing tests: {cur['tests'].get('failing')}\n"
+            f"Output tail:\n{cur['tests'].get('output_tail', '')[-2000:]}\nLint: "
+            f"{json.dumps(cur['lint'])[:3000]}\nTraceability: {json.dumps(cur['traceability'])}"
+            f"\nBranch: {ws.branch}\n\nDiff against {ws.base_sha[:7]}:\n{diff[:60000]}"
+        )
+        notes = await ctx.react(
+            "reviewer",
+            "You are the reviewer agent: a senior engineer doing a pull request review. Read "
+            "the code around the change before you judge it (read_file, search_code): check "
+            "that endpoints, helpers and filters the tests rely on exist, and whether a failing "
+            "test is caused by this change or is unrelated. Do not ask for evidence the brief "
+            "already gives you. End with your review notes.",
+            brief,
+        )
         rv: Review = await ctx.structured(
             "reviewer",
             Review,
-            "You are the reviewer agent: a senior engineer doing a pull request review. Check "
-            "the diff against the spec, the design and the repository rules: correctness, "
-            "every scenario implemented and tested, error handling, security, no unrelated "
-            "changes, style. 'blocker' and 'major' findings must be fixed before the PR. "
-            "Approve only if you would merge it yourself.",
-            f"Spec:\n{_spec_text(art['spec'])}\n\nDesign:\n{_design_text(art['design'])}\n\n"
-            f"Repository rules:\n{rules}\n\nTest run: {cur['tests'].get('summary')}\n"
-            f"Failing tests: {cur['tests'].get('failing')}\nLint: "
-            f"{json.dumps(cur['lint'])[:3000]}\nTraceability: {json.dumps(cur['traceability'])}"
-            f"\n\nDiff:\n{diff[:60000]}",
+            "Turn your review notes into the structured review. Check the diff against the "
+            "spec, the design and the repository rules: correctness, every scenario "
+            "implemented and tested, error handling, security, no unrelated changes, style. "
+            "'blocker' and 'major' findings must be fixed before the PR. Approve only if you "
+            "would merge it yourself.",
+            f"{brief[:40000]}\n\nYour review notes:\n{notes}",
         )
         repro = art.get("reproduce") if is_bug() else None
         ok, reasons = gate(cur["tests"], cur["lint"], cur["traceability"], rv.model_dump(), repro)

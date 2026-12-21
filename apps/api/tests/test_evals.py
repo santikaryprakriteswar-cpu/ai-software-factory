@@ -80,14 +80,21 @@ def test_golden_datasets_load_and_are_viewable(client):
 
 
 def test_bug_localization_cases_quote_the_real_code():
+    """Golden cases are frozen snapshots: BL-01 quotes scheduling.py as it was when the bug was
+    reported (evals/snapshots/BL-01). Fixing the bug in the app must not break the dataset."""
     from pathlib import Path
 
     from app.config import REPO_ROOT
 
-    real = (Path(REPO_ROOT) / "apps/api/app/services/scheduling.py").read_text()
+    line = "return existing.start_time <= end and start <= existing.end_time"
+    snapshot = (Path(REPO_ROOT) / "evals/snapshots/BL-01/scheduling.py").read_text()
     case = D.get("bug-localization")["cases"][0]
-    assert "return existing.start_time <= end and start <= existing.end_time" in real
-    assert "return existing.start_time <= end and start <= existing.end_time" in case["input"]
+    assert case["id"] == "BL-01"
+    assert line in snapshot and line in case["input"]
+    # Every function the case quotes is in the snapshot, verbatim.
+    for block in case["input"].split("```python\n")[1:]:
+        first = block.split("\n")[0]
+        assert first in snapshot
 
 
 def test_confusion_metrics():

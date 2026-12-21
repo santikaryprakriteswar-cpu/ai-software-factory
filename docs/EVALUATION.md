@@ -66,3 +66,12 @@ and appears on the tab without a restart.
   incidents (sanitised, no PHI), and have two engineers grade the judge-calibration reports.
   Bump `version` when you change a file; the hash changes on its own.
 - The screenshot above was taken with a scripted grader to show layout; it is not a model result.
+
+## Frozen snapshots
+
+A golden case is a snapshot in time. When a case quotes code (BL-01 quotes
+`scheduling.overlaps` with the back-to-back bug), the code as it was is kept in
+`evals/snapshots/<case>/` and the test checks the quote against that copy, not against today's
+code. Fixing the bug in the app therefore never breaks the dataset; to change a case, publish a
+new dataset version instead.
+
