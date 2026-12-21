@@ -43,21 +43,21 @@ regions = [
 # ---------------------------------------------------------------------------------------------
 [curves]
 #                     Jan    Feb    Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
-ai_adoption       = [0.12,  0.21,  0.50, 0.64, 0.76, 0.82, 0.86, 0.88, 0.90, 0.91, 0.92, 0.93]  # share of engineers using Claude Code weekly
-engineering_impact = [0.00, -0.12, -0.02, 0.16, 0.34, 0.50, 0.62, 0.72, 0.81, 0.88, 0.95, 1.00]  # delivery speed & time saved
-business_impact   = [0.00, -0.03,  0.00, 0.06, 0.18, 0.31, 0.45, 0.58, 0.70, 0.81, 0.91, 1.00]  # lags engineering by ~1-2 months
+ai_adoption       = [0.21,  0.45,  0.68, 0.76, 0.82, 0.86, 0.88, 0.90, 0.91, 0.92, 0.93, 0.93]  # share of engineers using Claude Code weekly
+engineering_impact = [0.00, -0.03,  0.38, 0.45, 0.49, 0.60, 0.70, 0.78, 0.85, 0.91, 0.96, 1.00]  # delivery speed & time saved
+business_impact   = [0.00, -0.01,  0.06, 0.16, 0.28, 0.40, 0.52, 0.63, 0.73, 0.83, 0.92, 1.00]  # lags engineering by ~1 month
 # Change fail rate gets worse first (DORA 2025: AI raises throughput AND instability),
-# then improves once guardrails land in March.
-change_fail_rate  = [0.17,  0.21,  0.23, 0.18, 0.14, 0.12, 0.11, 0.10, 0.09, 0.09, 0.08, 0.08]
+# then improves within a month once guardrails land (March).
+change_fail_rate  = [0.17,  0.21,  0.16, 0.13, 0.12, 0.11, 0.10, 0.09, 0.09, 0.08, 0.08, 0.08]
 
 # Milestones shown on the J-curve. training_hours = hours per engineer spent that month (cost).
 milestones = [
-  { month = "2026-01", kind = "measure",  title = "Baseline", detail = "Started measuring DORA, DX-style AI utilization and business KPIs. Pilot with 2 engineers." },
-  { month = "2026-02", kind = "dip",      title = "Learning dip", detail = "Throughput dips while engineers learn; change fail rate climbs as AI-written code outpaces review.", training_hours = 4 },
-  { month = "2026-03", kind = "training", title = "Wave 1: Claude Code for all", detail = "Fundamentals for every engineer. Guardrails: CLAUDE.md rules, test-first bug fixes, Claude PR review in CI.", training_hours = 12 },
-  { month = "2026-05", kind = "training", title = "Wave 2: skills, hooks & MCP", detail = "Team skills (/implement-ticket, /fix-bug, /new-integration), Jira + GitHub MCP, usage capture.", training_hours = 8 },
+  { month = "2026-01", kind = "training", title = "Baseline + Wave 1: Claude Code for all", detail = "Started measuring DORA, DX-style AI utilization and business KPIs. Half-day fundamentals for every engineer, starting with 3 champions.", training_hours = 4 },
+  { month = "2026-02", kind = "dip",      title = "Learning dip", detail = "Throughput dips while engineers learn; change fail rate climbs as AI-written code outpaces review.", training_hours = 2 },
+  { month = "2026-03", kind = "launch",   title = "Payback", detail = "Guardrails land (CLAUDE.md rules, test-first bug fixes, Claude PR review in CI): change fail rate drops below baseline, two in three engineers use Claude Code weekly, and cumulative AI value turns positive in month 3." },
+  { month = "2026-05", kind = "training", title = "Wave 2: skills, hooks & MCP", detail = "Team skills (/implement-ticket, /fix-bug, /new-integration), Jira + GitHub MCP, usage capture.", training_hours = 6 },
   { month = "2026-07", kind = "launch",   title = "Partner onboarding kit", detail = "/new-integration skill cuts Marketplace partner go-live from weeks to days." },
-  { month = "2026-09", kind = "training", title = "Wave 3: agents in the pipeline", detail = "CI triage, weekly sustaining sweep and incident triage agents, run on Amazon Bedrock.", training_hours = 6 },
+  { month = "2026-09", kind = "training", title = "Wave 3: agents in the pipeline", detail = "CI triage, weekly sustaining sweep and incident triage agents, run on Amazon Bedrock.", training_hours = 4 },
   { month = "2026-11", kind = "launch",   title = "AI-native SDLC", detail = "Every Jira item flows through Claude Code skills; 9 in 10 items are AI-assisted." },
 ]
 

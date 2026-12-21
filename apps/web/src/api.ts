@@ -294,6 +294,7 @@ export interface ValueReport {
   hourly_rate_usd: number;
   months: ValueMonth[];
   payback_month: string | null;
+  payback_months: number | null;
   trough: { month: string; cumulative_net: number } | null;
   totals: {
     runs: number;
@@ -305,6 +306,10 @@ export interface ValueReport {
     ai_spend_usd: number;
     training_cost_usd: number;
     net_value_usd: number;
+    ai_investment_usd: number;
+    cost_per_engineer_month_usd: number;
+    engineering_cost_usd: number;
+    net_value_pct_of_engineering_cost: number;
     roi_multiple: number | null;
     adoption_latest: number;
     run_rate_net_annual_usd: number;

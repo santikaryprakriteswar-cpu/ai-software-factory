@@ -49,8 +49,8 @@ DORA's own fifth metric, *deployment rework rate* (unplanned deploys ÷ deploys)
 - After changing the config, run `python scripts\demo\seed_demo.py` again.
 
 ## Talk track (90 seconds)
-"Yes, at first we were faster **and** breaking more. In February and March, AI-assisted PRs
-were nearly twice the size of the rest and change fail rate peaked at 23%. We put four
+"Yes, at first we were faster **and** breaking more. In February, AI-assisted PRs
+were nearly twice the size of the rest and change fail rate peaked at about 20%. We put four
 guardrails in: CLAUDE.md rules with test-first fixes, Claude reviewing every PR in CI, a
 400-line PR budget, and a first-review SLO. Since then change fail rate is below the baseline,
 PRs are smaller than before AI, and the biggest delay in our flow, PRs waiting two days for a

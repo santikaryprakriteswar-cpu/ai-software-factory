@@ -7,30 +7,30 @@
  "milestones": [
   {
    "month": "2026-01",
-   "kind": "measure",
-   "title": "Baseline",
-   "detail": "Started measuring DORA, DX-style AI utilization and business KPIs. Pilot with 2 engineers."
+   "kind": "training",
+   "title": "Baseline + Wave 1: Claude Code for all",
+   "detail": "Started measuring DORA, DX-style AI utilization and business KPIs. Half-day fundamentals for every engineer, starting with 3 champions.",
+   "training_hours": 4
   },
   {
    "month": "2026-02",
    "kind": "dip",
    "title": "Learning dip",
-   "detail": "Throughput dips while engineers learn; change fail rate climbs as AI-written code outpaces review.",
-   "training_hours": 4
+   "detail": "Throughput dips while engineers learn; change fail rate climbs as AI-written code outpaces review. Guardrails added: CLAUDE.md rules, test-first bug fixes, Claude PR review in CI.",
+   "training_hours": 2
   },
   {
    "month": "2026-03",
-   "kind": "training",
-   "title": "Wave 1: Claude Code for all",
-   "detail": "Fundamentals for every engineer. Guardrails: CLAUDE.md rules, test-first bug fixes, Claude PR review in CI.",
-   "training_hours": 12
+   "kind": "launch",
+   "title": "Payback",
+   "detail": "Guardrails bring change fail rate below baseline and two in three engineers use Claude Code weekly; cumulative AI value turns positive in month 3."
   },
   {
    "month": "2026-05",
    "kind": "training",
    "title": "Wave 2: skills, hooks & MCP",
    "detail": "Team skills (/implement-ticket, /fix-bug, /new-integration), Jira + GitHub MCP, usage capture.",
-   "training_hours": 8
+   "training_hours": 6
   },
   {
    "month": "2026-07",
@@ -43,7 +43,7 @@
    "kind": "training",
    "title": "Wave 3: agents in the pipeline",
    "detail": "CI triage, weekly sustaining sweep and incident triage agents, run on Amazon Bedrock.",
-   "training_hours": 6
+   "training_hours": 4
   },
   {
    "month": "2026-11",
@@ -58,128 +58,128 @@
   {
    "month": "2026-01",
    "label": "Jan",
-   "runs": 33,
-   "active_engineers": 2,
-   "adoption": 0.143,
-   "hours_saved": 6.3,
-   "gross_value": 595,
+   "runs": 50,
+   "active_engineers": 3,
+   "adoption": 0.214,
+   "hours_saved": 8.8,
+   "gross_value": 839,
    "business_uplift": 0,
-   "ai_spend": 400,
-   "training_cost": 0,
-   "net_value": 195,
-   "cumulative_net": 195,
+   "ai_spend": 600,
+   "training_cost": 5320,
+   "net_value": -5081,
+   "cumulative_net": -5081,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-02",
    "label": "Feb",
-   "runs": 51,
-   "active_engineers": 3,
-   "adoption": 0.214,
-   "hours_saved": 5.6,
-   "gross_value": 536,
+   "runs": 105,
+   "active_engineers": 6,
+   "adoption": 0.429,
+   "hours_saved": 23.4,
+   "gross_value": 2227,
    "business_uplift": 0,
-   "ai_spend": 600,
-   "training_cost": 5320,
-   "net_value": -5384,
-   "cumulative_net": -5189,
+   "ai_spend": 1200,
+   "training_cost": 2660,
+   "net_value": -1633,
+   "cumulative_net": -6714,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-03",
    "label": "Mar",
-   "runs": 112,
-   "active_engineers": 7,
-   "adoption": 0.5,
-   "hours_saved": 20.0,
-   "gross_value": 1896,
+   "runs": 178,
+   "active_engineers": 10,
+   "adoption": 0.714,
+   "hours_saved": 105.5,
+   "gross_value": 10019,
    "business_uplift": 0,
-   "ai_spend": 1400,
-   "training_cost": 15960,
-   "net_value": -15464,
-   "cumulative_net": -20653,
+   "ai_spend": 2000,
+   "training_cost": 0,
+   "net_value": 8019,
+   "cumulative_net": 1305,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-04",
    "label": "Apr",
-   "runs": 154,
-   "active_engineers": 9,
-   "adoption": 0.643,
-   "hours_saved": 60.4,
-   "gross_value": 5735,
+   "runs": 194,
+   "active_engineers": 11,
+   "adoption": 0.786,
+   "hours_saved": 136.5,
+   "gross_value": 12965,
    "business_uplift": 0,
-   "ai_spend": 1800,
+   "ai_spend": 2200,
    "training_cost": 0,
-   "net_value": 3935,
-   "cumulative_net": -16718,
+   "net_value": 10765,
+   "cumulative_net": 12070,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-05",
    "label": "May",
-   "runs": 182,
+   "runs": 188,
    "active_engineers": 11,
    "adoption": 0.786,
-   "hours_saved": 108.4,
-   "gross_value": 10294,
+   "hours_saved": 148.4,
+   "gross_value": 14100,
    "business_uplift": 0,
    "ai_spend": 2200,
-   "training_cost": 10640,
-   "net_value": -2546,
-   "cumulative_net": -19264,
+   "training_cost": 7980,
+   "net_value": 3920,
+   "cumulative_net": 15990,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-06",
    "label": "Jun",
-   "runs": 201,
-   "active_engineers": 11,
-   "adoption": 0.786,
-   "hours_saved": 147.4,
-   "gross_value": 14001,
+   "runs": 220,
+   "active_engineers": 12,
+   "adoption": 0.857,
+   "hours_saved": 220.8,
+   "gross_value": 20980,
    "business_uplift": 0,
-   "ai_spend": 2200,
+   "ai_spend": 2400,
    "training_cost": 0,
-   "net_value": 11801,
-   "cumulative_net": -7462,
+   "net_value": 18580,
+   "cumulative_net": 34570,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-07",
    "label": "Jul",
-   "runs": 207,
+   "runs": 195,
    "active_engineers": 12,
    "adoption": 0.857,
-   "hours_saved": 191.9,
-   "gross_value": 18232,
+   "hours_saved": 198.9,
+   "gross_value": 18897,
    "business_uplift": 0,
    "ai_spend": 2400,
    "training_cost": 0,
-   "net_value": 15832,
-   "cumulative_net": 8369,
+   "net_value": 16497,
+   "cumulative_net": 51068,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-08",
    "label": "Aug",
-   "runs": 218,
-   "active_engineers": 12,
-   "adoption": 0.857,
-   "hours_saved": 244.4,
-   "gross_value": 23220,
+   "runs": 212,
+   "active_engineers": 13,
+   "adoption": 0.929,
+   "hours_saved": 221.5,
+   "gross_value": 21044,
    "business_uplift": 0,
-   "ai_spend": 2400,
+   "ai_spend": 2600,
    "training_cost": 0,
-   "net_value": 20820,
-   "cumulative_net": 29189,
+   "net_value": 18444,
+   "cumulative_net": 69511,
    "in_range": true,
    "partial": false
   },
@@ -189,301 +189,306 @@
    "runs": 222,
    "active_engineers": 13,
    "adoption": 0.929,
-   "hours_saved": 260.1,
-   "gross_value": 24714,
+   "hours_saved": 265.6,
+   "gross_value": 25230,
    "business_uplift": 0,
    "ai_spend": 2600,
-   "training_cost": 7980,
-   "net_value": 14134,
-   "cumulative_net": 43323,
+   "training_cost": 5320,
+   "net_value": 17310,
+   "cumulative_net": 86822,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-10",
    "label": "Oct",
-   "runs": 212,
+   "runs": 235,
    "active_engineers": 13,
    "adoption": 0.929,
-   "hours_saved": 256.6,
-   "gross_value": 24380,
+   "hours_saved": 295.1,
+   "gross_value": 28030,
    "business_uplift": 0,
    "ai_spend": 2600,
    "training_cost": 0,
-   "net_value": 21780,
-   "cumulative_net": 65103,
+   "net_value": 25430,
+   "cumulative_net": 112252,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-11",
    "label": "Nov",
-   "runs": 212,
+   "runs": 217,
    "active_engineers": 13,
    "adoption": 0.929,
-   "hours_saved": 268.5,
-   "gross_value": 25508,
+   "hours_saved": 322.4,
+   "gross_value": 30627,
    "business_uplift": 0,
    "ai_spend": 2600,
    "training_cost": 0,
-   "net_value": 22908,
-   "cumulative_net": 88011,
+   "net_value": 28027,
+   "cumulative_net": 140279,
    "in_range": true,
    "partial": false
   },
   {
    "month": "2026-12",
    "label": "Dec",
-   "runs": 130,
+   "runs": 158,
    "active_engineers": 13,
    "adoption": 0.929,
-   "hours_saved": 174.4,
-   "gross_value": 16573,
+   "hours_saved": 209.2,
+   "gross_value": 19877,
    "business_uplift": 0,
    "ai_spend": 2600,
    "training_cost": 0,
-   "net_value": 13973,
-   "cumulative_net": 101983,
+   "net_value": 17277,
+   "cumulative_net": 157556,
    "in_range": true,
    "partial": true
   }
  ],
- "payback_month": "2026-07",
+ "payback_month": "2026-03",
+ "payback_months": 3,
  "trough": {
-  "month": "2026-03",
-  "cumulative_net": -20653
+  "month": "2026-02",
+  "cumulative_net": -6714
  },
  "totals": {
-  "runs": 1934,
-  "hours_saved": 1744.0,
-  "hours_per_engineer_week": 2.39,
-  "fte_equivalent": 0.91,
-  "gross_value_usd": 165684,
+  "runs": 2174,
+  "hours_saved": 2156.1,
+  "hours_per_engineer_week": 2.95,
+  "fte_equivalent": 1.12,
+  "gross_value_usd": 204835,
   "business_uplift_usd": 0,
-  "ai_spend_usd": 23800,
-  "training_cost_usd": 39900,
-  "net_value_usd": 101984,
-  "roi_multiple": 2.6,
+  "ai_spend_usd": 26000,
+  "training_cost_usd": 21280,
+  "net_value_usd": 157555,
+  "ai_investment_usd": 47280,
+  "cost_per_engineer_month_usd": 281,
+  "engineering_cost_usd": 2553600,
+  "net_value_pct_of_engineering_cost": 0.0617,
+  "roi_multiple": 4.3,
   "adoption_latest": 0.929,
-  "run_rate_net_annual_usd": 274896,
+  "run_rate_net_annual_usd": 336324,
   "run_rate_month": "2026-11",
-  "run_rate_roi": 9.8
+  "run_rate_roi": 11.8
  },
  "categories": [
   {
    "name": "Feature delivery",
-   "runs": 320,
-   "hours_saved": 516.9,
-   "value_usd": 49101
-  },
-  {
-   "name": "Bug fixing",
    "runs": 365,
-   "hours_saved": 316.0,
-   "value_usd": 30018
+   "hours_saved": 644.0,
+   "value_usd": 61182
   },
   {
    "name": "Partner onboarding",
-   "runs": 72,
-   "hours_saved": 274.9,
-   "value_usd": 26111
+   "runs": 89,
+   "hours_saved": 383.7,
+   "value_usd": 36448
+  },
+  {
+   "name": "Bug fixing",
+   "runs": 387,
+   "hours_saved": 351.3,
+   "value_usd": 33377
   },
   {
    "name": "Testing",
-   "runs": 207,
-   "hours_saved": 148.7,
-   "value_usd": 14126
+   "runs": 237,
+   "hours_saved": 188.1,
+   "value_usd": 17871
   },
   {
    "name": "Sustaining",
-   "runs": 121,
-   "hours_saved": 130.7,
-   "value_usd": 12414
+   "runs": 131,
+   "hours_saved": 162.0,
+   "value_usd": 15389
   },
   {
    "name": "Code review",
-   "runs": 366,
-   "hours_saved": 110.0,
-   "value_usd": 10453
+   "runs": 443,
+   "hours_saved": 144.2,
+   "value_usd": 13697
   },
   {
    "name": "SRE & incidents",
-   "runs": 172,
-   "hours_saved": 93.7,
-   "value_usd": 8901
+   "runs": 196,
+   "hours_saved": 114.2,
+   "value_usd": 10849
   },
   {
    "name": "DevOps",
-   "runs": 164,
-   "hours_saved": 85.0,
-   "value_usd": 8077
+   "runs": 176,
+   "hours_saved": 95.6,
+   "value_usd": 9083
   },
   {
    "name": "Planning",
-   "runs": 90,
-   "hours_saved": 46.2,
-   "value_usd": 4392
+   "runs": 97,
+   "hours_saved": 52.5,
+   "value_usd": 4987
   },
   {
    "name": "Release",
-   "runs": 57,
-   "hours_saved": 22.0,
-   "value_usd": 2090
+   "runs": 53,
+   "hours_saved": 20.6,
+   "value_usd": 1953
   }
  ],
  "teams": [
   {
    "name": "Marketplace & Partner APIs",
-   "runs": 492,
-   "hours_saved": 447.0,
-   "value_usd": 42463
+   "runs": 521,
+   "hours_saved": 486.4,
+   "value_usd": 46208
   },
   {
    "name": "Cirventis Doctor",
-   "runs": 450,
-   "hours_saved": 397.8,
-   "value_usd": 37787
+   "runs": 478,
+   "hours_saved": 470.5,
+   "value_usd": 44699
   },
   {
    "name": "HelixVM Patient Experience",
-   "runs": 380,
-   "hours_saved": 316.6,
-   "value_usd": 30078
+   "runs": 444,
+   "hours_saved": 447.3,
+   "value_usd": 42490
   },
   {
    "name": "Integrations & Fulfillment",
-   "runs": 329,
-   "hours_saved": 315.6,
-   "value_usd": 29986
+   "runs": 368,
+   "hours_saved": 378.6,
+   "value_usd": 35966
   },
   {
    "name": "Platform, Data & SRE",
-   "runs": 283,
-   "hours_saved": 267.0,
-   "value_usd": 25369
+   "runs": 363,
+   "hours_saved": 373.4,
+   "value_usd": 35473
   }
  ],
  "top_engineers": [
   {
-   "engineer": "marketplace-eng-1",
-   "runs": 196
-  },
-  {
    "engineer": "doctor-eng-1",
-   "runs": 194
-  },
-  {
-   "engineer": "integrations-eng-1",
-   "runs": 172
+   "runs": 214
   },
   {
    "engineer": "helixvm-eng-1",
-   "runs": 170
+   "runs": 202
+  },
+  {
+   "engineer": "integrations-eng-1",
+   "runs": 202
+  },
+  {
+   "engineer": "marketplace-eng-1",
+   "runs": 189
   },
   {
    "engineer": "marketplace-eng-2",
-   "runs": 162
+   "runs": 188
   }
  ],
  "recent": [
   {
-   "ts": 1797685521.148822,
-   "skill": "dependency-upgrade",
-   "engineer": "marketplace-eng-1",
-   "jira_key": "MKT-1034",
-   "outcome": "completed",
-   "team": "marketplace",
-   "minutes_saved": 85.0,
-   "backfill": true
-  },
-  {
-   "ts": 1797674867.185338,
+   "ts": 1797856620.73507,
    "skill": "review-pr",
-   "engineer": "marketplace-eng-3",
-   "jira_key": "MKT-1033",
-   "outcome": "completed",
-   "team": "marketplace",
-   "minutes_saved": 27.0,
-   "backfill": true
-  },
-  {
-   "ts": 1797663428.046647,
-   "skill": "implement-ticket",
-   "engineer": "platform-eng-1",
-   "jira_key": "PLT-1272",
-   "outcome": "completed",
-   "team": "platform",
-   "minutes_saved": 145.0,
-   "backfill": true
-  },
-  {
-   "ts": 1797641320.166055,
-   "skill": "jira-groom",
-   "engineer": "marketplace-eng-1",
-   "jira_key": "MKT-1302",
-   "outcome": "completed",
-   "team": "marketplace",
-   "minutes_saved": 45.0,
-   "backfill": true
-  },
-  {
-   "ts": 1797624918.226021,
-   "skill": "write-tests",
-   "engineer": "marketplace-eng-3",
-   "jira_key": "MKT-1239",
-   "outcome": "completed",
-   "team": "marketplace",
-   "minutes_saved": 65.0,
-   "backfill": true
-  },
-  {
-   "ts": 1797608017.440459,
-   "skill": "review-pr",
-   "engineer": "helixvm-eng-3",
-   "jira_key": "HVM-1096",
-   "outcome": "completed",
-   "team": "helixvm",
-   "minutes_saved": 27.0,
-   "backfill": true
-  },
-  {
-   "ts": 1797598617.118789,
-   "skill": "review-pr",
-   "engineer": "doctor-eng-1",
-   "jira_key": "DOC-1352",
-   "outcome": "completed",
-   "team": "doctor",
-   "minutes_saved": 27.0,
-   "backfill": true
-  },
-  {
-   "ts": 1797572395.00537,
-   "skill": "write-tests",
    "engineer": "marketplace-eng-2",
-   "jira_key": "MKT-1088",
+   "jira_key": "MKT-1077",
    "outcome": "completed",
    "team": "marketplace",
-   "minutes_saved": 65.0,
+   "minutes_saved": 27.0,
    "backfill": true
   },
   {
-   "ts": 1797557731.373739,
+   "ts": 1797844417.550312,
    "skill": "fix-bug",
-   "engineer": "marketplace-eng-1",
-   "jira_key": "MKT-1213",
+   "engineer": "marketplace-eng-3",
+   "jira_key": "MKT-1181",
    "outcome": "completed",
    "team": "marketplace",
    "minutes_saved": 80.0,
    "backfill": true
   },
   {
-   "ts": 1797557109.57256,
+   "ts": 1797828332.062099,
+   "skill": "review-pr",
+   "engineer": "doctor-eng-2",
+   "jira_key": "DOC-1165",
+   "outcome": "completed",
+   "team": "doctor",
+   "minutes_saved": 27.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797813981.315306,
+   "skill": "fix-bug",
+   "engineer": "marketplace-eng-1",
+   "jira_key": "MKT-1374",
+   "outcome": "completed",
+   "team": "marketplace",
+   "minutes_saved": 80.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797803362.990771,
+   "skill": "new-integration",
+   "engineer": "helixvm-eng-3",
+   "jira_key": "HVM-1196",
+   "outcome": "completed",
+   "team": "helixvm",
+   "minutes_saved": 340.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797790453.997066,
    "skill": "ci-triage",
+   "engineer": "helixvm-eng-1",
+   "jira_key": "HVM-1262",
+   "outcome": "completed",
+   "team": "helixvm",
+   "minutes_saved": 45.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797790222.400706,
+   "skill": "write-tests",
+   "engineer": "marketplace-eng-2",
+   "jira_key": "MKT-1293",
+   "outcome": "completed",
+   "team": "marketplace",
+   "minutes_saved": 65.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797758996.054133,
+   "skill": "incident-triage",
+   "engineer": "helixvm-eng-1",
+   "jira_key": "HVM-1257",
+   "outcome": "completed",
+   "team": "helixvm",
+   "minutes_saved": 60.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797757081.357752,
+   "skill": "implement-ticket",
+   "engineer": "doctor-eng-3",
+   "jira_key": "DOC-1180",
+   "outcome": "completed",
+   "team": "doctor",
+   "minutes_saved": 145.0,
+   "backfill": true
+  },
+  {
+   "ts": 1797751482.326977,
+   "skill": "fix-bug",
    "engineer": "integrations-eng-1",
-   "jira_key": "INT-1345",
+   "jira_key": "INT-1263",
    "outcome": "completed",
    "team": "integrations",
-   "minutes_saved": 45.0,
+   "minutes_saved": 80.0,
    "backfill": true
   }
  ]

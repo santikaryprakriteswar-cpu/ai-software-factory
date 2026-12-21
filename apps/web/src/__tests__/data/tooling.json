@@ -15,11 +15,11 @@
    "why": "Default for every engineer: skills, hooks and MCP make team workflows repeatable, and usage is metered per skill.",
    "retired": null,
    "share_now": 0.929,
-   "share_jan": 0.143,
+   "share_jan": 0.214,
    "cost_month_now": 2600,
-   "cost_range": 23800,
-   "hours_saved": 1771,
-   "cost_per_hour_saved": 13.44,
+   "cost_range": 26000,
+   "hours_saved": 2156,
+   "cost_per_hour_saved": 12.06,
    "measured_runs": 0,
    "measured_cost_usd": 0.0
   },
@@ -97,23 +97,6 @@
    "month": "2026-01",
    "label": "Jan",
    "in_range": true,
-   "claude-code_share": 0.143,
-   "claude-code_cost": 400,
-   "bedrock_share": 0.0,
-   "bedrock_cost": 0,
-   "codex_share": 0.0,
-   "codex_cost": 0,
-   "ollama_share": 0.0,
-   "ollama_cost": 0,
-   "copilot_share": 0.86,
-   "copilot_cost": 228,
-   "total_cost": 628,
-   "hours_saved": 8.7
-  },
-  {
-   "month": "2026-02",
-   "label": "Feb",
-   "in_range": true,
    "claude-code_share": 0.214,
    "claude-code_cost": 600,
    "bedrock_share": 0.0,
@@ -125,14 +108,31 @@
    "copilot_share": 0.86,
    "copilot_cost": 228,
    "total_cost": 828,
-   "hours_saved": 4.2
+   "hours_saved": 8.8
+  },
+  {
+   "month": "2026-02",
+   "label": "Feb",
+   "in_range": true,
+   "claude-code_share": 0.429,
+   "claude-code_cost": 1200,
+   "bedrock_share": 0.0,
+   "bedrock_cost": 0,
+   "codex_share": 0.0,
+   "codex_cost": 0,
+   "ollama_share": 0.0,
+   "ollama_cost": 0,
+   "copilot_share": 0.86,
+   "copilot_cost": 228,
+   "total_cost": 1428,
+   "hours_saved": 23.4
   },
   {
    "month": "2026-03",
    "label": "Mar",
    "in_range": true,
-   "claude-code_share": 0.5,
-   "claude-code_cost": 1400,
+   "claude-code_share": 0.714,
+   "claude-code_cost": 2000,
    "bedrock_share": 0.0,
    "bedrock_cost": 0,
    "codex_share": 0.0,
@@ -141,15 +141,15 @@
    "ollama_cost": 0,
    "copilot_share": 0.71,
    "copilot_cost": 190,
-   "total_cost": 1590,
-   "hours_saved": 22.8
+   "total_cost": 2190,
+   "hours_saved": 105.5
   },
   {
    "month": "2026-04",
    "label": "Apr",
    "in_range": true,
-   "claude-code_share": 0.643,
-   "claude-code_cost": 1800,
+   "claude-code_share": 0.786,
+   "claude-code_cost": 2200,
    "bedrock_share": 0.0,
    "bedrock_cost": 0,
    "codex_share": 0.0,
@@ -158,8 +158,8 @@
    "ollama_cost": 0,
    "copilot_share": 0.5,
    "copilot_cost": 133,
-   "total_cost": 1933,
-   "hours_saved": 60.5
+   "total_cost": 2333,
+   "hours_saved": 136.5
   },
   {
    "month": "2026-05",
@@ -176,14 +176,14 @@
    "copilot_share": 0.14,
    "copilot_cost": 38,
    "total_cost": 2238,
-   "hours_saved": 113.1
+   "hours_saved": 148.4
   },
   {
    "month": "2026-06",
    "label": "Jun",
    "in_range": true,
-   "claude-code_share": 0.786,
-   "claude-code_cost": 2200,
+   "claude-code_share": 0.857,
+   "claude-code_cost": 2400,
    "bedrock_share": 0.0,
    "bedrock_cost": 0,
    "codex_share": 0.0,
@@ -192,8 +192,8 @@
    "ollama_cost": 0,
    "copilot_share": 0.0,
    "copilot_cost": 0,
-   "total_cost": 2200,
-   "hours_saved": 152.9
+   "total_cost": 2400,
+   "hours_saved": 220.8
   },
   {
    "month": "2026-07",
@@ -210,14 +210,14 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 2400,
-   "hours_saved": 211.4
+   "hours_saved": 198.9
   },
   {
    "month": "2026-08",
    "label": "Aug",
    "in_range": true,
-   "claude-code_share": 0.857,
-   "claude-code_cost": 2400,
+   "claude-code_share": 0.929,
+   "claude-code_cost": 2600,
    "bedrock_share": 0.0,
    "bedrock_cost": 0,
    "codex_share": 0.0,
@@ -226,8 +226,8 @@
    "ollama_cost": 0,
    "copilot_share": 0.0,
    "copilot_cost": 0,
-   "total_cost": 2400,
-   "hours_saved": 225.1
+   "total_cost": 2600,
+   "hours_saved": 221.5
   },
   {
    "month": "2026-09",
@@ -244,7 +244,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 2840,
-   "hours_saved": 238.6
+   "hours_saved": 265.6
   },
   {
    "month": "2026-10",
@@ -261,7 +261,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 3110,
-   "hours_saved": 242.5
+   "hours_saved": 295.1
   },
   {
    "month": "2026-11",
@@ -278,7 +278,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 3300,
-   "hours_saved": 320.5
+   "hours_saved": 322.4
   },
   {
    "month": "2026-12",
@@ -295,7 +295,7 @@
    "copilot_share": 0.0,
    "copilot_cost": 0,
    "total_cost": 3450,
-   "hours_saved": 170.7
+   "hours_saved": 209.2
   }
  ],
  "principles": [
@@ -307,10 +307,10 @@
  ],
  "totals": {
   "cost_month_now": 3450,
-  "cost_month_jan": 628,
-  "cost_range": 26917,
+  "cost_month_jan": 828,
+  "cost_range": 29117,
   "cost_per_engineer_month": 246,
-  "hours_saved": 1771,
-  "value_per_dollar": 6.3
+  "hours_saved": 2156,
+  "value_per_dollar": 7.0
  }
 }

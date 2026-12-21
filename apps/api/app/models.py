@@ -154,6 +154,23 @@ class AuditEvent(Base):
     detail: Mapped[str] = mapped_column(Text, default="")
 
 
+class SkillRun(Base):
+    """One Claude Code skill run (posted by the usage hook, or loaded with the history).
+    Kept in the database so Business Value survives API restarts."""
+
+    __tablename__ = "skill_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ts: Mapped[float] = mapped_column(Float, index=True)
+    skill: Mapped[str] = mapped_column(String(60))
+    engineer: Mapped[str] = mapped_column(String(120))
+    jira_key: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    outcome: Mapped[str] = mapped_column(String(20), default="completed")
+    team: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    minutes_saved: Mapped[float | None] = mapped_column(Float, nullable=True)
+    is_backfill: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+
+
 # ---------- Software factory (LangGraph agents) ----------
 class AgentRun(Base):
     __tablename__ = "agent_runs"

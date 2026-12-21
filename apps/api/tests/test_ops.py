@@ -100,3 +100,20 @@ def test_bedrock_provider_without_boto3_or_creds_degrades_gracefully(client, mon
     ai = client.post("/ops/logs/analyze").json()["ai"]
     # Either boto3 is missing (enabled False) or AWS creds are absent (error string) -- never a 500
     assert ai["enabled"] is False or "error" in ai
+
+
+def test_value_survives_an_api_restart_and_pays_back_within_a_quarter(client):
+    from app.ops.value import EVENTS
+
+    client.post("/ops/history")
+    before = client.get("/ops/value", params={"range": "12m"}).json()
+    EVENTS._events.clear()  # what a restart (uvicorn --reload) does to the in-memory cache
+    assert EVENTS.hydrate() > 1000
+    after = client.get("/ops/value", params={"range": "12m"}).json()
+    assert after["totals"] == before["totals"]
+    assert after["totals"]["net_value_usd"] > 0
+    first_quarter = [m["month"] for m in after["months"][:3]]
+    assert after["payback_month"] in first_quarter  # investors see value inside 3 months
+    for r in ("30d", "90d", "180d", "12m"):
+        assert client.get("/ops/value", params={"range": r}).json()["totals"]["net_value_usd"] > 0
+    client.delete("/ops/history")

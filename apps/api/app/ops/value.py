@@ -8,8 +8,12 @@
 
 Net value = hours saved x loaded rate - AI spend - training cost. Plotted cumulatively per
 month, it gives the J-curve: an early dip while people learn, then compounding returns.
+
+Skill runs are written to the skill_runs table and cached in memory (EVENTS). The cache is
+reloaded from the table when the API starts, so a restart never empties the value screens.
 """
 
+import logging
 import threading
 import time
 from collections import Counter, defaultdict
@@ -18,6 +22,8 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 from app.insights import catalog
+
+log = logging.getLogger("devpulse.value")
 
 
 def baselines() -> dict[str, tuple[str, int, int]]:
@@ -54,17 +60,54 @@ class ValueEvent:
 
 
 class EventStore:
+    """In-memory cache of skill runs, written through to the skill_runs table."""
+
     def __init__(self) -> None:
         self._events: list[ValueEvent] = []
         self._lock = threading.Lock()
 
+    @staticmethod
+    def _session():  # resolved at call time so tests can swap the database
+        from app import db
+
+        return db.SessionLocal()
+
+    def _persist(self, events: list[ValueEvent]) -> None:
+        from app.models import SkillRun
+
+        if not events:
+            return
+        try:
+            with self._session() as s:
+                s.bulk_insert_mappings(
+                    SkillRun,  # type: ignore[arg-type]
+                    [
+                        {
+                            "ts": e.ts,
+                            "skill": e.skill,
+                            "engineer": e.engineer,
+                            "jira_key": e.jira_key,
+                            "outcome": e.outcome,
+                            "team": e.team,
+                            "minutes_saved": e.minutes_saved,
+                            "is_backfill": e.backfill,
+                        }
+                        for e in events
+                    ],
+                )
+                s.commit()
+        except Exception as e:  # noqa: BLE001 - the in-memory copy still serves this process
+            log.warning("skill runs not saved to the database: %s", e)
+
     def add(self, e: ValueEvent) -> None:
         with self._lock:
             self._events.append(e)
+        self._persist([e])
 
     def extend(self, events: list[ValueEvent]) -> None:
         with self._lock:
             self._events.extend(events)
+        self._persist(events)
 
     def all(self) -> list[ValueEvent]:
         with self._lock:
@@ -76,8 +119,43 @@ class EventStore:
             return [e for e in self._events if e.ts >= cutoff]
 
     def clear_backfill(self) -> None:
+        from sqlalchemy import delete
+
+        from app.models import SkillRun
+
         with self._lock:
             self._events = [e for e in self._events if not e.backfill]
+        try:
+            with self._session() as s:
+                s.execute(delete(SkillRun).where(SkillRun.is_backfill.is_(True)))
+                s.commit()
+        except Exception as e:  # noqa: BLE001
+            log.warning("old skill runs not removed from the database: %s", e)
+
+    def hydrate(self) -> int:
+        """Reload the cache from the database (called at API start-up)."""
+        from sqlalchemy import select
+
+        from app.models import SkillRun
+
+        with self._session() as s:
+            rows = s.scalars(select(SkillRun).order_by(SkillRun.ts)).all()
+            events = [
+                ValueEvent(
+                    ts=r.ts,
+                    skill=r.skill,
+                    engineer=r.engineer,
+                    jira_key=r.jira_key,
+                    outcome=r.outcome,
+                    team=r.team,
+                    minutes_saved=r.minutes_saved,
+                    backfill=r.is_backfill,
+                )
+                for r in rows
+            ]
+        with self._lock:
+            self._events = events
+        return len(events)
 
 
 EVENTS = EventStore()
@@ -183,6 +261,9 @@ def report(
     full = [s for s in series if not s["partial"]]
     latest = full[-1] if full else (series[-1] if series else None)
     team_names = {t["id"]: t["name"] for t in team_list}
+    invest = spend + train
+    eng_cost = engineers_total * 160 * hourly_rate * n_months  # loaded payroll for the range
+    net_total = gross + uplift - spend - train
 
     def rows(d: dict[str, list[float]], names: dict[str, str] | None = None) -> list[dict]:
         return [
@@ -200,6 +281,9 @@ def report(
         "hourly_rate_usd": hourly_rate,
         "months": series,
         "payback_month": payback,
+        "payback_months": next(
+            (i + 1 for i, s_ in enumerate(series) if s_["month"] == payback), None
+        ),
         "trough": {"month": trough["month"], "cumulative_net": trough["cumulative_net"]}
         if trough
         else None,
@@ -214,7 +298,13 @@ def report(
             "business_uplift_usd": round(uplift),
             "ai_spend_usd": round(spend),
             "training_cost_usd": round(train),
-            "net_value_usd": round(gross + uplift - spend - train),
+            "net_value_usd": round(net_total),
+            "ai_investment_usd": round(invest),
+            "cost_per_engineer_month_usd": round(invest / engineers_total / n_months)
+            if engineers_total
+            else 0,
+            "engineering_cost_usd": round(eng_cost),
+            "net_value_pct_of_engineering_cost": round(net_total / eng_cost, 4) if eng_cost else 0,
             "roi_multiple": round((gross + uplift) / (spend + train), 1) if spend + train else None,
             "adoption_latest": latest["adoption"] if latest else 0,
             "run_rate_net_annual_usd": round(latest["net_value"] * 12) if latest else 0,

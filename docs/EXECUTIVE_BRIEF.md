@@ -38,7 +38,7 @@ roadmap commitments slip. AI coding agents act on both sides:
 | Bug turnaround | ~70 h | ~19 h | |
 | Partner onboarding (contract → go-live) | 36 days | 12 days | B2B revenue arrives sooner |
 | HelixVM time to treatment | 78 min | 29 min | |
-| Cumulative AI net value | −$21k trough (Mar–May) | about +$97k | payback in July, run-rate ≈ $263k/yr at ≈ 9× |
+| Cumulative AI net value | −$7k trough (Feb) | about +$158k | payback in March (month 3), run-rate ≈ $336k/yr at ≈ 12× |
 
 *These figures are the planning values in `config/business_metrics.toml`. Replace the `[est]`
 values with Cirventis actuals before quoting them as measured; the checklist and the method

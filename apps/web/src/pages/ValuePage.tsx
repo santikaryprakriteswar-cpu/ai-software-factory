@@ -34,8 +34,13 @@ export function ValuePage() {
             />
             <Stat
               label="Payback"
-              value={v.payback_month ? short(v.payback_month) : "Not yet"}
-              sub={v.trough ? `after a ${usdShort(v.trough.cumulative_net)} trough in ${short(v.trough.month)}` : ""}
+              value={v.payback_months ? `Month ${v.payback_months}` : "Not yet"}
+              tone={v.payback_months && v.payback_months <= 3 ? "good" : undefined}
+              sub={
+                v.payback_month
+                  ? `${monthName(v.payback_month)}${v.trough ? `, after a ${usdShort(v.trough.cumulative_net)} trough` : ""}`
+                  : ""
+              }
             />
             <Stat
               label="Run-rate net value / year"
@@ -45,6 +50,21 @@ export function ValuePage() {
             />
             <Stat label="Weekly active on Claude Code" value={pct(t.adoption_latest, 0)} sub={`${v.engineers} engineers`} />
           </div>
+
+          <Panel title="Investor view" sub="The same numbers in the terms a board or an operating partner asks for, for the selected range.">
+            <dl className="facts facts-row">
+              <dt>Return on AI investment</dt>
+              <dd data-testid="roi">{t.roi_multiple ? `${t.roi_multiple}×` : "–"}</dd>
+              <dt>AI investment (tools + training)</dt>
+              <dd>{usd(t.ai_investment_usd)}</dd>
+              <dt>Cost per engineer per month</dt>
+              <dd>{usd(t.cost_per_engineer_month_usd)}</dd>
+              <dt>Net value vs. engineering payroll</dt>
+              <dd>{pct(t.net_value_pct_of_engineering_cost, 1)}</dd>
+              <dt>Capacity freed</dt>
+              <dd>{t.fte_equivalent} FTE</dd>
+            </dl>
+          </Panel>
 
           <Panel
             className="hero"

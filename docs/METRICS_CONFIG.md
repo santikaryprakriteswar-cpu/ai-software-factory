@@ -20,7 +20,7 @@ again (it reloads the 12-month history), refresh the browser.
 
 Each metric has a `start` (the baseline month, January 2026) and an `end` (the latest month).
 Months in between follow a curve in `[curves]`: 0 = start value, 1 = end value, negative =
-worse than the start. That is how the J-curve dip in February and March appears.
+worse than the start. That is how the J-curve dip in January and February appears.
 Filters split volumes by the `share` fields (region, segment, condition, channel, payer,
 visit type, team), so every dropdown changes the numbers.
 
@@ -30,7 +30,7 @@ The first block is what a Chief Digital Officer is most likely to probe.
 
 | # | Value (file section) | Default | Where the real number lives | How it's measured |
 |---|---|---|---|---|
-| 1 | `[curves] milestones` (dates, titles) | Jan baseline, Mar/May/Sep training waves | Your training calendar | Line each wave up with the month it happened |
+| 1 | `[curves] milestones` (dates, titles) | Jan baseline + Wave 1, May/Sep training waves, Mar payback | Your training calendar | Line each wave up with the month it happened |
 | 2 | `[curves] ai_adoption` | 12% → 93% | Claude Code admin console / seat report | Share of engineers with ≥1 session that week (DX "weekly active") |
 | 3 | `[engineering] loaded_hourly_rate_usd` | $95 | Finance | Salary + benefits + overhead ÷ 1,800 h |
 | 4 | `[engineering] ai_spend_per_active_engineer_month_usd` | $200 | Anthropic / AWS invoices | Seats + API usage ÷ active engineers |
@@ -40,7 +40,7 @@ The first block is what a Chief Digital Officer is most likely to probe.
 | 8 | `[engineering.delivery] deploys_per_week` | 3 → 12 | CI (GitHub Actions) | Production deploys ÷ weeks (DORA) |
 | 9 | `[engineering.delivery] lead_time_hours` | 190 → 20 | Git + CI | Median first commit → production (DORA) |
 | 10 | `[engineering.delivery] recovery_hours` | 15 → 2.2 | Incident tool | Median incident open → resolved (DORA) |
-| 11 | `[curves] change_fail_rate` | 17% → 23% → 8% | Incidents linked to deploys | Failed deploys ÷ deploys (DORA) |
+| 11 | `[curves] change_fail_rate` | 17% → 21% (Feb) → 8% | Incidents linked to deploys | Failed deploys ÷ deploys (DORA) |
 | 12 | `[engineering.delivery] work_items_per_week`, `feature_lead_days`, `bug_turnaround_hours` | see file | Jira created/resolved timestamps | Median per item type |
 | 13 | `[b2b] partner_onboarding_days` | 36 → 12 | CRM contract date → first live order | Median per partner |
 | 14 | `[b2b] referrals_per_month`, `first_pass_approval`, `documentation_rework`, `referral_to_order_hours` | see file | Marketplace order DB | Monthly counts and medians |
@@ -77,8 +77,9 @@ For each month:
   baseline month. Show it only after Finance has agreed the share.
 - **Run-rate** uses the last full month × 12. ROI = gross ÷ (AI spend + training).
 
-With the defaults: cumulative net bottoms out around −$21k in March to May, turns positive
-in July (payback), ends the year around +$97k, and the run-rate is about $263k a year at 9×
+With the defaults: cumulative net bottoms out around −$7k in February, turns positive
+in March (payback in month 3, the bar a PE owner expects), ends the year around +$158k
+(4.3× return on AI tools + training), and the run-rate is about $336k a year at 12×
 ROI. Change any input and every screen follows.
 
 ## How to answer "how did you measure that?"
@@ -88,7 +89,7 @@ ROI. Change any input and every screen follows.
   4.7 h for daily users); cost = spend vs value.
 - **Delivery**: DORA four keys from CI, Git and the incident tool, tiered with the DORA 2024
   performance clusters (dora.dev). The DORA 2025 report found AI raises throughput first and
-  instability with it; the February–March change-fail bump and the guardrails in Wave 1 tell
+  instability with it; the February change-fail bump and the guardrails in Wave 1 tell
   exactly that story.
 - **Attribution**: the `UserPromptSubmit` hook records every skill run with engineer and Jira
   key (`POST /ops/value/events`), so assisted and non-assisted items can be compared.

@@ -59,6 +59,12 @@ async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
     ensure_columns()
     clean_aws_env()  # blank AWS_* lines exported from .env would break boto3
+    try:
+        from app.ops.value import EVENTS
+
+        EVENTS.hydrate()  # skill runs survive restarts (uvicorn --reload included)
+    except Exception as e:  # noqa: BLE001
+        logging.getLogger("devpulse.value").warning("skill runs not loaded: %s", e)
     stale = fail_interrupted_runs() + eval_runner.fail_interrupted()  # left by a previous API
     stale += factory_runner.fail_interrupted()
     if stale:

@@ -18,15 +18,21 @@ Keep the rest as backup or for an engineering deep-dive.
 **Screen:** Business Value (home), range *Last 12 months*.
 **Say:** "We started measuring in January, before anyone was trained. Here is what happened."
 **Walk the J-curve left to right:**
-1. **January, baseline.** Pilot with two engineers. DORA *medium*.
-2. **February–March, the learning dip.** Throughput dips while people learn, change fail rate
-   climbs (DORA 2025 found the same: AI raises speed and instability together). We paid for
-   training. Cumulative net goes negative.
-3. **March, Wave 1 + guardrails.** CLAUDE.md rules, test-first fixes, Claude PR review in CI.
-   Change fail rate turns around; DORA moves to *high*.
+1. **January, baseline + Wave 1.** We measured first, then trained everyone (half a day),
+   starting with three champions. DORA *medium*.
+2. **February, the learning dip.** Throughput dips while people learn, change fail rate
+   climbs (DORA 2025 found the same: AI raises speed and instability together). Cumulative
+   net goes negative, but only by about $7k: we kept training short and targeted.
+3. **March, payback in month 3.** Guardrails land (CLAUDE.md rules, test-first fixes, Claude
+   PR review in CI), change fail rate drops below baseline, two in three engineers use it
+   weekly, and the curve crosses zero. Open the *Investor view* row: return on AI investment,
+   cost per engineer per month, net value against engineering payroll, capacity freed.
 4. **May, Wave 2: skills, hooks, MCP.** Time saved per engineer climbs toward the DX benchmark.
-5. **July, payback.** The curve crosses zero, the same month the partner-onboarding kit ships.
-6. **September onward.** Agents in the pipeline on Bedrock; run-rate ROI around 9×.
+5. **July, partner-onboarding kit.** Value compounds: about $50k cumulative by July.
+6. **September onward.** Agents in the pipeline on Bedrock; run-rate about $336k a year at
+   roughly 12× return on AI spend.
+**For a PE audience:** lead with "paid back in month 3, 4.3× return on tools plus training
+in year one". Investors don't wait two quarters for a J-curve to turn.
 **Then:** switch *Value lens* to *+ attributed business growth* ("Finance agreed a 15% share")
 and show the curve steepen. Switch *Team* to show it per team. Open **Executive Overview** for
 the chain adoption → engineering speed → partner onboarding and time to treatment.
@@ -72,7 +78,7 @@ Details: [INVESTMENT_MIX.md](INVESTMENT_MIX.md).
 ## 0b2b. Faster, but breaking more? (3 min) · *Stability, trust in AI code*
 **Screen:** Code Flow.
 1. Verdict: "Faster, and not breaking more". Then say the honest part: change fail rate got
-   worse first (peak in March) as AI-written PRs nearly doubled in size.
+   worse first (peak in February) as AI-written PRs nearly doubled in size.
 2. Guardrails that turned it around: CLAUDE.md rules, Claude PR review in CI, a 400-line PR
    budget, a first-review SLO.
 3. Where a PR's time goes: waiting for review was the biggest stage (about 2 days). AI did not

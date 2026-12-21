@@ -498,6 +498,7 @@ pip install -r requirements.txt
 
 | Problem | Fix |
 |---|---|
+| Business Value shows a negative number for *Last 12 months* (about −$20k to −$40k) | That was the training cost alone: older versions kept skill runs in memory, so restarting the API (including `--reload`) lost them. Skill runs are now saved in the database. Run `python scripts\demo\seed_demo.py` once after upgrading. |
 | `Activate.ps1 cannot be loaded because running scripts is disabled` | Do Step 2. |
 | New tabs (Code Flow, Uptime) are empty after upgrading | Run `python scripts\demo\seed_demo.py` again: it loads the pull requests and the new incident detection times. |
 | Observability shows Prometheus / Grafana / Jaeger *not running* | Expected without Step 18. With it: is Docker Desktop running? `docker compose ps` should list the three services. |

@@ -15,7 +15,9 @@ describe("Business value screen", () => {
       Math.round(t.net_value_usd).toLocaleString("en-US"),
     );
     expect(value12m.months.some((m) => m.cumulative_net < 0)).toBe(true); // the dip
-    expect(screen.getAllByText(/Jul/).length).toBeGreaterThan(0); // payback month
+    expect(screen.getByText("Month 3")).toBeInTheDocument(); // payback inside a quarter
+    expect(screen.getByText("Investor view")).toBeInTheDocument();
+    expect(screen.getByTestId("roi")).toHaveTextContent(`${t.roi_multiple}×`);
     expect(screen.getAllByText(new RegExp(`${t.roi_multiple}×`)).length).toBeGreaterThan(0);
   });
 });
