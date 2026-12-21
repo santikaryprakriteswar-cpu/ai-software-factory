@@ -8,6 +8,7 @@ import { CodeFlowPage } from "./pages/CodeFlowPage";
 import { DeliveryPage } from "./pages/DeliveryPage";
 import { InvestmentPage } from "./pages/InvestmentPage";
 import { ReleaseFlowPage } from "./pages/ReleaseFlowPage";
+import { SoftwareFactoryPage } from "./pages/SoftwareFactoryPage";
 import { EvaluationPage } from "./pages/EvaluationPage";
 import { GovernancePage } from "./pages/GovernancePage";
 import { ObservabilityPage } from "./pages/ObservabilityPage";
@@ -47,6 +48,7 @@ const NAV: { group: string; items: Record<string, Screen> }[] = [
   {
     group: "Software factory",
     items: {
+      factory: { label: "Jira to PR", Page: SoftwareFactoryPage, icon: "⚒" },
       agents: { label: "Agent Trace", Page: AgentTracePage, icon: "⟲" },
       evaluation: { label: "Evaluation", Page: EvaluationPage, icon: "✓" },
       governance: { label: "AI Governance", Page: GovernancePage, icon: "⚖" },

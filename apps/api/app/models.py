@@ -203,6 +203,42 @@ class AgentSpan(Base):
     content: Mapped[str] = mapped_column(Text, default="")  # JSON payload
 
 
+# ---------- Software factory: Jira story -> pull request ----------
+class FactoryRun(Base):
+    """One Jira story taken through the factory stages. The agent spans of the run live in
+    agent_runs / agent_spans (agent_run_id), so Agent Trace and the audit log show them too."""
+
+    __tablename__ = "factory_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    agent_run_id: Mapped[int] = mapped_column(ForeignKey("agent_runs.id"), index=True)
+    issue_key: Mapped[str] = mapped_column(String(40))
+    issue_summary: Mapped[str] = mapped_column(String(300), default="")
+    issue_url: Mapped[str] = mapped_column(String(300), default="")
+    # intake | requirements | approval | architecture | development | testing | review | pr | ci
+    # | jira | done
+    stage: Mapped[str] = mapped_column(String(20), default="intake")
+    # queued | running | awaiting_approval | succeeded | failed | cancelled | rejected
+    status: Mapped[str] = mapped_column(String(20), default="queued")
+    push: Mapped[bool] = mapped_column(Boolean, default=True)  # False = local rehearsal
+    provider: Mapped[str] = mapped_column(String(20), default="anthropic")
+    model_plan: Mapped[str] = mapped_column(String(60), default="mix")
+    branch: Mapped[str] = mapped_column(String(120), default="")
+    worktree: Mapped[str] = mapped_column(String(400), default="")
+    head_sha: Mapped[str] = mapped_column(String(64), default="")
+    pr_url: Mapped[str] = mapped_column(String(300), default="")
+    pr_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    ci_status: Mapped[str] = mapped_column(String(20), default="")  # pending|success|failure|...
+    review_rounds: Mapped[int] = mapped_column(Integer, default=0)
+    ci_fixes: Mapped[int] = mapped_column(Integer, default=0)
+    approved_by: Mapped[str] = mapped_column(String(80), default="")
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    artifacts: Mapped[str] = mapped_column(Text, default="{}")  # JSON: stage -> artefact
+    error: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 # ---------- Evaluation (golden datasets) ----------
 class EvalRun(Base):
     """One model graded against one golden dataset version."""

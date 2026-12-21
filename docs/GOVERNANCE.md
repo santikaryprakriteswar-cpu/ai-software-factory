@@ -7,14 +7,15 @@ Screen: **Software factory → AI Governance** (`#/governance`). API: `GET /gove
 1. **Controls**, each checked when the page loads:
    | ID | Control | How it is checked |
    |---|---|---|
-   | AG-1 | Agents cannot change code or merge | No tool in `AGENT_TOOLS` writes files, pushes, merges or changes records |
+   | AG-1 | Mission agents cannot change code or merge | No tool in `AGENT_TOOLS` writes files, pushes, merges or changes records |
+   | SF-1 | Software factory: a person signs off the spec and merges the PR | `factory/workspace.py` keeps CI workflows and AGENTS.md read-only and pushes only `factory/` branches; `factory/github.py` has no merge call; review rounds are configured |
    | AG-2 | Agents cannot read secrets | `.env` is in the MCP server's `BLOCKED` list |
    | AG-3 | Every agent run is bounded | `max_iterations`, `call_timeout_s`, `run_timeout_s` set in `[agents]` |
    | AG-4 | Agent work is judged against a rubric | evaluator threshold ≥ 0.7 |
    | CC-1 | Claude Code cannot read or edit `.env` | `.claude/settings.json` deny rule + `protect_files.py` hook |
    | CC-2 | Pushing needs a person | `git push` in `ask`, force push and `rm -rf` in `deny` |
    | CC-3 | Claude Code usage is metered | `record_usage.py` hook is registered |
-   | GH-1 | GitHub access is read-only | the GitHub client sends no POST/PUT/PATCH/DELETE |
+   | GH-1 | DORA screens read GitHub read-only | `ops/github.py` sends no POST/PUT/PATCH/DELETE (the factory has its own client and token) |
    | MD-1 | Approved models are evaluated | every approved model has a succeeded eval run on record |
    | MD-2 | Models are re-reviewed | no review date older than `review_cycle_days` |
    | OW-1 | Everything has an owner | owners set in `[governance] owners` |
@@ -22,7 +23,7 @@ Screen: **Software factory → AI Governance** (`#/governance`). API: `GET /gove
 
    On a fresh install MD-1 shows **Needs attention** until you run the golden datasets on the
    Evaluation screen for each approved model. That is intended: it shows the control works.
-2. **Agents**: role, owner, what each may do, MCP tools, default model, model and tool calls.
+2. **Agents** (the five mission agents and the seven software factory agents): role, owner, what each may do, MCP tools, default model, model and tool calls.
 3. **Model registry**: every model in the dropdowns (Anthropic API, Bedrock, OpenAI, Ollama),
    approval status, data it may see, golden-dataset coverage and mean F1 (latest run per
    dataset), agent runs, review due date.

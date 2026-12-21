@@ -81,7 +81,11 @@ def chat_model(role: str, plan: ModelPlan) -> BaseChatModel:
         api_key=SecretStr(s.anthropic_api_key),
         max_tokens=16000,
         # Effort trades depth for tokens: the planner and judge think harder than the workers.
-        output_config={"effort": "high" if role in ("supervisor", "evaluator") else "medium"},
+        output_config={
+            "effort": "high"
+            if role in ("supervisor", "evaluator", "architect", "reviewer")
+            else "medium"
+        },
         default_request_timeout=timeout,
         max_retries=1,
     )

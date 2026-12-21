@@ -332,7 +332,9 @@ With the keys in `.env` and the API restarted (cents in total on the default mod
 5. **AI Governance**: the control "Approved models are evaluated" turns to *Pass* once step 2
    has run for Haiku, Sonnet and Opus (or mark only the ones you evaluated as approved in
    `[governance] models`). The audit log now lists the run, its tool calls and the evals.
-6. **Observability → Recent traces**: click the `agent.run` trace from step 1 to show the
+6. **Jira to PR** (Step 19): one rehearsal run with *Push* unticked, so the spec, rounds and
+   diff are on screen before the meeting.
+7. **Observability → Recent traces**: click the `agent.run` trace from step 1 to show the
    model calls and MCP tool calls as OpenTelemetry spans. If Step 18 is running, open the same
    trace in Jaeger and the *EngineeringPulse* dashboard in Grafana.
 
@@ -403,6 +405,58 @@ real tools next to it.
 Application Insights (Transaction search, Application map) as well. On Azure the same stack
 maps to Azure Monitor managed service for Prometheus and Azure Managed Grafana; see
 [OBSERVABILITY.md](OBSERVABILITY.md).
+
+## Step 19. Software factory: a Jira story to a GitHub pull request
+
+The **Jira to PR** screen takes a real story from your Jira site through seven agents to a pull
+request on your private repo. You sign off the spec before any code is written, and you merge
+the PR yourself. Needs Step 14 (repo on GitHub with CI) and Step 16 (Jira with the HVM backlog).
+
+1. Push this version to GitHub first, so the factory's branches start from it. In PowerShell,
+   from the EngineeringPulse folder:
+   ```powershell
+   git add -A
+   git commit -m "Software factory"
+   git push origin main
+   ```
+2. Create a second token: github.com → Settings → Developer settings → **Fine-grained tokens** →
+   Generate new token. Repository access: **only** `devpulse`. Permissions: **Pull requests:
+   Read and write**, **Actions: Read**, **Contents: Read**, Metadata: Read. Copy the token.
+   (The Step 14 token stays read-only for the DORA screen.)
+3. In `.env` at the repo root, add:
+   ```
+   FACTORY_GITHUB_TOKEN=github_pat_...
+   FACTORY_BASE_BRANCH=main
+   FACTORY_GIT_REMOTE=origin
+   ```
+   `GITHUB_REPOSITORY` and the `JIRA_*` lines from Steps 14 and 16 are reused.
+4. Optional, so the agents can move the story: in Jira, **Project settings → Workflow**, add an
+   **In Review** status (the default Scrum workflow only has To Do, In Progress and Done).
+   Without it the factory still comments on the story; it just doesn't move it.
+5. Restart the API (Ctrl+C in its window, then the Step 5 command). Open **Jira to PR**. The
+   three dots at the top (Jira, GitHub, Git remote) must be green; each red one says what is
+   missing.
+6. First a rehearsal: pick *Reschedule an appointment*, Provider *Anthropic API*, Model
+   *Recommended mix*, **untick** *Push the branch and open the pull request*, then **Start the
+   factory**. After about a minute the spec appears. Type your name in *Signed off by* and
+   click **Approve spec and build**. Wait for *finished* (5 to 15 minutes; the test agent runs
+   the full API suite and mypy more than once). Check the stages, the rounds, **Show diff** and
+   the pull request description. Nothing leaves your laptop in this mode.
+7. Then the real run: same story with the box **ticked**. The PR agent pushes
+   `factory/HVM-…` and opens the PR; the CI agent waits for GitHub Actions and, if CI goes red,
+   sends one fix back to the coding agent. The story gets a comment with the PR link and the
+   scenario → test list, and moves to In Progress, then In Review.
+8. Review and merge the PR on github.com yourself. With the Step 16.6 *Jira Sync* secrets set,
+   the merge moves the story to Done, and the merged change shows up on **Delivery (DORA) →
+   Live from GitHub**.
+
+Each run is also in **Agent Trace** (every model and tool call, tokens, cost) and in **AI
+Governance → Audit log** (who signed off the spec). The run's working copy is in
+`.factory\worktrees\run-<n>`; your own folder is never changed. To clean up old ones:
+`git worktree prune` after deleting the folder.
+
+If the push fails with an authentication error, run `git push origin main` once in PowerShell
+so Git Credential Manager stores your login, then start again.
 
 ---
 

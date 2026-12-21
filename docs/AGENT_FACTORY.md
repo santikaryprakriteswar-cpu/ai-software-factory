@@ -1,5 +1,8 @@
 # The AI software factory (Agent Trace tab)
 
+> The **Jira to PR** screen is the other half: a story taken end to end to a pull request by seven
+> agents. See [SOFTWARE_FACTORY.md](SOFTWARE_FACTORY.md).
+
 A multi-agent system built with **LangGraph** and **LangChain** that does engineering
 productivity, DevOps and QA work against the live platform, through the **EngineeringPulse MCP
 server**, and records every step so it can be audited and costed.

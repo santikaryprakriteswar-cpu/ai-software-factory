@@ -15,6 +15,7 @@ business KPIs**, and runs a **LangGraph multi-agent software factory** with full
 | **Marketplace (B2B)** | Claim-ready orders, first-pass approval, referral-to-order time, partner onboarding, by segment and region |
 | **HelixVM (B2C)** | Visits, time to treatment, completion, CSAT, repeat patients, by condition, channel, visit type and payer |
 | **Provider Network** | Physician throughput, chart prep, SOAP-note readiness, admin load, live visit schedule |
+| **Jira to PR** | Software factory: a real Jira story through requirements, architecture, coding, test, reviewer, PR and CI agents to a GitHub pull request. A person signs off the spec and merges the PR; every scenario is traced to a test |
 | **Agent Trace** | LangGraph supervisor → developer / QA / DevOps agents → evaluator loop over MCP tools: every model call, MCP call, token and dollar; runs on Anthropic, Bedrock, OpenAI or local Ollama models, with a Model evaluation bake-off |
 | **Evaluation** | Six versioned golden datasets (bug localization, release gate, incident triage, story readiness, test gaps, judge calibration), viewable case by case; any model graded with precision, recall, F1, specificity and kappa, every answer traced; leaderboard |
 | **AI Governance** | Inventory of every agent, model, MCP tool and Claude Code skill with an accountable owner; controls checked against the repository when the page loads; model registry (approved vs pilot, eval coverage, review dates); audit log of agent runs, tool calls, evaluations and audited actions |

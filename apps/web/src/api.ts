@@ -1332,3 +1332,163 @@ export const platform = {
   trace: (id: string) => request<TraceDetail>(`/observability/traces/${id}`),
   tooling: (p: Params) => request<Tooling>(`/insights/tooling${qs(p)}`),
 };
+
+// ---------------------------------------------------------------- software factory (Jira -> PR)
+export interface FactoryReady {
+  ready: boolean;
+  detail: string;
+}
+export interface FactoryAgent {
+  id: string;
+  name: string;
+  role: string;
+  tools: string[];
+  model: string;
+}
+export interface FactoryConfig {
+  jira: FactoryReady;
+  github: FactoryReady;
+  git: FactoryReady;
+  can_start: boolean;
+  settings: Record<string, number | boolean | string[]>;
+  stages: string[];
+  agents: FactoryAgent[];
+}
+export interface JiraStory {
+  key: string;
+  summary: string;
+  type: string;
+  status: string;
+  labels: string[];
+  description: string;
+  url: string;
+}
+export type FactoryStatus = "queued" | "running" | "awaiting_approval" | "succeeded" | "failed" | "cancelled" | "rejected";
+export interface FactoryRun {
+  id: number;
+  agent_run_id: number;
+  issue_key: string;
+  issue_summary: string;
+  issue_url: string;
+  stage: string;
+  status: FactoryStatus;
+  push: boolean;
+  provider: string;
+  model_plan: string;
+  model_name: string;
+  branch: string;
+  pr_url: string;
+  pr_number: number | null;
+  ci_status: string;
+  review_rounds: number;
+  ci_fixes: number;
+  approved_by: string;
+  approved_at: string | null;
+  error: string;
+  created_at: string;
+  finished_at: string | null;
+  current_step: string;
+  cost_usd: number;
+  tokens: number;
+  llm_calls: number;
+  tool_calls: number;
+}
+export interface Scenario {
+  id: string;
+  title: string;
+  given: string;
+  when: string;
+  then: string;
+}
+export interface FactorySpec {
+  user_story: string;
+  scenarios: Scenario[];
+  out_of_scope: string[];
+  open_questions: string[];
+  risk: "low" | "medium" | "high";
+  risk_reason: string;
+}
+export interface FactoryDesign {
+  summary: string;
+  files: { path: string; change: string }[];
+  api_contract: string;
+  data_changes: string;
+  test_plan: { scenario_id: string; test_name: string; file: string }[];
+  risks: string[];
+}
+export interface FactoryTests {
+  exit_code: number;
+  tests?: number;
+  passed?: number;
+  failed?: number;
+  errors?: number;
+  skipped?: number;
+  failing?: string[];
+  summary: string;
+}
+export interface FactoryLint {
+  ok: boolean;
+  ruff: string;
+  format: string;
+  mypy: string;
+}
+export interface FactoryRound {
+  round: number;
+  dev_report: string;
+  tests: FactoryTests;
+  lint: FactoryLint;
+  traceability: { scenario: string; title: string; tests: string[] }[];
+  review?: { verdict: "approve" | "request_changes"; summary: string; findings: { severity: string; file: string; comment: string }[] };
+  gate?: { ok: boolean; reasons: string[] };
+}
+export interface FactoryStage {
+  status: "running" | "done" | "skipped" | "failed";
+  note?: string;
+  duration_ms?: number;
+  started_at?: string;
+}
+export interface FactoryCheck {
+  id: number;
+  name: string;
+  status: string;
+  conclusion: string | null;
+  url: string;
+}
+export interface FactoryArtifacts {
+  story?: JiraStory;
+  spec?: FactorySpec;
+  spec_history?: { spec: FactorySpec; notes: string }[];
+  design?: FactoryDesign;
+  rounds?: FactoryRound[];
+  files?: string[];
+  pr?: { title: string; body: string; commit: string; draft: boolean; pushed: boolean; url?: string; number?: number };
+  ci?: { checks?: FactoryCheck[]; state?: string; failures?: { checks: string[]; log: string }[]; fixes?: { report: string; commit: string }[] };
+  jira?: { comment: string; moved_to: string | null };
+  stages?: Record<string, FactoryStage>;
+}
+export interface FactoryRunDetail extends FactoryRun {
+  artifacts: FactoryArtifacts;
+  agents: (FactoryAgent & { llm_calls: number; tool_calls: number; tokens: number; cost_usd: number; ms: number })[];
+  stages: string[];
+}
+
+export const factory = {
+  config: (push = true) => request<FactoryConfig>(`/factory/config${qs({ push })}`),
+  stories: () => request<{ ready: boolean; detail: string; stories: JiraStory[] }>("/factory/stories"),
+  runs: () => request<FactoryRun[]>("/factory/runs"),
+  run: (id: number) => request<FactoryRunDetail>(`/factory/runs/${id}`),
+  start: (issue_key: string, provider: ProviderId, model: string, push: boolean) =>
+    request<{ id: number }>("/factory/runs", {
+      method: "POST",
+      body: JSON.stringify({ issue_key, provider, model, push }),
+    }),
+  approve: (id: number, approver: string) =>
+    request<{ id: number }>(`/factory/runs/${id}/approve`, { method: "POST", body: JSON.stringify({ approver }) }),
+  revise: (id: number, notes: string) =>
+    request<{ id: number }>(`/factory/runs/${id}/revise`, { method: "POST", body: JSON.stringify({ notes }) }),
+  reject: (id: number, notes: string) =>
+    request<{ id: number }>(`/factory/runs/${id}/reject`, { method: "POST", body: JSON.stringify({ notes }) }),
+  cancel: (id: number) => request<{ id: number }>(`/factory/runs/${id}/cancel`, { method: "POST" }),
+  patchUrl: (id: number) => `${BASE}/factory/runs/${id}/patch`,
+  patch: async (id: number) => (await fetch(`${BASE}/factory/runs/${id}/patch`)).text(),
+};

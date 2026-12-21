@@ -310,7 +310,7 @@ watchdog_grace_s = 60       # a separate watchdog ends a run that stops moving f
 # cross-region inference profile: "<bedrock_profile>.anthropic.<model id>".
 default_model = "claude-haiku-5-5"
 # "Recommended mix" per role: Opus plans, Sonnet works and judges.
-models = { supervisor = "claude-opus-5-5", developer = "claude-sonnet-5-5", qa = "claude-sonnet-5-5", devops = "claude-sonnet-5-5", evaluator = "claude-sonnet-5-5" }
+models = { supervisor = "claude-opus-5-5", developer = "claude-sonnet-5-5", qa = "claude-sonnet-5-5", devops = "claude-sonnet-5-5", evaluator = "claude-sonnet-5-5", requirements = "claude-sonnet-5-5", architect = "claude-opus-5-5", coder = "claude-sonnet-5-5", tester = "claude-sonnet-5-5", reviewer = "claude-opus-5-5", pr = "claude-haiku-5-5", ci = "claude-sonnet-5-5" }
 # One model for every agent. bedrock = false hides a model from the Bedrock list.
 single_models = [
   { id = "claude-haiku-5-5",  name = "Claude Haiku 5.5",  bedrock = true },
@@ -374,7 +374,7 @@ suggested = [
 # ---------------------------------------------------------------------------------------------
 [governance]
 review_cycle_days = 90                    # every approved model and agent is re-reviewed this often
-owners = { supervisor = "Head of Engineering", developer = "Engineering Manager, Platform", qa = "QA & Validation Lead", devops = "SRE Lead", evaluator = "QA & Validation Lead", mcp = "Platform Engineering", skills = "Developer Experience Lead", models = "AI Governance Board" }
+owners = { supervisor = "Head of Engineering", developer = "Engineering Manager, Platform", qa = "QA & Validation Lead", devops = "SRE Lead", evaluator = "QA & Validation Lead", requirements = "Product Owner, HelixVM", architect = "Principal Engineer", coder = "Engineering Manager, Platform", tester = "QA & Validation Lead", reviewer = "Principal Engineer", pr = "Engineering Manager, Platform", ci = "SRE Lead", mcp = "Platform Engineering", skills = "Developer Experience Lead", models = "AI Governance Board" }
 # Model approvals. approved = may run in the delivery pipeline; pilot = evaluation and benchmarks
 # only; blocked = not allowed. Models not listed here count as pilot.
 models = [
@@ -505,3 +505,17 @@ api_usd_month = { start = 0, end = 0 }
 adoption = "retiring"
 retired = "2026-06"
 why = "Replaced by Claude Code by June: one tool, one set of skills, one usage record."
+
+[factory]
+# Software factory: Jira story -> spec sign-off -> design -> code -> tests -> review -> PR -> CI.
+# Models per agent come from [agents] models ("Recommended mix") or the model picked on screen.
+max_review_rounds = 2       # reviewer can send the change back to the coding agent this often
+max_ci_fixes = 1            # a red CI on the PR goes back to the coding agent once
+max_tool_steps = 30         # tool calls per agent turn (coding needs more than the missions)
+run_timeout_s = 3600        # each phase (spec, then build -> PR -> CI); then the run fails
+ci_timeout_s = 1500         # how long the CI agent waits for GitHub Actions on the PR
+ci_poll_s = 20
+ci_no_checks_s = 180        # no checks reported after this long: the repo has no CI on PRs
+draft_when_gate_fails = true  # gates not all green after the last round: open a draft PR
+jira_review_status = ["In Review", "Review", "Code Review"]
+

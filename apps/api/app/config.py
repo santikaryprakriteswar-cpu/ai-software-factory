@@ -62,6 +62,12 @@ class Settings(BaseSettings):
     deploy_workflow_name: str = "CI"
     github_incident_label: str = "incident"
 
+    # Software factory (Jira story -> pull request). The token needs write access to one repo:
+    # Contents + Pull requests read/write, Actions read. Blank = GITHUB_TOKEN.
+    factory_github_token: str = ""
+    factory_base_branch: str = "main"  # the PR targets this branch
+    factory_git_remote: str = "origin"  # pushes use your own git credentials for this remote
+
     # Every business and productivity number (and the 12-month storyline) lives in this file.
     business_metrics_file: str = str(REPO_ROOT / "config" / "business_metrics.toml")
 

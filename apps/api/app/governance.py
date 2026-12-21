@@ -20,6 +20,7 @@ from app.agents.missions import AGENT_ROLES, AGENT_TOOLS, MISSIONS
 from app.agents.providers import LABELS, bedrock_id
 from app.db import get_db
 from app.evals.datasets import all_datasets
+from app.factory.agents import FACTORY_ACTIONS, FACTORY_ROLES, FACTORY_TOOLS
 from app.insights import catalog
 from app.models import AgentRun, AgentSpan, AuditEvent, EvalRun
 
@@ -214,6 +215,29 @@ def inventory(db: Session) -> dict[str, Any]:
             }
         )
 
+    # Software factory agents: they write code, but only in an isolated worktree on a factory/
+    # branch, after a human signed off the spec; a human merges the pull request.
+    for a, role in FACTORY_ROLES.items():
+        tools = list(FACTORY_TOOLS[a])
+        agents.append(
+            {
+                "id": a,
+                "role": role,
+                "owner": owners.get(a, ""),
+                "autonomy": "Software factory: edits a factory/ branch after spec sign-off; "
+                "a human merges"
+                if any(t in CODE_WRITE for t in tools) or a == "pr"
+                else "Software factory: reads and reports; no code changes",
+                "tools": tools + list(FACTORY_ACTIONS.get(a, ())),
+                "writes": [t for t in tools if t in CODE_WRITE]
+                + [x for x in FACTORY_ACTIONS.get(a, ()) if "push" in x or "open" in x],
+                "default_model": mix_models.get(a, ""),
+                "missions": 1,
+                "tool_calls": per_agent.get(a, {}).get("tool_calls", 0),
+                "llm_calls": per_agent.get(a, {}).get("llm_calls", 0),
+            }
+        )
+
     used_by: dict[str, list[str]] = defaultdict(list)
     for a, ts in AGENT_TOOLS.items():
         for t in ts:
@@ -283,7 +307,7 @@ def controls(db: Session, inv: dict[str, Any]) -> list[dict[str, Any]]:
     )
     add(
         "AG-1",
-        "Agents cannot change code or merge: they propose patches for human review",
+        "Mission agents cannot change code or merge: they propose patches for human review",
         not risky,
         "No agent has a tool that writes files, pushes or merges"
         if not risky
@@ -339,11 +363,32 @@ def controls(db: Session, inv: dict[str, Any]) -> list[dict[str, Any]]:
         f"Evaluator threshold {thr}; every criterion must reach 0.6",
         "apps/api/app/agents/graph.py (evaluator)",
     )
+    ws = _read("apps/api/app/factory/workspace.py")
+    fgh = _read("apps/api/app/factory/github.py")
+    fcfg = cfg.get("factory", {})
+    sf_ok = (
+        '".github/"' in ws
+        and 'startswith("factory/")' in ws
+        and "/merge" not in fgh
+        and "merge_pr" not in fgh
+        and int(fcfg.get("max_review_rounds", 0)) > 0
+    )
+    add(
+        "SF-1",
+        "Software factory: a human signs off the spec and merges the PR",
+        sf_ok,
+        "Code is written only after spec sign-off, in an isolated worktree on a factory/ "
+        "branch; CI workflows and AGENTS.md are read-only to agents; the GitHub client has "
+        "no merge call; the reviewer agent and tests gate every PR"
+        if sf_ok
+        else "A factory guard is missing (worktree, branch, CI read-only or no-merge)",
+        "apps/api/app/factory/workspace.py, apps/api/app/factory/github.py",
+    )
     gh = _read("apps/api/app/ops/github.py")
     writes = re.findall(r"\.(post|put|patch|delete)\(", gh)
     add(
         "GH-1",
-        "GitHub access is read-only",
+        "DORA and delivery screens read GitHub read-only",
         not writes,
         "The GitHub client only sends GET requests; the token needs read-only scopes"
         if not writes

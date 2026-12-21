@@ -113,6 +113,7 @@ def _watchdog(
     thread_id: int | None,
     done: threading.Event,
     local: bool,
+    run_limit_s: float | None = None,
 ) -> None:
     """A plain thread that ends a run that has stopped moving, even if its event loop is
     blocked (then asyncio timeouts cannot fire). It logs where the run was stuck."""
@@ -125,7 +126,7 @@ def _watchdog(
         # A model call may be tried twice; a tool call once. Plus a grace period.
         allowed = (lim["tool_timeout_s"] if tracer.waiting_on == "tool" else 2 * call_s) + grace
         total = time.monotonic() - started
-        if quiet < allowed and total < lim["run_timeout_s"] + grace:
+        if quiet < allowed and total < (run_limit_s or lim["run_timeout_s"]) + grace:
             continue
         what = f"no progress for {quiet:.0f} s" if quiet >= allowed else f"{total:.0f} s in total"
         reason = f"Stopped by the watchdog: {what}. Last step: {_step(run_id)}"

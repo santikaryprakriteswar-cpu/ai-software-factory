@@ -24,6 +24,8 @@ coverage/
 # claude code (personal settings stay local; shared .claude/settings.json is committed)
 .claude/settings.local.json
 scripts/jira/seeded_keys.json
+# software factory worktrees (one per run; git worktree prune cleans them)
+.factory/
 
 # os / editors
 .DS_Store

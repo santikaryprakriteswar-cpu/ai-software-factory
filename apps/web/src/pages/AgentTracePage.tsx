@@ -20,6 +20,14 @@ const AGENT_COLOR: Record<string, string> = {
   devops: "#f2a600",
   evaluator: "#6a4ce2",
   factory: "#8a909a",
+  // Software factory (Jira -> PR)
+  requirements: "#0f9db3",
+  architect: "#257de0",
+  coder: "#f47230",
+  tester: "#00b894",
+  reviewer: "#6a4ce2",
+  pr: "#c2477a",
+  ci: "#f2a600",
 };
 const AGENT_NAME: Record<string, string> = {
   supervisor: "Supervisor",
@@ -29,6 +37,14 @@ const AGENT_NAME: Record<string, string> = {
   evaluator: "Evaluator",
   factory: "Factory",
   mcp: "EngineeringPulse MCP server",
+  requirements: "Requirements agent",
+  architect: "Architecture agent",
+  coder: "Coding agent",
+  tester: "Test agent",
+  reviewer: "Reviewer agent",
+  pr: "PR agent",
+  ci: "CI agent",
+  human: "Product owner",
 };
 const KIND_LABEL: Record<SpanKind, string> = {
   node: "graph step",
@@ -333,9 +349,18 @@ function RunDetail({
         )}
       </Panel>
 
-      <Panel title="How the agents talked" sub="Arrows carry handoff and MCP call counts for this run. The dashed loop is the evaluator sending work back.">
-        <AgentGraph run={run} active={mission?.agents ?? []} modelOf={modelOf} />
-      </Panel>
+      {run.mission === "software-factory" ? (
+        <Panel title="Software factory run" sub="Seven agents in fixed stages: requirements, spec sign-off, architecture, coding, tests, review, pull request and CI.">
+          <p className="small">
+            Stages, the spec, the diff, test evidence and the pull request are on the <a href="#/factory">Jira to PR</a> screen. Every model and
+            tool call of the run is in the timeline below.
+          </p>
+        </Panel>
+      ) : (
+        <Panel title="How the agents talked" sub="Arrows carry handoff and MCP call counts for this run. The dashed loop is the evaluator sending work back.">
+          <AgentGraph run={run} active={mission?.agents ?? []} modelOf={modelOf} />
+        </Panel>
+      )}
 
       {evals.length > 0 && (
         <Panel title="Evaluation loop" sub="LLM-as-judge scores each rubric criterion after every cycle.">

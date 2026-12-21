@@ -16,6 +16,8 @@ from app.config import get_settings
 from app.db import Base, engine, ensure_columns
 from app.evals import runner as eval_runner
 from app.evals.router import router as evals_router
+from app.factory import runner as factory_runner
+from app.factory.router import router as factory_router
 from app.governance import router as governance_router
 from app.insights.observe import router as observe_router
 from app.insights.release import router as release_router
@@ -58,6 +60,7 @@ async def lifespan(_: FastAPI):
     ensure_columns()
     clean_aws_env()  # blank AWS_* lines exported from .env would break boto3
     stale = fail_interrupted_runs() + eval_runner.fail_interrupted()  # left by a previous API
+    stale += factory_runner.fail_interrupted()
     if stale:
         logging.getLogger("devpulse.agents").warning(
             "marked %s interrupted agent run(s) failed", stale
@@ -71,6 +74,7 @@ POLL_PREFIXES = (
     "/agents/compare",
     "/evals/runs",
     "/evals/leaderboard",
+    "/factory/runs",
 )
 
 
@@ -163,6 +167,7 @@ def create_app() -> FastAPI:
         governance_router,
         uptime_router,
         observe_router,
+        factory_router,
     ):
         app.include_router(r)
     telemetry.instrument(app, engine)

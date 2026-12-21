@@ -10,9 +10,14 @@ from app.models import AgentRun, AgentSpan, EvalRun
 def test_inventory_lists_agents_models_tools_and_skills_with_owners(client):
     r = client.get("/governance").json()
     agents = {a["id"]: a for a in r["agents"]}
-    assert set(agents) == {"supervisor", "developer", "qa", "devops", "evaluator"}
+    missions = {"supervisor", "developer", "qa", "devops", "evaluator"}
+    factory = {"requirements", "architect", "coder", "tester", "reviewer", "pr", "ci"}
+    assert set(agents) == missions | factory
     assert all(a["owner"] for a in agents.values())
-    assert all(not a["writes"] for a in agents.values())  # no agent holds a write tool
+    # Mission agents hold no write tool; factory agents write only to their worktree branch.
+    assert all(not agents[a]["writes"] for a in missions)
+    assert {a for a in factory if agents[a]["writes"]} == {"coder", "tester", "pr"}
+    assert not any("merge" in t for a in agents.values() for t in a["tools"])
     providers = {m["provider"] for m in r["models"]}
     assert providers == {"anthropic", "bedrock", "openai", "ollama"}
     haiku = next(m for m in r["models"] if m["model"] == "claude-haiku-5-5")
@@ -25,12 +30,12 @@ def test_inventory_lists_agents_models_tools_and_skills_with_owners(client):
     )
     assert tools["open_incident"]["effect"] == "write" and tools["open_incident"]["agents"] == []
     assert len(r["skills"]) >= 10 and r["skills"][0]["skill"].startswith("/")
-    assert r["summary"]["agents"] == 5 and r["summary"]["write_tools"] == 2
+    assert r["summary"]["agents"] == 12 and r["summary"]["write_tools"] == 2
 
 
 def test_controls_are_checked_against_the_repository(client):
     ctl = {c["id"]: c for c in client.get("/governance").json()["controls"]}
-    for cid in ("AG-1", "AG-2", "AG-3", "AG-4", "CC-1", "CC-2", "CC-3", "GH-1", "OW-1"):
+    for cid in ("AG-1", "AG-2", "AG-3", "AG-4", "CC-1", "CC-2", "CC-3", "GH-1", "OW-1", "SF-1"):
         assert ctl[cid]["status"] == "pass", (cid, ctl[cid]["evidence"])
     assert ".env" in ctl["AG-2"]["evidence"]
     # No evaluation on record yet: the model control asks for one instead of passing.
