@@ -164,28 +164,90 @@ function StartPanel({ cfg, onStarted }: { cfg: FactoryConfig | null; onStarted: 
 }
 
 // ---------------------------------------------------------------- the pipeline
+/** Re-renders every second while `on`, so elapsed times tick. */
+function useNow(on: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!on) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [on]);
+  return now;
+}
+
+const clock = (ms: number) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min` : s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`;
+};
+
+const toSpec = (e: { preventDefault: () => void }) => {
+  e.preventDefault();
+  document.getElementById("factory-spec")?.scrollIntoView({ behavior: "smooth" });
+};
+
 function Stepper({ run }: { run: FactoryRunDetail }) {
   const st = run.artifacts.stages ?? {};
+  const yours = run.status === "awaiting_approval";
+  const now = useNow(live(run.status) || yours);
   return (
     <ol className="factory-steps" aria-label="Factory stages">
       {run.stages.map((s) => {
         const x: FactoryStage | undefined = st[s];
-        const status: string = x?.status ?? "waiting";
+        let status: string = x?.status ?? "waiting";
+        if (s === "approval" && yours) status = "yours";
+        const running = status === "running" && live(run.status);
+        const since = x?.started_at ? now - Date.parse(x.started_at) : 0;
+        const label = status === "yours" ? "waiting for you" : status === "running" ? (running ? "working" : "stopped") : status === "waiting" ? "" : status;
+        const time = running || status === "yours" ? ` · ${clock(since)}` : x?.duration_ms ? ` · ${secs(x.duration_ms)}` : "";
         return (
-          <li key={s} className={`factory-step ${status}`}>
+          <li key={s} className={`factory-step ${status}`} aria-current={running || status === "yours" ? "step" : undefined}>
             <div className="factory-step-head">
-              <span className={`status-dot ${dot(status)}`} aria-hidden /> {STAGE_LABEL[s] ?? s}
+              <span className={`status-dot ${dot(status === "yours" ? "pending" : status)}`} aria-hidden /> {STAGE_LABEL[s] ?? s}
             </div>
             <div className="small muted">{STAGE_AGENT[s]}</div>
             <div className="small">
-              {status === "waiting" ? "" : status}
-              {x?.duration_ms ? ` · ${secs(x.duration_ms)}` : ""}
+              {label}
+              {time}
             </div>
-            {x?.note && <div className="small muted factory-note">{x.note}</div>}
+            {status === "yours" ? (
+              <a className="small" href="#factory-spec" onClick={toSpec}>
+                Review and approve ↓
+              </a>
+            ) : (
+              x?.note && <div className="small muted factory-note">{x.note}</div>
+            )}
           </li>
         );
       })}
     </ol>
+  );
+}
+
+/** "Now: Requirements agent waiting for claude-haiku-5-5 · Requirements for 42 s" while a phase runs. */
+function NowLine({ run }: { run: FactoryRunDetail }) {
+  const yours = run.status === "awaiting_approval";
+  const on = live(run.status) || yours;
+  const now = useNow(on);
+  if (!on) return null;
+  const stage = STAGE_LABEL[run.stage] ?? run.stage;
+  const st = run.artifacts.stages?.[run.stage];
+  const since = st?.started_at ? now - Date.parse(st.started_at) : 0;
+  return (
+    <p className={`factory-now ${yours ? "yours" : ""}`} role="status">
+      {yours ? (
+        <>
+          <strong>Waiting for you:</strong> read the spec below, then approve it, send it back with notes, or reject it.{" "}
+          <a href="#factory-spec" onClick={toSpec}>
+            Go to the spec ↓
+          </a>
+        </>
+      ) : (
+        <>
+          <span className="status-dot running" aria-hidden /> <strong>Now:</strong> {run.current_step || `${stage}…`} · {stage} for {clock(since)}
+          {since > 240000 && " · one step this long usually means a slow model call; the watchdog ends the run if nothing moves"}
+        </>
+      )}
+    </p>
   );
 }
 
@@ -210,8 +272,9 @@ function SpecPanel({ run, onChanged }: { run: FactoryRunDetail; onChanged: () =>
     }
   };
   return (
-    <Panel
-      title="Spec from the requirements agent"
+    <div id="factory-spec">
+      <Panel
+        title="Spec from the requirements agent"
       sub={
         run.approved_by
           ? `Signed off by ${run.approved_by} · ${when(run.approved_at)}`
@@ -293,7 +356,8 @@ function SpecPanel({ run, onChanged }: { run: FactoryRunDetail; onChanged: () =>
         </div>
       )}
       {err && <p role="alert" className="bad-text">{err}</p>}
-    </Panel>
+      </Panel>
+    </div>
   );
 }
 
@@ -614,6 +678,7 @@ function RunView({ id, onChanged }: { id: number; onChanged: () => void }) {
           <Stat label="Calls" value={`${run.llm_calls} LLM · ${run.tool_calls} tools`} sub={run.provider} />
           <Stat label="Branch" value={run.branch ? <code className="small">{run.branch}</code> : "after sign-off"} sub={run.push ? "pushed to GitHub" : "this machine only"} />
         </div>
+        <NowLine run={run} />
         <Stepper run={run} />
       </Panel>
       <SpecPanel run={run} onChanged={changed} />

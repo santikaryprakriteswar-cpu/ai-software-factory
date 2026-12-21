@@ -110,6 +110,10 @@ describe("SoftwareFactoryPage", () => {
     expect(screen.getByText("risk medium")).toBeInTheDocument();
     const stages = screen.getByRole("list", { name: "Factory stages" });
     expect(within(stages).getByText("Spec sign-off")).toBeInTheDocument();
+    // The sign-off step says it is waiting for the person, with a live clock and a link down.
+    expect(within(stages).getByText(/waiting for you · /)).toBeInTheDocument();
+    expect(within(stages).getByText(/Review and approve/)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/Waiting for you/);
 
     const approve = screen.getByRole("button", { name: "Approve spec and build" });
     expect(approve).toBeDisabled();
