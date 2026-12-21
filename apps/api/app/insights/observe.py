@@ -61,7 +61,7 @@ async def stack_status(cfg: dict) -> list[dict[str, Any]]:
             "role": "Traces from every API request, database query, outbound call and agent step",
             "url": None,
             "up": otel["enabled"],
-            "detail": f"service {otel['service_name']}: {targets}",
+            "detail": otel["reason"] or f"service {otel['service_name']}: {targets}",
         },
         {
             "name": "Prometheus /metrics",

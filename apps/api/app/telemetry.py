@@ -12,7 +12,13 @@
 
 Prometheus metrics stay on /metrics (app.observability); traces and metrics share the
 service name so Grafana can link them.
+
+If the OpenTelemetry packages are not installed (for example the API was started with a
+Python that is not the project's .venv), the API still starts: tracing is switched off, a
+warning is logged once, and the Observability screen says why.
 """
+
+from __future__ import annotations
 
 import logging
 import os
@@ -20,15 +26,27 @@ import threading
 from collections import deque
 from typing import Any
 
-from opentelemetry import trace
-from opentelemetry.sdk.resources import Resource
-from opentelemetry.sdk.trace import ReadableSpan, SpanProcessor, TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from opentelemetry.trace import Span, Status, StatusCode
-
 from app.config import get_settings
 
 log = logging.getLogger("devpulse.telemetry")
+
+try:
+    from opentelemetry import trace
+    from opentelemetry.sdk.resources import Resource
+    from opentelemetry.sdk.trace import ReadableSpan, SpanProcessor, TracerProvider
+    from opentelemetry.sdk.trace.export import BatchSpanProcessor
+    from opentelemetry.trace import Span, Status, StatusCode
+
+    OTEL_AVAILABLE = True
+    MISSING_REASON = ""
+except ImportError as _e:  # pragma: no cover - exercised by test_telemetry_missing
+    OTEL_AVAILABLE = False
+    MISSING_REASON = (
+        f"OpenTelemetry is not installed ({_e.name}). Activate apps/api/.venv and run "
+        "pip install -r requirements.txt"
+    )
+    SpanProcessor = object  # type: ignore[assignment,misc]
+    log.warning("Tracing is off: %s", MISSING_REASON)
 
 EXCLUDED = "metrics,health,ready,observability,ops/summary,ops/history"
 _state: dict[str, Any] = {
@@ -76,7 +94,9 @@ class RingProcessor(SpanProcessor):
 RING = RingProcessor()
 
 
-def provider() -> TracerProvider:
+def provider() -> TracerProvider | None:
+    if not OTEL_AVAILABLE:
+        return None
     with _lock:
         if _state["provider"] is None:
             p = TracerProvider(
@@ -116,13 +136,14 @@ def provider() -> TracerProvider:
         return _state["provider"]
 
 
-def tracer() -> trace.Tracer:
-    return provider().get_tracer("engineeringpulse")
+def tracer() -> trace.Tracer | None:
+    p = provider()
+    return p.get_tracer("engineeringpulse") if p is not None else None
 
 
 def instrument(app: Any, engine: Any = None) -> None:
     """Instrument a FastAPI app, the SQLAlchemy engine and httpx. Safe to call repeatedly."""
-    if _disabled():
+    if _disabled() or not OTEL_AVAILABLE:
         return
     p = provider()
     try:
@@ -155,10 +176,11 @@ def _instrument_engine(engine: Any) -> None:
     def before(
         conn: Any, cursor: Any, statement: str, params: Any, context: Any, many: bool
     ) -> None:
-        if not trace.get_current_span().is_recording():
+        t = tracer()
+        if t is None or not trace.get_current_span().is_recording():
             return  # only queries made inside a traced request or agent run
         op = statement.lstrip().split(" ", 1)[0].upper() if statement else "SQL"
-        span = tracer().start_span(
+        span = t.start_span(
             f"{op} {engine.dialect.name}",
             kind=trace.SpanKind.CLIENT,
             attributes={
@@ -194,7 +216,9 @@ def _disabled() -> bool:
 
 def status() -> dict[str, Any]:
     return {
-        "enabled": not _disabled(),
+        "enabled": OTEL_AVAILABLE and not _disabled(),
+        "installed": OTEL_AVAILABLE,
+        "reason": MISSING_REASON or None,
         "service_name": get_settings().otel_service_name,
         "exporter": _state["exporter"] or None,
         "azure_monitor": _state["azure"],
@@ -205,8 +229,11 @@ def status() -> dict[str, Any]:
 # ------------------------------------------------------------------ agent runs
 
 
-def start_run_span(run_id: int, mission: str, provider_id: str, model_plan: str) -> Span:
-    return tracer().start_span(
+def start_run_span(run_id: int, mission: str, provider_id: str, model_plan: str) -> Span | None:
+    t = tracer()
+    if t is None:
+        return None
+    return t.start_span(
         "agent.run",
         attributes={
             "gen_ai.operation.name": "invoke_agent",
@@ -222,10 +249,11 @@ def child_span(
     root: Span | None, name: str, start_ns: int, end_ns: int, attrs: dict[str, Any], error: bool
 ) -> None:
     """A finished child span with explicit times (agent steps are recorded after they end)."""
-    if root is None:
+    t = tracer()
+    if root is None or t is None:
         return
     ctx = trace.set_span_in_context(root)
-    s = tracer().start_span(
+    s = t.start_span(
         name,
         context=ctx,
         start_time=start_ns,
