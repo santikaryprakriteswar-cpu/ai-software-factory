@@ -333,13 +333,51 @@ With the keys in `.env` and the API restarted (cents in total on the default mod
    has run for Haiku, Sonnet and Opus (or mark only the ones you evaluated as approved in
    `[governance] models`). The audit log now lists the run, its tool calls and the evals.
 6. **Observability → Recent traces**: click the `agent.run` trace from step 1 to show the
-   model calls and MCP tool calls as OpenTelemetry spans. If Step 16 is running, open the same
+   model calls and MCP tool calls as OpenTelemetry spans. If Step 18 is running, open the same
    trace in Jaeger and the *EngineeringPulse* dashboard in Grafana.
 
 If a run fails, the error is on screen and in the API window; send both. If a run stops with
 *Stopped by the watchdog*, send the stack trace printed in the API window.
 
-## Step 16. Observability stack: Prometheus, Grafana, Jaeger (optional, needs Docker Desktop)
+## Step 16. Connect Jira (real Atlassian site needed)
+
+The VS Code demo starts from a Jira ticket and ends back in it. This needs a real Jira Cloud
+site (the free plan is enough). Nothing here is simulated.
+
+1. On atlassian.com create a free Jira site and a **Scrum** software project. Use the key
+   **HVM** so ticket keys match the HelixVM story (or keep `DP`).
+2. Create an API token at id.atlassian.com → Security → API tokens.
+3. In `.env` (repo root): `JIRA_BASE_URL=https://<your-site>.atlassian.net`, `JIRA_EMAIL=`,
+   `JIRA_API_TOKEN=`, `JIRA_PROJECT_KEY=HVM`.
+4. Load the demo backlog (bugs and stories, with acceptance criteria):
+   ```powershell
+   apps\api\.venv\Scripts\python.exe scripts\jira\seed.py --dry-run
+   apps\api\.venv\Scripts\python.exe scripts\jira\seed.py
+   ```
+   It prints the real keys. Note the keys of the eligibility bug, *Reschedule an appointment*
+   and *Provider daily schedule endpoint*: you type those in the demo.
+5. In VS Code, Claude panel → `/mcp` → **atlassian** → sign in with the same Atlassian
+   account. Test: *"Read <KEY> from Jira and summarise the acceptance criteria."*
+6. Optional, for PR → Jira transitions from GitHub: add `JIRA_BASE_URL`, `JIRA_EMAIL`,
+   `JIRA_API_TOKEN` as **Actions secrets** on the GitHub repo from Step 14. The *Jira Sync*
+   workflow then moves the ticket to In Review when the PR opens and to Done when it merges.
+
+## Step 17. Add Codex to the same repo (optional, for the "two agents" part)
+
+The repo is already set up for both agents: rules in `AGENTS.md` (Claude Code imports it
+from `CLAUDE.md`), Codex skills in `.agents\skills\`, Codex MCP servers in `.codex\config.toml`.
+
+1. Install the **Codex** extension (publisher OpenAI, id `openai.chatgpt`; it is in the
+   recommended extensions). Sign in with a ChatGPT plan or an OpenAI API key.
+2. Open `.codex\config.toml` and change the devpulse command to
+   `apps/api/.venv/Scripts/python.exe` (same edit as Step 8.4). If Codex can't start it,
+   use the full path, e.g. `C:/Users/<you>/devpulse/apps/api/.venv/Scripts/python.exe`.
+3. When Codex asks whether to trust the project, say yes (it only reads `.codex\config.toml`
+   for trusted projects). Then type `/mcp` in the Codex panel: devpulse and atlassian should
+   be listed. Click **Authenticate** on atlassian.
+4. Test: type `/skills` in the Codex panel. `fix-bug` and `implement-ticket` should be listed.
+
+## Step 18. Observability stack: Prometheus, Grafana, Jaeger (optional, needs Docker Desktop)
 
 The Observability tab works without this step (traces stay in memory). This step adds the
 real tools next to it.
@@ -408,7 +446,7 @@ pip install -r requirements.txt
 |---|---|
 | `Activate.ps1 cannot be loaded because running scripts is disabled` | Do Step 2. |
 | New tabs (Code Flow, Uptime) are empty after upgrading | Run `python scripts\demo\seed_demo.py` again: it loads the pull requests and the new incident detection times. |
-| Observability shows Prometheus / Grafana / Jaeger *not running* | Expected without Step 16. With it: is Docker Desktop running? `docker compose ps` should list the three services. |
+| Observability shows Prometheus / Grafana / Jaeger *not running* | Expected without Step 18. With it: is Docker Desktop running? `docker compose ps` should list the three services. |
 | `pip install` fails on `azure-monitor-opentelemetry-exporter` or `opentelemetry-*` | Use the exact versions in `requirements.txt` (they are pinned to install together); run `pip install -r requirements.txt` again in a fresh `.venv`. |
 | `uvicorn` / `pytest` "is not recognized" | The venv is not active. Run `.\.venv\Scripts\Activate.ps1` in `apps\api`. |
 | `No module named app` | You are not in `apps\api`. `cd` there first. |

@@ -12,3 +12,4 @@
 
 ## AI assistance
 - [ ] Claude Code used (which skill: `/implement-ticket`, `/fix-bug`, …)
+- [ ] Codex used (which skill: `$implement-ticket`, `$fix-bug`, …)

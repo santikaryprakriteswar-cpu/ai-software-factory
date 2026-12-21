@@ -1,0 +1,18 @@
+# Project-scoped Codex settings (Codex reads this only after you trust the project).
+# Shared with the Codex IDE extension, CLI and desktop app.
+# Rules for the agent are in AGENTS.md; skills in .agents/skills/.
+
+# EngineeringPulse ops data (service health, logs, DORA, backlog, tests) over MCP, same server
+# Claude Code uses via .mcp.json. The API must be running on 127.0.0.1:8000.
+# Windows: change the command to "apps/api/.venv/Scripts/python.exe".
+[mcp_servers.devpulse]
+command = "apps/api/.venv/bin/python"
+args = ["mcp-server/devpulse_server.py"]
+
+[mcp_servers.devpulse.env]
+DEVPULSE_API = "http://127.0.0.1:8000"
+
+# Jira (Atlassian Rovo MCP, same server as .mcp.json). Needs a real Atlassian Cloud site.
+# Sign in once: Authenticate in the Codex MCP settings, or `codex mcp login atlassian`.
+[mcp_servers.atlassian]
+url = "https://mcp.atlassian.com/v2/mcp"

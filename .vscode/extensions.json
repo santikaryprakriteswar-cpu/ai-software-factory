@@ -1,6 +1,7 @@
 {
   "recommendations": [
     "anthropic.claude-code",
+    "openai.chatgpt",
     "ms-python.python",
     "charliermarsh.ruff",
     "dbaeumer.vscode-eslint",
