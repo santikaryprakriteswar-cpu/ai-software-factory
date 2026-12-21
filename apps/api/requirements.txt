@@ -29,7 +29,7 @@ pytest==9.2.0               # test runner
 pytest-cov==7.1.0           # test coverage report
 ruff==0.17.8                # linter + formatter
 mypy==2.5.0                 # type checker
-mcp==1.30.0                 # MCP SDK for mcp-server/devpulse_server.py (1.x: langchain-mcp-adapters needs mcp<2)
+mcp==2.3.0                 # MCP SDK for mcp-server/devpulse_server.py (1.x: langchain-mcp-adapters needs mcp<2)
 
 
 # ---- Agent factory: multi-agent software factory (Agent trace tab) ----
