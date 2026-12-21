@@ -7,8 +7,12 @@ from app.models import Appointment
 
 
 def overlaps(start: datetime, end: datetime, existing: Appointment) -> bool:
-    """Return True if [start, end) collides with an existing appointment."""
-    return existing.start_time <= end and start <= existing.end_time
+    """Return True if [start, end) collides with an existing appointment.
+
+    Intervals are half-open, so touching intervals do not collide: a visit that starts exactly
+    when the existing one ends (or ends exactly when it starts) is not a conflict. ASF-2.
+    """
+    return existing.start_time < end and start < existing.end_time
 
 
 def find_conflict(
